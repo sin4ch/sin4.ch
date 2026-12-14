@@ -53,36 +53,56 @@ async function initLoadingSequence() {
   }
   window.PortfolioGallery.buildGalleryGrid();
   prefetchPages();
-  window.PortfolioGallery.loadRemainingImages();
+  window.PortfolioGallery.loadRemainingImages(section.id);
   if (fromSite) {
+    window.loadAnalytics();
     mainWrapper.classList.add('visible');
-    showPage();
+    showPage(false);
+    positionCarousel();
     window.PortfolioGallery.loadPhotoCarousel();
+    setCarouselVisibility(isHome);
     return;
   }
   setTimeout(() => {
     loadingScreen.classList.add('hidden');
     document.documentElement.classList.remove('loading-active');
     mainWrapper.classList.add('visible');
-    showPage();
+    showPage(false);
+    window.loadAnalytics();
     setTimeout(updatePinnedFilter, 100);
     setTimeout(() => {
       loadingScreen.style.display = 'none';
     }, 800);
-    setTimeout(() => {
+
+    let carouselRevealed = false;
+    const revealCarousel = () => {
+      if (carouselRevealed) return;
+      carouselRevealed = true;
       positionCarousel();
       window.PortfolioGallery.loadPhotoCarousel();
-    }, 850);
+      setCarouselVisibility(isHome);
+    };
+    if (reducedMotionQuery.matches) {
+      revealCarousel();
+    } else {
+      mainWrapper.addEventListener('transitionend', event => {
+        if (event.target === mainWrapper && event.propertyName === 'transform') revealCarousel();
+      }, { once: true });
+      setTimeout(revealCarousel, 900);
+    }
   }, 300);
 }
 
-function showPage() {
-  syncRouteControlsFromUrl();
+function setCarouselVisibility(visible) {
   const carouselWrapper = document.getElementById('carousel-wrapper');
-  if (carouselWrapper) {
-    carouselWrapper.classList.toggle('visible', isHome);
-    carouselWrapper.classList.toggle('hidden', !isHome);
-  }
+  if (!carouselWrapper) return;
+  carouselWrapper.classList.toggle('visible', visible);
+  carouselWrapper.classList.toggle('hidden', !visible);
+}
+
+function showPage(revealCarousel = true) {
+  syncRouteControlsFromUrl();
+  if (revealCarousel) setCarouselVisibility(isHome);
   window.PortfolioGallery.onSectionChange(section.id);
   packFilterRows();
   positionCarousel();
@@ -471,19 +491,29 @@ function packFilterRows() {
   });
 }
 
-document.fonts?.ready.then(packFilterRows);
+document.fonts?.ready.then(() => {
+  packFilterRows();
+  positionCarousel();
+});
+
+function getMainWrapperOffsetY() {
+  const transform = getComputedStyle(mainWrapper).transform;
+  if (!transform || transform === 'none') return 0;
+  return new DOMMatrix(transform).m42;
+}
 
 function positionCarousel() {
   const wrapper = document.getElementById('carousel-wrapper');
   const themeToggle = document.getElementById('themeToggle');
   const contactBar = document.getElementById('contact-bar');
   if (!wrapper || !themeToggle || !contactBar) return;
+  const offsetY = getMainWrapperOffsetY();
   if (mobileQuery.matches) {
     if (!document.getElementById('home')?.classList.contains('active')) { wrapper.style.display = 'none'; return; }
     const anchorEl = document.querySelector('.home-work-link') || document.querySelector('.home-intro');
     if (!anchorEl) return;
     const bottomInset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spacing')) || 24;
-    const topPos = anchorEl.getBoundingClientRect().bottom + bottomInset;
+    const topPos = anchorEl.getBoundingClientRect().bottom - offsetY + bottomInset;
     const availableHeight = window.innerHeight - topPos - bottomInset;
     if (availableHeight < 60) { wrapper.style.display = 'none'; return; }
     wrapper.style.display = '';
@@ -495,8 +525,9 @@ function positionCarousel() {
     wrapper.style.display = '';
     wrapper.style.bottom = 'auto';
     wrapper.style.maxHeight = '';
-    const top = themeToggle.getBoundingClientRect().bottom + 24;
-    const height = contactBar.getBoundingClientRect().top - top;
+    const top = themeToggle.getBoundingClientRect().bottom - offsetY + 24;
+    const bottom = contactBar.getBoundingClientRect().top - offsetY;
+    const height = bottom - top;
     wrapper.style.top = top + 'px';
     wrapper.style.height = Math.max(height, 100) + 'px';
   }
@@ -557,29 +588,43 @@ let mouseY = 0;
 let followerX = 0;
 let followerY = 0;
 let cursorFrame = null;
+let cursorLastTime = 0;
 
-function animateFollower() {
-  followerX += (mouseX - followerX) * 0.15;
-  followerY += (mouseY - followerY) * 0.15;
-  followerX = Math.min(Math.max(followerX, 16), window.innerWidth - 16);
-  followerY = Math.min(Math.max(followerY, 16), window.innerHeight - 16);
-  cursorFollower.style.transform = 'translate3d(' + followerX.toFixed(1) + 'px,' + followerY.toFixed(1) + 'px,0) translate(-50%, -50%)';
-  cursorFrame = requestAnimationFrame(animateFollower);
+function animateFollower(timestamp) {
+  const dt = cursorLastTime ? Math.min(0.05, Math.max(0.001, (timestamp - cursorLastTime) / 1000)) : 1 / 60;
+  cursorLastTime = timestamp;
+  const factor = 1 - Math.exp(-9.75 * dt);
+  const targetX = Math.min(Math.max(mouseX, 16), window.innerWidth - 16);
+  const targetY = Math.min(Math.max(mouseY, 16), window.innerHeight - 16);
+  followerX += (targetX - followerX) * factor;
+  followerY += (targetY - followerY) * factor;
+  cursorFollower.style.transform = 'translate3d(' + followerX.toFixed(2) + 'px,' + followerY.toFixed(2) + 'px,0) translate(-50%, -50%)';
+  // Once the circle has caught up, stop until the mouse moves again.
+  const settled = Math.abs(targetX - followerX) < 0.1 && Math.abs(targetY - followerY) < 0.1;
+  if (settled) {
+    cursorFrame = null;
+    cursorLastTime = 0;
+  } else {
+    cursorFrame = requestAnimationFrame(animateFollower);
+  }
 }
 
 function syncCursorAnimation() {
   const visible = !document.hidden && cursorVisibleQuery.matches && !coarsePointerQuery.matches && !reducedMotionQuery.matches;
   if (visible && cursorFrame === null) {
+    cursorLastTime = 0;
     cursorFrame = requestAnimationFrame(animateFollower);
   } else if (!visible && cursorFrame !== null) {
     cancelAnimationFrame(cursorFrame);
     cursorFrame = null;
+    cursorLastTime = 0;
   }
 }
 
 document.addEventListener('mousemove', event => {
   mouseX = event.clientX;
   mouseY = event.clientY;
+  syncCursorAnimation();
 });
 document.addEventListener('mouseover', event => {
   cursorFollower.classList.toggle('hovering', Boolean(event.target.closest?.('a, button')));

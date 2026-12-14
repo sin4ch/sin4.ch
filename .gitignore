@@ -12,5 +12,7 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# Wrangler local dev state
+# Wrangler local dev state and secrets
 /.wrangler/
+.dev.vars
+.dev.vars.*

@@ -1,12 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" class="loading-active home-active">
 <head>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5ZPPHJKRHE"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-5ZPPHJKRHE');
+    // main.js calls this after the loading screen, so Google's script doesn't slow it down.
+    window.loadAnalytics = () => {
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=G-5ZPPHJKRHE';
+      document.head.append(script);
+    };
   </script>
 
   <meta charset="UTF-8">
@@ -196,17 +202,23 @@
       const carousel = shuffle(photos);
       window.GalleryPhotos = { gallery: shuffle(photos), carousel };
       if (document.documentElement.classList.contains('from-site')) return;
+      // Preload just the photos that fill the strip's width. The strip's height is the window
+      // height minus the space above and below it (measured: about 376 px on desktop, 245 px on phones).
+      const stripHeight = Math.max(100, window.innerHeight - (window.innerWidth > 768 ? 380 : 280));
       let coveredWidth = 0;
-      for (const [index, photo] of carousel.entries()) {
+      let count = 0;
+      for (const photo of carousel) {
         const link = document.createElement('link');
         link.rel = 'preload';
         link.as = 'image';
         link.href = photo.url;
         link.fetchPriority = 'high';
         document.head.append(link);
-        coveredWidth += photo.width / photo.height * 200 + 8;
-        if (coveredWidth >= window.innerWidth && index >= 1) break;
+        count++;
+        coveredWidth += photo.width / photo.height * stripHeight + 8;
+        if (coveredWidth >= window.innerWidth && count >= 2) break;
       }
+      window.GalleryPhotos.initialCount = count;
     })();
   </script>
 </head>

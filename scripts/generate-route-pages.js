@@ -76,7 +76,7 @@ const renderers = {
       : `                <div class="experience-logo-link">
                   ${logo(entry.logo, entry.org)}
                 </div>`;
-    const org = entry.url ? link(entry.url, entry.org, 'source-ref') : escapeHtml(entry.org);
+    const org = entry.url ? link(entry.url, entry.org) : escapeHtml(entry.org);
     return `${logoBlock}
                 <div class="experience-details">
                   <div class="item-title">${escapeHtml(entry.title)}</div>
