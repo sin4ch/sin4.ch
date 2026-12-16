@@ -218,10 +218,12 @@
       row-gap: 1em;
     }
 
+    /* Muted words are in the regular weight (the home page's roles aside). The current page's
+       link keeps it too, so moving between pages never changes the links' widths */
     .nav a {
       font-family: 'Allo Trim', sans-serif;
       font-size: var(--font-size-body);
-      font-weight: 500;
+      font-weight: 400;
       line-height: normal;
       color: var(--text-muted);
       white-space: nowrap;
@@ -329,9 +331,10 @@
       /* Top and bottom space is set by the script below */
       padding-inline: var(--side);
       font-family: 'Allo Trim', sans-serif;
-      /* Years and entries share one size */
+      /* Years and entries share one size. The muted words are in the regular weight; the
+         titles are a step heavier (below) */
       font-size: 1.125rem;
-      font-weight: 500;
+      font-weight: 400;
       line-height: 1.3;
       text-align: center;
       color: var(--text-muted);
@@ -355,7 +358,6 @@
 
     .entries-list {
       list-style: none;
-      font-weight: 500;
     }
 
     .entries-list li:not([hidden]) ~ li:not([hidden]) {
@@ -374,6 +376,7 @@
     }
 
     .writing-title {
+      font-weight: 500;
       color: var(--text);
     }
 
@@ -486,6 +489,8 @@
       padding: 0.32em;
       border-radius: calc(0.5cap + 0.32em);
       text-align: left;
+      /* Muted, so the regular weight; the current choice is set apart by its color */
+      font-weight: 400;
       color: rgba(var(--text-rgb), 0.55);
       transition: color 0.2s ease, background-color 0.2s ease;
     }
@@ -498,21 +503,6 @@
     .filter-option:focus-visible {
       outline: none;
       background: rgba(var(--text-rgb), 0.06);
-    }
-
-    /* A dot after the current choice; only that row makes room for it */
-    .filter-option::after {
-      content: "";
-      width: 0.35em;
-      height: 0.35em;
-      margin-left: 0.6em;
-      border-radius: 50%;
-      background: currentColor;
-      display: none;
-    }
-
-    .filter-option[aria-checked="true"]::after {
-      display: block;
     }
 
     /* The list and the pill's label swap like the contact details */
@@ -711,7 +701,8 @@
       flex-shrink: 0;
       font-family: 'Allo Trim', sans-serif;
       font-size: var(--font-size-body);
-      font-weight: 500;
+      /* Muted, so the regular weight */
+      font-weight: 400;
       line-height: 1.3;
       white-space: nowrap;
     }
@@ -1101,16 +1092,6 @@
           text-box: trim-both cap alphabetic;
           margin-block: 0;
         }
-      }
-
-      /* A dot after the current page, as after the filter's choice */
-      .nav a[aria-current="page"]::after {
-        content: "";
-        width: 0.35em;
-        height: 0.35em;
-        margin-left: 0.6em;
-        border-radius: 50%;
-        background: currentColor;
       }
 
       /* The menu has its own background, so the links need no pills */

@@ -218,10 +218,12 @@
       row-gap: 1em;
     }
 
+    /* Muted words are in the regular weight (the home page's roles aside). The current page's
+       link keeps it too, so moving between pages never changes the links' widths */
     .nav a {
       font-family: 'Allo Trim', sans-serif;
       font-size: var(--font-size-body);
-      font-weight: 500;
+      font-weight: 400;
       line-height: normal;
       color: var(--text-muted);
       white-space: nowrap;
@@ -509,7 +511,8 @@
       flex-shrink: 0;
       font-family: 'Allo Trim', sans-serif;
       font-size: var(--font-size-body);
-      font-weight: 500;
+      /* Muted, so the regular weight */
+      font-weight: 400;
       line-height: 1.3;
       white-space: nowrap;
     }
@@ -885,16 +888,6 @@
           text-box: trim-both cap alphabetic;
           margin-block: 0;
         }
-      }
-
-      /* A dot after the current page, as after the filter's choice */
-      .nav a[aria-current="page"]::after {
-        content: "";
-        width: 0.35em;
-        height: 0.35em;
-        margin-left: 0.6em;
-        border-radius: 50%;
-        background: currentColor;
       }
 
       /* The menu has its own background, so the links need no pills */
