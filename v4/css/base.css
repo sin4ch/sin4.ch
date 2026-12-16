@@ -523,6 +523,17 @@ html.theme-changing::view-transition-new(root) {
   color: var(--text);
 }
 
+/* The hidden switch that makes iPhones tick (see js/site.js) */
+.haptic {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* The frosted shade behind an open sheet */
 .sheet-shade {
   display: none;

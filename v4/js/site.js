@@ -315,6 +315,31 @@
     addEventListener('pageshow', (e) => { if (e.persisted) resume(); });
   })();
 
+  // Haptics: a light tick on every button and link as it's pressed. Android phones vibrate;
+  // iPhones (iOS 18 and later) don't allow that, but tick when a switch is flipped, so a hidden
+  // switch is flipped instead
+  (() => {
+    const TICK = 10; // ms
+    let flip = null;
+    if (!('vibrate' in navigator) && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0) {
+      const label = document.createElement('label');
+      label.className = 'haptic';
+      label.setAttribute('aria-hidden', 'true');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.setAttribute('switch', '');
+      input.tabIndex = -1;
+      label.append(input);
+      document.body.append(label);
+      flip = () => label.click();
+    }
+    document.addEventListener('click', (e) => {
+      if (!(e.target instanceof Element) || !e.target.closest('button, a[href], [role="button"]')) return;
+      if (flip) flip();
+      else if ('vibrate' in navigator) navigator.vibrate(TICK);
+    }, true);
+  })();
+
   // Pills show only while something passes behind them; on the plain page there's nothing for
   // them to set the words apart from. Each word with a pill gets .is-over while any line of
   // text or photo overlaps its pill
