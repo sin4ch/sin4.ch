@@ -54,6 +54,15 @@
       box-sizing: border-box;
     }
 
+    /* How much gray a pill shows. The pills fade this number, not background-color: Chrome on
+       Android runs background-color fades on another thread, and when one ends it can show
+       the old color for a frame, which looks like a strobe */
+    @property --pill-fill {
+      syntax: "<percentage>";
+      inherits: false;
+      initial-value: 0%;
+    }
+
     :root {
       --bg: #ffffff;
       --text: #000000;
@@ -421,11 +430,11 @@
       inset: 0;
       z-index: -1;
       border-radius: inherit;
-      background: color-mix(in srgb, var(--pill-gray) 0%, transparent);
+      background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
       -webkit-backdrop-filter: var(--pill-blur);
       backdrop-filter: var(--pill-blur);
       pointer-events: none;
-      transition: background-color 0.6s ease-out;
+      transition: --pill-fill 0.6s ease-out;
     }
 
     .filter-label,
@@ -560,11 +569,11 @@
       z-index: -1;
       /* Half the height of a one-line pill, so one line is fully round and more lines stay neat */
       border-radius: calc(0.5cap + 0.32em);
-      background: color-mix(in srgb, var(--pill-gray) 0%, transparent);
+      background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
       -webkit-backdrop-filter: var(--pill-blur);
       backdrop-filter: var(--pill-blur);
       pointer-events: none;
-      transition: opacity 0.3s ease, background-color 0.6s ease-out;
+      transition: opacity 0.3s ease, --pill-fill 0.6s ease-out;
     }
 
     /* The roles' pills, one for each line (see the script) */
@@ -572,11 +581,11 @@
       position: absolute;
       z-index: -1;
       border-radius: calc(0.5cap + 0.32em);
-      background: color-mix(in srgb, var(--pill-gray) 0%, transparent);
+      background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
       -webkit-backdrop-filter: var(--pill-blur);
       backdrop-filter: var(--pill-blur);
       pointer-events: none;
-      transition: opacity 0.3s ease, background-color 0.6s ease-out;
+      transition: opacity 0.3s ease, --pill-fill 0.6s ease-out;
     }
 
     /* While something passes behind a pill, its gray comes in quickly; once clear, it starts
@@ -584,7 +593,7 @@
        dims it. The blur stays on all the time: over the plain page it changes nothing */
     .is-over::before,
     .roles-pill.is-over {
-      background: color-mix(in srgb, var(--pill-gray) 85%, transparent);
+      --pill-fill: 85%;
       transition-duration: 0.15s;
     }
 
@@ -751,7 +760,7 @@
     }
 
     .contact-link::before {
-      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.6s ease-out;
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), --pill-fill 0.6s ease-out;
     }
 
     /* The other contact details reel out above the current one on hover: same text, no box.
@@ -804,7 +813,7 @@
 
     .contact-item::before {
       opacity: 0;
-      transition: opacity 0.25s ease-in calc(var(--r) * 30ms), background-color 0.6s ease-out;
+      transition: opacity 0.25s ease-in calc(var(--r) * 30ms), --pill-fill 0.6s ease-out;
     }
 
     .contact.is-open .contact-item {
@@ -825,7 +834,7 @@
 
     .contact.is-open .contact-item::before {
       opacity: 1;
-      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms), background-color 0.6s ease-out;
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms), --pill-fill 0.6s ease-out;
     }
 
     /* Swapping along with the cycle while open: blur and fade out */
@@ -839,7 +848,7 @@
 
     .contact.is-open .contact-item.is-out::before {
       opacity: 0;
-      transition: opacity 0.25s ease-in, background-color 0.6s ease-out;
+      transition: opacity 0.25s ease-in, --pill-fill 0.6s ease-out;
     }
 
     .contact-item:hover {
@@ -868,7 +877,7 @@
 
     .contact-link.is-out::before {
       opacity: 0;
-      transition: opacity 0.25s ease-in, background-color 0.6s ease-out;
+      transition: opacity 0.25s ease-in, --pill-fill 0.6s ease-out;
     }
 
     /* Exact trim where supported: boxes start at the top of "P" and end at the baseline */
@@ -1005,13 +1014,13 @@
       .contact-toggle::before {
         inset: -0.32em -0.45em;
         border-radius: calc(0.5cap + 0.32em);
-        transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.6s ease-out;
+        transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), --pill-fill 0.6s ease-out;
       }
 
       /* Going out: the text blurs and fades out, and its pill fades with it */
       .contact-toggle.is-out::before {
         opacity: 0;
-        transition: opacity 0.25s ease-in, background-color 0.6s ease-out;
+        transition: opacity 0.25s ease-in, --pill-fill 0.6s ease-out;
       }
 
       .contact-toggle::after {
