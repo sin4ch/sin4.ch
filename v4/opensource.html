@@ -218,12 +218,11 @@
       row-gap: 1em;
     }
 
-    /* Muted words are in the regular weight (the home page's roles aside). The current page's
-       link keeps it too, so moving between pages never changes the links' widths */
+    /* Words in pills and menus are medium weight */
     .nav a {
       font-family: 'Allo Trim', sans-serif;
       font-size: var(--font-size-body);
-      font-weight: 400;
+      font-weight: 500;
       line-height: normal;
       color: var(--text-muted);
       white-space: nowrap;
@@ -245,7 +244,7 @@
       background: none;
       font-family: 'Allo Trim', sans-serif;
       font-size: var(--font-size-body);
-      font-weight: 400;
+      font-weight: 500;
       line-height: normal;
       color: var(--text);
       white-space: nowrap;
@@ -451,6 +450,7 @@
       background: none;
       font-family: 'Allo Trim', sans-serif;
       font-size: var(--font-size-body);
+      font-weight: 500;
       /* Full color, like the theme switch beside them */
       color: var(--text);
       cursor: pointer;
@@ -572,8 +572,8 @@
       flex-shrink: 0;
       font-family: 'Allo Trim', sans-serif;
       font-size: var(--font-size-body);
-      /* Muted, so the regular weight */
-      font-weight: 400;
+      /* In pills, so medium weight */
+      font-weight: 500;
       line-height: 1.3;
       white-space: nowrap;
     }
