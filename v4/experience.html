@@ -173,14 +173,17 @@
       opacity: 0.6;
     }
 
+    /* When the roles wrap, each line gets its own pill (see the script), so the lines are as far
+       apart as the nav's and the contact details' lines, with the same gap between pills */
     .roles {
       min-width: 0;
       text-align: right;
       color: var(--text-muted);
+      line-height: calc(1cap + 1em);
     }
 
     /* Footer */
-    /* When the nav wraps, its lines are as far apart as the lines of the roles */
+    /* When the nav wraps, its lines are as far apart as the contact details' lines */
     .nav {
       display: flex;
       flex-wrap: wrap;
@@ -188,7 +191,7 @@
       font-family: 'Allo Trim', sans-serif;
       font-size: var(--font-size-body);
       column-gap: 28px;
-      row-gap: calc(1.3em - 1cap - 0.198em);
+      row-gap: 1em;
     }
 
     .nav a {
@@ -435,7 +438,6 @@
     }
 
     .name::before,
-    .roles::before,
     .nav a::before,
     .theme-toggle::before,
     .contact-link::before,
@@ -453,6 +455,17 @@
       backdrop-filter: blur(16px) saturate(160%);
       pointer-events: none;
       transition: opacity 0.3s ease;
+    }
+
+    /* The roles' pills, one for each line (see the script) */
+    .roles-pill {
+      position: absolute;
+      z-index: -1;
+      border-radius: calc(0.5cap + 0.32em);
+      background: color-mix(in srgb, var(--bg) 60%, transparent);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      backdrop-filter: blur(16px) saturate(160%);
+      pointer-events: none;
     }
 
     /* Phones only (see the end): the menu button and the round contact button. Their pills are
@@ -765,17 +778,6 @@
         text-box: trim-both cap alphabetic;
         margin-block: 0;
       }
-
-      /* The nav's lines as far apart as the lines of the roles; in the phone menu, as far apart as the contact details' lines */
-      .nav {
-        row-gap: calc(1.3em - 1cap);
-      }
-
-      @media (max-width: 767px) {
-        .footer .nav {
-          row-gap: 1em;
-        }
-      }
     }
 
     @media (max-width: 767px) {
@@ -805,13 +807,12 @@
       }
 
       /* The menu: the nav reels up above the buttons, laid out as before, its lines as far apart
-         as the contact details' lines */
+         as the contact details' lines (see .nav) */
       .nav {
         position: absolute;
         left: 0;
         bottom: calc(100% + 1em);
         column-gap: 32px;
-        row-gap: 1em;
         visibility: hidden;
         transition: visibility 0s linear 0.45s;
       }
@@ -980,9 +981,14 @@
       view-transition-name: nav-6;
     }
 
-    /* Only one of the two is shown at a time */
-    .theme-toggle span {
-      view-transition-name: theme-toggle;
+    /* Each label has its own name, so switching theme fades one out and the other in, instead of
+       stretching one into the other (they're different widths) */
+    .theme-to-dark {
+      view-transition-name: theme-to-dark;
+    }
+
+    .theme-to-light {
+      view-transition-name: theme-to-light;
     }
 
     #contact .contact-text {
@@ -1175,6 +1181,47 @@
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
           if (!saved()) apply(e.matches ? 'dark' : 'light');
         });
+      })();
+
+      // The roles can wrap onto more lines: each line gets its own pill, sized like the others
+      (() => {
+        const roles = document.querySelector('.roles');
+        const text = roles && roles.querySelector('.roles-text');
+        if (!text) return;
+        const draw = () => {
+          roles.querySelectorAll('.roles-pill').forEach((el) => el.remove());
+          const em = parseFloat(getComputedStyle(roles).fontSize);
+          const box = roles.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          // The text's boxes, joined into lines. Each box runs from the top of "P" to the bottom of "j"
+          const lines = [];
+          for (const r of range.getClientRects()) {
+            if (!r.width) continue;
+            const line = lines.find((l) => Math.abs(l.top - r.top) < em / 2);
+            if (line) {
+              line.left = Math.min(line.left, r.left);
+              line.right = Math.max(line.right, r.right);
+            } else {
+              lines.push({ top: r.top, bottom: r.bottom, left: r.left, right: r.right });
+            }
+          }
+          // As far around the text as the other pills: 0.32em above the capitals and below the
+          // baseline, 0.45em at the sides
+          for (const l of lines) {
+            const pill = document.createElement('span');
+            pill.className = 'roles-pill';
+            pill.setAttribute('aria-hidden', 'true');
+            pill.style.left = `${l.left - box.left - 0.45 * em}px`;
+            pill.style.top = `${l.top - box.top - 0.32 * em}px`;
+            pill.style.width = `${l.right - l.left + 0.9 * em}px`;
+            pill.style.height = `${l.bottom - l.top + (0.64 - 0.198) * em}px`;
+            roles.prepend(pill);
+          }
+        };
+        draw();
+        document.fonts.ready.then(draw);
+        new ResizeObserver(draw).observe(roles);
       })();
 
       // When the nav wraps onto two lines, its box keeps the empty end of the shorter line.
