@@ -1,0 +1,60 @@
+/* Photos: one at a time in the middle, swapped with the same blur and fade as the contact details */
+.stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  container-type: size;
+}
+
+.photo {
+  display: block;
+  /* Each photo keeps its own shape, at most three quarters of the height of this area */
+  width: auto;
+  height: auto;
+  max-width: 100cqw;
+  max-height: 75cqh;
+  border-radius: 12px;
+  /* Going out: blur and fade out */
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity 0.25s ease-in,
+    filter 0.25s ease-in;
+}
+
+/* Coming in: fade in while the blur clears */
+.photo.is-in {
+  opacity: 1;
+  filter: blur(0px);
+  transition:
+    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 767px) {
+  .roles {
+    text-align: left;
+    white-space: normal;
+  }
+
+  /* As on the other pages, the name, the roles and the photo move in by a pill's reach
+     (0.45em), so the pills stay off the screen's edges, as far in as the buttons */
+  .name,
+  .roles {
+    margin-left: calc(0.45 * var(--font-size-body));
+  }
+
+  .roles {
+    margin-right: calc(0.45 * var(--font-size-body));
+  }
+
+  .stage {
+    padding-inline: calc(0.45 * var(--font-size-body));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo {
+    filter: none;
+  }
+}

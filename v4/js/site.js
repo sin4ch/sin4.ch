@@ -1,0 +1,353 @@
+// Every page: the theme switch, the roles' pills, the menu, the contact details and the pills
+// that show while something passes behind them
+(() => {
+  // Theme switch: swap black and white, remember the choice, and fade between them
+  (() => {
+    const button = document.querySelector('.theme-toggle');
+    if (!button) return;
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const apply = (theme) => {
+      root.dataset.theme = theme;
+      meta.content = theme === 'dark' ? '#000000' : '#ffffff';
+    };
+    const saved = () => {
+      try { return localStorage.getItem('theme'); } catch { return null; }
+    };
+
+    button.addEventListener('click', () => {
+      const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', theme); } catch {}
+      if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return apply(theme);
+      }
+      root.classList.add('theme-changing');
+      document.startViewTransition(() => apply(theme)).finished.finally(() => root.classList.remove('theme-changing'));
+    });
+
+    // With no saved choice, follow the device when its setting changes
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+      if (!saved()) apply(e.matches ? 'dark' : 'light');
+    });
+  })();
+
+  // The roles can wrap onto more lines: each line gets its own pill, sized like the others
+  (() => {
+    const roles = document.querySelector('.roles');
+    const text = roles && roles.querySelector('.roles-text');
+    if (!text) return;
+    const draw = () => {
+      roles.querySelectorAll('.roles-pill').forEach((el) => el.remove());
+      const em = parseFloat(getComputedStyle(roles).fontSize);
+      const box = roles.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      // The text's boxes, joined into lines. Each box runs from the top of "P" to the bottom of "j"
+      const lines = [];
+      for (const r of range.getClientRects()) {
+        if (!r.width) continue;
+        const line = lines.find((l) => Math.abs(l.top - r.top) < em / 2);
+        if (line) {
+          line.left = Math.min(line.left, r.left);
+          line.right = Math.max(line.right, r.right);
+        } else {
+          lines.push({ top: r.top, bottom: r.bottom, left: r.left, right: r.right });
+        }
+      }
+      // As far around the text as the other pills: 0.32em above the capitals and below the
+      // baseline, 0.45em at the sides
+      for (const l of lines) {
+        const pill = document.createElement('span');
+        pill.className = 'roles-pill';
+        pill.setAttribute('aria-hidden', 'true');
+        pill.style.left = `${l.left - box.left - 0.45 * em}px`;
+        pill.style.top = `${l.top - box.top - 0.32 * em}px`;
+        pill.style.width = `${l.right - l.left + 0.9 * em}px`;
+        pill.style.height = `${l.bottom - l.top + (0.64 - 0.198) * em}px`;
+        roles.prepend(pill);
+      }
+    };
+    draw();
+    document.fonts.ready.then(draw);
+    new ResizeObserver(draw).observe(roles);
+  })();
+
+  // When the nav wraps onto two lines, its box keeps the empty end of the shorter line.
+  // Shrink it to its longest line, so the theme switch sits halfway between the nav and the contact
+  (() => {
+    const nav = document.querySelector('.nav');
+    if (!nav) return;
+    const phone = window.matchMedia('(max-width: 767px)');
+    const fit = () => {
+      nav.style.width = '';
+      // On phones the nav is the menu's list, as wide as its longest link
+      if (phone.matches) return;
+      const right = Math.max(...[...nav.children].map((a) => a.getBoundingClientRect().right));
+      nav.style.width = `${Math.ceil(right - nav.getBoundingClientRect().left)}px`;
+    };
+    fit();
+    document.fonts.ready.then(fit);
+    addEventListener('resize', fit);
+  })();
+
+  // Phones: the menu button and the contact pill each open a sheet above the footer.
+  // The contact's shade frosts the page; the menu's is see-through. Pressing the button again,
+  // the shade or Escape closes it
+  const narrow = window.matchMedia('(max-width: 767px)');
+  const sheets = (() => {
+    const root = document.documentElement;
+    const shade = document.createElement('div');
+    shade.className = 'sheet-shade';
+    document.body.prepend(shade);
+    const buttons = new Map();
+    let current = '';
+    const set = (name) => {
+      current = name;
+      if (name) root.dataset.sheet = name;
+      else delete root.dataset.sheet;
+      buttons.forEach((button, key) => button.setAttribute('aria-expanded', String(key === name)));
+    };
+    shade.addEventListener('click', () => set(''));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) set(''); });
+    addEventListener('pageshow', (e) => { if (e.persisted) set(''); });
+    narrow.addEventListener('change', () => set(''));
+    return {
+      add(name, button) {
+        buttons.set(name, button);
+        button.addEventListener('click', () => set(current === name ? '' : name));
+      },
+      isOpen: (name) => current === name,
+    };
+  })();
+
+  // The menu: the nav opens as a list above the menu button
+  (() => {
+    const button = document.querySelector('.menu-toggle');
+    if (button) sheets.add('menu', button);
+  })();
+
+  // Contact details: one at a time, each leaving with a blur and fade
+  (() => {
+    const link = document.getElementById('contact');
+    if (!link) return;
+    // Logos (Central Icons), cropped to their edges and drawn in the text color
+    const logo = (viewBox, d) =>
+      `<svg class="contact-logo" viewBox="${viewBox}" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
+    const LINKEDIN = logo('3 3 18 18', 'M19.65 3H4.35C3.99196 3 3.64858 3.14223 3.39541 3.39541C3.14223 3.64858 3 3.99196 3 4.35V19.65C3 20.008 3.14223 20.3514 3.39541 20.6046C3.64858 20.8578 3.99196 21 4.35 21H19.65C20.008 21 20.3514 20.8578 20.6046 20.6046C20.8578 20.3514 21 20.008 21 19.65V4.35C21 3.99196 20.8578 3.64858 20.6046 3.39541C20.3514 3.14223 20.008 3 19.65 3ZM8.4 18.3H5.7V10.2H8.4V18.3ZM7.05 8.625C6.74056 8.61616 6.4406 8.51632 6.18758 8.33797C5.93456 8.15962 5.7397 7.91066 5.62737 7.6222C5.51503 7.33374 5.49019 7.01857 5.55595 6.71607C5.6217 6.41358 5.77515 6.13716 5.9971 5.92138C6.21906 5.70559 6.49968 5.55999 6.80391 5.50278C7.10814 5.44556 7.42248 5.47927 7.70766 5.59969C7.99284 5.7201 8.23622 5.92189 8.40737 6.17983C8.57853 6.43778 8.66987 6.74044 8.67 7.05C8.66289 7.47331 8.4885 7.8766 8.18495 8.17173C7.88139 8.46685 7.47335 8.62982 7.05 8.625ZM18.3 18.3H15.6V14.034C15.6 12.756 15.06 12.297 14.358 12.297C14.1522 12.3107 13.9511 12.3649 13.7663 12.4566C13.5815 12.5482 13.4166 12.6755 13.2811 12.831C13.1457 12.9866 13.0422 13.1674 12.9768 13.363C12.9114 13.5586 12.8853 13.7652 12.9 13.971C12.8955 14.0129 12.8955 14.0551 12.9 14.097V18.3H10.2V10.2H12.81V11.37C13.0733 10.9695 13.435 10.6433 13.8605 10.4227C14.286 10.2021 14.761 10.0944 15.24 10.11C16.635 10.11 18.264 10.884 18.264 13.404L18.3 18.3Z');
+    const GITHUB = logo('2 1.951 20 19.507', 'M12 1.95068C17.525 1.95068 22 6.42568 22 11.9507C21.9995 14.0459 21.3419 16.0883 20.1198 17.7902C18.8977 19.4922 17.1727 20.768 15.1875 21.4382C14.6875 21.5382 14.5 21.2257 14.5 20.9632C14.5 20.6257 14.5125 19.5507 14.5125 18.2132C14.5125 17.2757 14.2 16.6757 13.8375 16.3632C16.0625 16.1132 18.4 15.2632 18.4 11.4257C18.4 10.3257 18.0125 9.43818 17.375 8.73818C17.475 8.48818 17.825 7.46318 17.275 6.08818C17.275 6.08818 16.4375 5.81318 14.525 7.11318C13.725 6.88818 12.875 6.77568 12.025 6.77568C11.175 6.77568 10.325 6.88818 9.525 7.11318C7.6125 5.82568 6.775 6.08818 6.775 6.08818C6.225 7.46318 6.575 8.48818 6.675 8.73818C6.0375 9.43818 5.65 10.3382 5.65 11.4257C5.65 15.2507 7.975 16.1132 10.2 16.3632C9.9125 16.6132 9.65 17.0507 9.5625 17.7007C8.9875 17.9632 7.55 18.3882 6.65 16.8757C6.4625 16.5757 5.9 15.8382 5.1125 15.8507C4.275 15.8632 4.775 16.3257 5.125 16.5132C5.55 16.7507 6.0375 17.6382 6.15 17.9257C6.35 18.4882 7 19.5632 9.5125 19.1007C9.5125 19.9382 9.525 20.7257 9.525 20.9632C9.525 21.2257 9.3375 21.5257 8.8375 21.4382C6.8458 20.7752 5.11342 19.502 3.88611 17.799C2.65881 16.096 1.9989 14.0498 2 11.9507C2 6.42568 6.475 1.95068 12 1.95068Z');
+    const X = logo('2.328 3.25 19.347 17.5', 'M17.5652 3.25H20.5319L14.0505 10.6628L21.6753 20.75H15.7052L11.0291 14.6322L5.67867 20.75H2.71017L9.64264 12.8212L2.32812 3.25H8.44986L12.6766 8.84192L17.5652 3.25ZM16.524 18.9731H18.1679L7.55662 4.93359H5.79256L16.524 18.9731Z');
+
+    // [text, link, logo, name read out by screen readers]
+    const items = [
+      ['okparaosi17@gmail.com', 'mailto:okparaosi17@gmail.com'],
+      ['osinachiokpara', 'https://linkedin.com/in/osinachiokpara', LINKEDIN, 'LinkedIn'],
+      ['sin4ch', 'https://github.com/sin4ch', GITHUB, 'GitHub'],
+      ['sin4ch', 'https://x.com/sin4ch', X, 'X'],
+      // Hidden for now; remove the // to show it again
+      // ['Resume', 'https://drive.google.com/file/d/1L5ceYqwEsZa2TuNwEsT65-IAWpmQLh8Y/view']
+    ];
+    const HOLD = 2600; // time fully shown
+    const OUT = 250;   // blur and fade out
+    const GAP = 250;   // empty pause before the next one
+    const IN = 400;    // fade in while the blur clears
+    let index = 0;
+    let paused = false;
+
+    // Put contact detail i into a link
+    const render = (el, i) => {
+      const [text, href, icon, name] = items[i];
+      // The text sits in its own span, so it can blur without its pill (see .contact-text)
+      el.innerHTML = `<span class="contact-text">${icon ? `${icon} ${text}` : text}</span>`;
+      el.href = href;
+      if (name) el.setAttribute('aria-label', `${name}: ${text}`);
+      else el.removeAttribute('aria-label');
+      if (href.startsWith('mailto:')) {
+        el.removeAttribute('target');
+        el.removeAttribute('rel');
+      } else {
+        el.target = '_blank';
+        el.rel = 'noopener';
+      }
+    };
+
+    // The others, stacked above the current one: the next one nearest, and so on up
+    const contact = link.parentElement;
+    items.forEach(([text, , icon]) => {
+      const sizer = document.createElement('span');
+      sizer.className = 'contact-sizer';
+      sizer.setAttribute('aria-hidden', 'true');
+      sizer.innerHTML = icon ? `${icon} ${text}` : text;
+      contact.append(sizer);
+    });
+    const more = document.createElement('div');
+    more.className = 'contact-more';
+    const others = items.slice(1).map((_, k) => {
+      const el = document.createElement('a');
+      el.className = 'contact-item';
+      el.style.setProperty('--i', k);                    // reel-out order, from the bottom
+      el.style.setProperty('--r', items.length - 2 - k); // reel-in order, from the top
+      more.append(el);
+      return el;
+    });
+    contact.append(more);
+    // Phones: a pill shows the details in turn and reels up every detail
+    const toggle = document.createElement('button');
+    toggle.className = 'contact-toggle';
+    toggle.type = 'button';
+    toggle.setAttribute('aria-label', 'Contact');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', 'contact-sheet');
+    const icon = document.createElement('span');
+    icon.className = 'contact-icon';
+    toggle.append(icon);
+    const sheet = document.createElement('div');
+    sheet.className = 'contact-sheet';
+    sheet.id = 'contact-sheet';
+    items.forEach((_, i) => {
+      const el = document.createElement('a');
+      el.style.setProperty('--i', items.length - 1 - i); // reel-out order, from the bottom
+      el.style.setProperty('--r', i);                    // reel-in order, from the top
+      render(el, i);
+      sheet.append(el);
+    });
+    contact.append(toggle, sheet);
+    sheets.add('contact', toggle);
+    // The email shows in full where it fits beside the theme switch, else as "Email"
+    const theme = document.querySelector('.theme-toggle');
+    const fits = () => {
+      const reach = 0.45 * parseFloat(getComputedStyle(toggle).fontSize);
+      return toggle.getBoundingClientRect().left - reach - 8 >= theme.getBoundingClientRect().right + reach;
+    };
+    const showIcon = (i) => {
+      const [text, , logo] = items[i];
+      icon.innerHTML = logo ? `${logo} ${text}` : text;
+      if (!logo && narrow.matches && theme && !fits()) icon.textContent = 'Email';
+    };
+    showIcon(index);
+    document.fonts.ready.then(() => showIcon(index));
+    addEventListener('resize', () => showIcon(index));
+    let open = false;
+    const fill = () => others.forEach((el, k) => render(el, (index + 1 + k) % items.length));
+
+    const show = (i) => {
+      render(link, i);
+      showIcon(i);
+      if (open) fill();
+    };
+
+    const next = () => {
+      // Wait while the others are out (pointer or keyboard focus on the contact, or the sheet)
+      if (paused || sheets.isOpen('contact')) return setTimeout(next, 300);
+      link.classList.add('is-out');
+      icon.classList.add('is-out');
+      toggle.classList.add('is-out');
+      others.forEach((el) => el.classList.add('is-out'));
+      setTimeout(() => {
+        index = (index + 1) % items.length;
+        show(index);
+        setTimeout(() => {
+          link.classList.remove('is-out');
+          icon.classList.remove('is-out');
+          toggle.classList.remove('is-out');
+          others.forEach((el) => el.classList.remove('is-out'));
+          setTimeout(next, IN + HOLD);
+        }, GAP);
+      }, OUT);
+    };
+
+    // Open on mouse hover or keyboard focus; the cycle waits while open
+    let closing = 0;
+    const setOpen = (value) => {
+      clearTimeout(closing);
+      if (value === open) return;
+      open = value;
+      if (open) fill();
+      contact.classList.toggle('is-open', open);
+      paused = open;
+    };
+    contact.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') setOpen(true); });
+    contact.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'touch') closing = setTimeout(() => setOpen(false), 150);
+    });
+    contact.addEventListener('focusin', () => { if (!narrow.matches) setOpen(true); });
+    contact.addEventListener('focusout', (e) => { if (!contact.contains(e.relatedTarget)) setOpen(false); });
+    setTimeout(next, HOLD);
+  })();
+
+  // Pills show only while something passes behind them; on the plain page there's nothing for
+  // them to set the words apart from. Each word with a pill gets .is-over while any line of
+  // text or photo overlaps its pill
+  (() => {
+    const scroller = document.querySelector('.scroller');
+    const PILLS = '.name, .roles-pill, .nav a, .theme-toggle, .contact-link, .contact-item, .menu-toggle, .contact-toggle, .filter-button, .entries-year';
+    let boxes = [];
+
+    // Every line of text and every photo, placed as if the list weren't scrolled. The years
+    // stick in place, so they're measured where they are on each check instead
+    const measure = () => {
+      const y = scroller ? scroller.scrollTop : 0;
+      const range = document.createRange();
+      boxes = [];
+      const add = (r) => {
+        if (r.width && r.height) boxes.push({ l: r.left, r: r.right, t: r.top + y, b: r.bottom + y });
+      };
+      document.querySelectorAll('.entries li, .entries img, .stage img').forEach((el) => {
+        if (el.tagName === 'IMG') return add(el.getBoundingClientRect());
+        range.selectNodeContents(el);
+        for (const r of range.getClientRects()) add(r);
+      });
+      check();
+    };
+
+    // A pill's box: the word's box grown by the pill's reach (its ::before inset)
+    const pillOf = (el) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width) return null;
+      if (el.matches('.roles-pill, .filter-button')) return r;
+      const s = getComputedStyle(el, '::before');
+      const n = (v) => parseFloat(v) || 0;
+      return { left: r.left + n(s.left), right: r.right - n(s.right), top: r.top + n(s.top), bottom: r.bottom - n(s.bottom) };
+    };
+
+    // The gray starts a little before anything reaches a pill and stays until it's a little
+    // past, so it's already there when the text or photo arrives, even if this runs a few
+    // frames behind the scrolling. It also carries the gray across the gaps between lines
+    const AHEAD = 40; // px above and below
+    const SIDE = 4;   // px to each side, for letters that reach past their box
+    // A year is stuck once the list has scrolled past where it starts
+    const stuck = (el, y) => y + parseFloat(getComputedStyle(el).top) > el.parentElement.offsetTop + 0.5;
+    const check = () => {
+      const y = scroller ? scroller.scrollTop : 0;
+      const years = [...document.querySelectorAll('.entries-year')].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { l: r.left, r: r.right, t: r.top + y, b: r.bottom + y };
+      }).filter((b) => b.r > b.l);
+      for (const el of document.querySelectorAll(PILLS)) {
+        const p = pillOf(el);
+        const year = el.classList.contains('entries-year');
+        // Until a year sticks, its entries move along with it, so it only counts what touches it
+        const held = year && stuck(el, y);
+        if (year) el.classList.toggle('is-stuck', held);
+        const ahead = year && !held ? 0 : AHEAD;
+        const near = (b) =>
+          b.l < p.right + SIDE && b.r > p.left - SIDE && b.t - y < p.bottom + ahead && b.b - y > p.top - ahead;
+        const over = !!p && (boxes.some(near) || (!year && years.some(near)));
+        el.classList.toggle('is-over', over);
+      }
+    };
+
+    let frame = 0;
+    const soon = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; check(); }); };
+    if (scroller) scroller.addEventListener('scroll', soon, { passive: true });
+    addEventListener('resize', measure);
+    document.fonts.ready.then(measure);
+    const list = document.querySelector('.entries');
+    if (list) {
+      list.addEventListener('entries-change', () => requestAnimationFrame(measure));
+      new ResizeObserver(measure).observe(list);
+    }
+    // Pills that move on their own (the contact's details, the menus) are caught here
+    setInterval(check, 250);
+    measure();
+  })();
+})();

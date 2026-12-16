@@ -1,0 +1,59 @@
+.entries-group + .entries-group {
+  margin-top: 2.5em;
+}
+
+/* Wider spaces between logo, role, company, dot and duration; normal spaces inside each */
+.entries-list li {
+  word-spacing: 0.25em;
+}
+
+.experience-role,
+.experience-org,
+.experience-duration {
+  word-spacing: normal;
+}
+
+/* Company logo: as tall as a capital letter, sitting on the baseline */
+.experience-logo {
+  width: 1cap;
+  height: 1cap;
+  vertical-align: baseline;
+  border-radius: calc(1cap / 6);
+  object-fit: contain;
+}
+
+.experience-role {
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* A second copy of the logo, next to the company, for phones */
+.experience-logo-org {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* The role, the company with its logo, and the dates, each on its own line */
+  .experience-role,
+  .experience-duration {
+    display: block;
+  }
+
+  .entries-list .sep {
+    display: none;
+  }
+
+  .experience-logo {
+    display: none;
+  }
+
+  .experience-logo-org {
+    display: inline-block;
+    margin-right: 0.25em;
+  }
+
+  /* The list lines up with the name */
+  .entries {
+    padding-inline: calc(var(--side) + 0.45 * var(--font-size-body));
+  }
+}

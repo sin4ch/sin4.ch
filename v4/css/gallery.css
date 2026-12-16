@@ -1,0 +1,103 @@
+.entries {
+  /* Top and bottom space is set by js/list.js */
+  padding-inline: var(--side);
+  font-family: 'Allo Trim', sans-serif;
+  /* Years and entries share one size and weight */
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* Photos in rows that fill the width. Each photo keeps its shape: it grows in step with
+   its width-to-height ratio, so every photo in a row ends up the same height */
+.gallery {
+  --row: clamp(110px, 18vw, 260px);
+  --gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+
+/* The last row keeps the normal height instead of stretching */
+.gallery::after {
+  content: "";
+  flex-grow: 1e4;
+}
+
+.gallery a {
+  flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+  cursor: zoom-in;
+}
+
+.gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ratio);
+  /* Never cropped: the whole photo always shows */
+  object-fit: contain;
+  /* Each photo fades in while the blur clears, once it has loaded */
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gallery img.is-in {
+  opacity: 1;
+  filter: blur(0);
+}
+
+/* Lightbox: the page frosts over behind the open photo; clicking it closes it */
+.lightbox-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  border: 0;
+  /* The same frosted glass as the contact sheet */
+  background: var(--frost);
+  -webkit-backdrop-filter: var(--frost-blur);
+  backdrop-filter: var(--frost-blur);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lightbox-shade:focus {
+  outline: none;
+}
+
+.lightbox-shade.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lightbox-photo {
+  position: fixed;
+  z-index: 11;
+  transform-origin: 0 0;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  /* At most three photos in a row. Four of the narrowest photos (9:16) are exactly as wide as
+     three 3:4 ones, so at this height three 3:4 photos fit, with half a gap to spare, but no
+     four photos ever do */
+  .gallery {
+    --row: calc((100% - 2.5 * var(--gap)) / 2.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery img {
+    filter: none;
+  }
+}

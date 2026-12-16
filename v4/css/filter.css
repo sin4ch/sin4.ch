@@ -1,0 +1,183 @@
+/* Filter: one pill at the right, on the row where the years stop, with its menu opening below
+   it. Its pill reaches as far from the right edge as the years' pills do from the left */
+.filter {
+  position: fixed;
+  top: calc(var(--year-top, 0px) - 0.32em);
+  right: calc(var(--side) - 0.45em);
+  pointer-events: auto;
+  font-family: 'Allo Trim', sans-serif;
+  /* The same size as the theme switch and the contact */
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.filter-button,
+.filter-option {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.filter-button {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  /* As tight around its text as the text pills */
+  padding: 0.32em 0.45em;
+  border-radius: 999px;
+  position: relative;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* The same pill as the words', shown the same way */
+.filter-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
+  -webkit-backdrop-filter: var(--pill-blur);
+  backdrop-filter: var(--pill-blur);
+  pointer-events: none;
+  transition: --pill-fill 0.6s ease-out;
+}
+
+.filter-label,
+.filter-option span {
+  display: block;
+  margin-block: calc((1cap + 0.198em - 1lh) / 2);
+}
+
+/* The menu opens below the pill, so the arrow points down while it's closed and turns up
+   while it's open */
+/* While the pill eases to a new label's width, the label gives way (cut off at the side, not
+   pushing the caret out), and the caret keeps to the pill's right edge, sliding along */
+.filter-label {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.filter-chevron {
+  width: 0.6em;
+  height: auto;
+  flex-shrink: 0;
+  margin-left: auto;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.filter.is-open .filter-chevron {
+  transform: rotate(180deg);
+}
+
+.filter-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5em);
+  display: grid;
+  /* The text sits 0.64em from the edge all round: 0.32em here and 0.32em inside each option.
+     The corners follow the options' corners at that distance */
+  padding: 0.32em;
+  border-radius: calc(0.5cap + 0.64em);
+  /* The same gray as the pills */
+  background: color-mix(in srgb, var(--pill-gray) 85%, transparent);
+  -webkit-backdrop-filter: var(--pill-blur);
+  backdrop-filter: var(--pill-blur);
+  white-space: nowrap;
+  transform-origin: 100% 0;
+  /* Closed: blur and fade out */
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(0.96);
+  visibility: hidden;
+  transition:
+    opacity 0.15s ease-in,
+    filter 0.15s ease-in,
+    transform 0.15s ease-in,
+    visibility 0s 0.15s;
+}
+
+/* Open: fade in while the blur clears */
+.filter.is-open .filter-menu {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+  visibility: visible;
+  transition:
+    opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+
+.filter-option {
+  display: flex;
+  align-items: center;
+  padding: 0.32em;
+  border-radius: calc(0.5cap + 0.32em);
+  text-align: left;
+  /* The current choice is set apart by its color */
+  color: rgba(var(--text-rgb), 0.55);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.filter-option:hover,
+.filter-option[aria-checked="true"] {
+  color: var(--text);
+}
+
+.filter-option:focus-visible {
+  outline: none;
+  background: rgba(var(--text-rgb), 0.06);
+}
+
+/* The list and the pill's label swap like the contact details */
+.entries,
+.filter-label {
+  transition:
+    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.entries.is-out,
+.filter-label.is-out {
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity 0.25s ease-in,
+    filter 0.25s ease-in;
+}
+
+@media (max-width: 767px) {
+  /* The list moves in on phones, so the filter does too, matching the years' pills */
+  .filter {
+    right: var(--side);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-chevron {
+    transition: none;
+  }
+
+  .entries.is-out,
+  .filter-label.is-out,
+  .filter-menu {
+    filter: none;
+  }
+}
+
+/* Exact trim where supported, as for the other words in pills */
+@supports (text-box: trim-both cap alphabetic) {
+  .filter-label,
+  .filter-option span {
+    text-box: trim-both cap alphabetic;
+    margin-block: 0;
+  }
+}

@@ -1,0 +1,26 @@
+/* Wider spaces between title, dots, date and tag; normal spaces inside each */
+.entries-list li {
+  word-spacing: 0.25em;
+}
+
+.writing-date,
+.writing-title,
+.writing-tag {
+  word-spacing: normal;
+}
+
+.writing-title {
+  font-weight: 500;
+  color: var(--text);
+}
+
+@media (max-width: 767px) {
+  /* The title on its own line; the date and tag under it */
+  .writing-title {
+    display: block;
+  }
+
+  .writing-title + .sep {
+    display: none;
+  }
+}

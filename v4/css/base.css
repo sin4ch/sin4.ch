@@ -1,0 +1,1063 @@
+@font-face {
+  font-family: 'Allo';
+  font-weight: 100 900;
+  font-display: block;
+  src: url('../fonts/allo-round.woff2') format('woff2');
+}
+
+/* Same font; its line box runs from the top of "P" to the bottom of "j" */
+@font-face {
+  font-family: 'Allo Trim';
+  font-weight: 100 900;
+  font-display: block;
+  src: url('../fonts/allo-round.woff2') format('woff2');
+  ascent-override: 72.754%;
+  descent-override: 19.8%;
+  line-gap-override: 0%;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* How much gray a pill shows. The pills fade this number, not background-color: Chrome on
+   Android runs background-color fades on another thread, and when one ends it can show
+   the old color for a frame, which looks like a strobe */
+@property --pill-fill {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+:root {
+  --bg: #ffffff;
+  --text: #000000;
+  /* The text color as numbers, for see-through versions of it */
+  --text-rgb: 0, 0, 0;
+  --muted-alpha: 0.4;
+  --text-muted: rgba(var(--text-rgb), var(--muted-alpha));
+  --line-color: rgba(var(--text-rgb), 0.2);
+  /* Light gray for the photo placeholders */
+  --surface: #f0f0f0;
+  /* The pills behind words and the filter: gray, mostly solid, over what's behind them
+     blurred. The gray shows only while something passes behind them (see js/site.js); the
+     blur is always on, and over the plain page it changes nothing */
+  --pill-gray: #e8e8e8;
+  --pill-blur: blur(16px) grayscale(1);
+  /* Frosted glass behind the contact and the open photo: the page's
+     color, mostly solid, over the page blurred heavily with its colors lifted */
+  --frost: color-mix(in srgb, var(--bg) 80%, transparent);
+  --frost-blur: blur(40px) saturate(180%);
+  --edge: 16px;
+  /* Side margins */
+  /* Side margin; it also clears the notch when a phone is on its side */
+  --notch: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --side: calc(var(--edge) + var(--notch));
+  --font-size-body: 1.5rem;
+  /* The pills reach 0.32em past the text, and the name keeps 0.198em under it for tails */
+  --name-gap: calc((0.64 - 0.198) * var(--font-size-body) + 3px);
+  --font-size-badge: 0.8rem;
+  color-scheme: light;
+}
+
+/* Dark mode: the same black and white, swapped */
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --text: #ffffff;
+  --text-rgb: 255, 255, 255;
+  --surface: #141414;
+  --pill-gray: #2a2a2a;
+  color-scheme: dark;
+}
+
+::selection {
+  background-color: var(--text);
+  color: var(--bg);
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+body {
+  font-family: 'Allo';
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: subpixel-antialiased;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Links: an underline fades in on hover, as on pengzhe.ng: 0.102em thick, centered
+   0.175em below the baseline, with gaps around letter tails like "g" and "y" */
+a {
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.102em;
+  text-underline-offset: 0.124em;
+  text-decoration-skip-ink: auto;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+a:active,
+a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  row-gap: calc(var(--edge) * 3);
+  height: 100vh;
+  height: 100svh;
+  padding: var(--edge);
+  padding-top: calc(var(--edge) + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px));
+  padding-inline: var(--side);
+}
+
+/* Header */
+/* When the roles don't fit beside the name, they move onto their own line below it */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  column-gap: var(--edge);
+  /* Below the name, the roles' pills sit 3px under the name's pill, as the joined buttons do */
+  row-gap: var(--name-gap);
+}
+
+.name,
+.roles {
+  font-family: 'Allo Trim', sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  line-height: 1.3;
+  /* Remove the extra line spacing above the first line and below the last */
+  margin-block: calc((1cap + 0.198em - 1lh) / 2);
+}
+
+.name {
+  flex-shrink: 0;
+  color: var(--text);
+}
+
+/* The name has no underline; it fades a little on hover instead */
+.name a {
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.name a:hover {
+  opacity: 0.6;
+}
+
+/* One line, beside the name or below it. On phones the roles wrap, and each line gets its own
+   pill (see js/site.js) */
+.roles {
+  min-width: 0;
+  text-align: right;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Footer */
+/* When the nav wraps, its lines are as far apart as the contact details' lines */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  font-family: 'Allo Trim', sans-serif;
+  font-size: var(--font-size-body);
+  column-gap: 28px;
+  row-gap: 1em;
+}
+
+/* Words in pills and menus are medium weight */
+.nav a {
+  font-family: 'Allo Trim', sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  line-height: normal;
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.nav a:hover,
+.nav a[aria-current="page"] {
+  color: var(--text);
+}
+
+/* Theme switch: plain text like the nav links, naming the other theme, but always in full color.
+   It sits between the nav and the contact, the same distance from each (the footer spreads its
+   three parts evenly) */
+.theme-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: 'Allo Trim', sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  line-height: normal;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  /* The footer lets clicks pass through to the list; this still takes them */
+  pointer-events: auto;
+}
+
+.theme-toggle span {
+  display: block;
+}
+
+.theme-toggle:focus-visible {
+  outline: none;
+  color: var(--text);
+}
+
+.theme-toggle:focus-visible span {
+  text-decoration: underline 0.102em;
+  text-underline-offset: 0.124em;
+}
+
+:root[data-theme="dark"] .theme-to-dark,
+:root:not([data-theme="dark"]) .theme-to-light {
+  display: none;
+}
+
+/* Switching theme: the old colors fade into the new ones */
+html.theme-changing::view-transition-old(root) {
+  animation: theme-out 0.4s ease both;
+}
+
+html.theme-changing::view-transition-new(root) {
+  animation: theme-in 0.4s ease both;
+}
+
+@keyframes theme-out {
+  to { opacity: 0; }
+}
+
+@keyframes theme-in {
+  from { opacity: 0; }
+}
+
+/* The middle row. Pages with a list leave it empty to keep the layout: the list scrolls
+   across the whole screen, behind the header and footer */
+.stage {
+  min-height: 0;
+}
+
+/* Each piece of text sits on its own pill: see-through white with a blur, so it can't be seen
+   on the white page but frosts the photos that pass behind it */
+.name,
+.roles,
+.nav a,
+.theme-toggle,
+.contact-link,
+.contact-item,
+.menu-toggle,
+.contact-toggle {
+  position: relative;
+}
+
+.name::before,
+.nav a::before,
+.theme-toggle::before,
+.contact-link::before,
+.contact-item::before,
+.menu-toggle::before,
+.contact-toggle::before,
+.entries-year::before {
+  content: "";
+  position: absolute;
+  inset: -0.32em -0.45em;
+  z-index: -1;
+  /* Half the height of a one-line pill, so one line is fully round and more lines stay neat */
+  border-radius: calc(0.5cap + 0.32em);
+  background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
+  -webkit-backdrop-filter: var(--pill-blur);
+  backdrop-filter: var(--pill-blur);
+  pointer-events: none;
+  transition: opacity 0.3s ease, --pill-fill 0.6s ease-out;
+}
+
+/* The roles' pills, one for each line (see js/site.js) */
+.roles-pill {
+  position: absolute;
+  z-index: -1;
+  border-radius: calc(0.5cap + 0.32em);
+  background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
+  -webkit-backdrop-filter: var(--pill-blur);
+  backdrop-filter: var(--pill-blur);
+  pointer-events: none;
+  transition: opacity 0.3s ease, --pill-fill 0.6s ease-out;
+}
+
+/* While something passes behind a pill, its gray comes in quickly; once clear, it starts
+   leaving at once and eases out slowly, so a gap between lines passing under it only
+   dims it. The blur stays on all the time: over the plain page it changes nothing */
+.is-over::before,
+.roles-pill.is-over {
+  --pill-fill: 85%;
+  transition-duration: 0.15s;
+}
+
+/* Phones only (see the end): the menu button and the contact pill. The menu button's pill is
+   a circle as tall as the text pills */
+.menu-toggle,
+.contact-toggle {
+  display: none;
+  place-items: center;
+  width: calc(1cap + 0.64em);
+  height: calc(1cap + 0.64em);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: 'Allo Trim', sans-serif;
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  /* Full color, like the theme switch beside them */
+  color: var(--text);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s ease;
+}
+
+.menu-toggle::before,
+.contact-toggle::before {
+  inset: 0;
+  border-radius: 50%;
+}
+
+/* A bigger area to tap than the circle */
+.menu-toggle::after,
+.contact-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.menu-toggle:hover,
+.contact-toggle:hover,
+[data-sheet="menu"] .menu-toggle,
+[data-sheet="contact"] .contact-toggle {
+  color: var(--text);
+}
+
+.menu-toggle:focus-visible,
+.contact-toggle:focus-visible {
+  outline: 0.09em solid currentColor;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+/* Two bars */
+.menu-bars {
+  position: relative;
+  width: 0.6em;
+  height: 0.32em;
+}
+
+.menu-bars::before,
+.menu-bars::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0.09em;
+  border-radius: 0.09em;
+  background: currentColor;
+}
+
+.menu-bars::before {
+  top: 0;
+}
+
+.menu-bars::after {
+  bottom: 0;
+}
+
+/* The contact's details take turns in the pill on phones, leaving and arriving like the details do */
+.contact-icon {
+  display: grid;
+  transition:
+    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.contact-icon .contact-logo {
+  display: block;
+}
+
+.contact-icon.is-out {
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity 0.25s ease-in,
+    filter 0.25s ease-in;
+}
+
+/* Every contact detail, reeled up above the contact pill on phones */
+.contact-sheet {
+  display: none;
+}
+
+.contact-sheet a {
+  display: block;
+  color: var(--text-muted);
+  margin-block: calc((1cap + 0.198em - 1lh) / 2);
+}
+
+.contact-sheet a:hover {
+  color: var(--text);
+}
+
+/* The frosted shade behind an open sheet */
+.sheet-shade {
+  display: none;
+}
+
+/* Above the shade that a phone sheet opens */
+.header,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: last baseline;
+  gap: calc(var(--edge) * 2);
+}
+
+/* Contact details, shown one at a time */
+/* Hidden copies of every detail, so the contact is always as wide as the longest one
+   and the theme switch beside it stays still as they change */
+.contact-sizer {
+  visibility: hidden;
+}
+
+.contact {
+  display: grid;
+  flex-shrink: 0;
+  font-family: 'Allo Trim', sans-serif;
+  font-size: var(--font-size-body);
+  /* In pills, so medium weight */
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.contact > * {
+  grid-area: 1 / 1;
+  justify-self: end;
+  margin-block: calc((1cap + 0.198em - 1lh) / 2);
+}
+
+.contact-link {
+  color: var(--text-muted);
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.15s ease;
+}
+
+/* Only the text blurs; its pill just fades. A blur or fade on the whole link would
+   stop the pill frosting the photos until it ended. Coming in: fade in while the blur clears */
+.contact-text {
+  transition:
+    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.contact-link::before {
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), --pill-fill 0.6s ease-out;
+}
+
+/* The other contact details reel out above the current one on hover: same text, no box.
+   Nearest first, one after another; they reel back in top first */
+.contact {
+  position: relative;
+}
+
+.contact .contact-more {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 1em;
+  padding-bottom: 1em;
+  margin: 0;
+  text-box: normal;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 0.45s;
+}
+
+.contact.is-open .contact-more {
+  visibility: visible;
+  pointer-events: auto;
+  transition: visibility 0s;
+}
+
+.contact-item {
+  display: block;
+  color: var(--text-muted);
+  margin-block: calc((1cap + 0.198em - 1lh) / 2);
+  transform: translateY(0.35em);
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.15s ease,
+    transform 0.25s ease-in calc(var(--r) * 30ms);
+}
+
+/* As with the current one, the text blurs and the pill only fades */
+.contact-item .contact-text {
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity 0.25s ease-in calc(var(--r) * 30ms),
+    filter 0.25s ease-in calc(var(--r) * 30ms);
+}
+
+.contact-item::before {
+  opacity: 0;
+  transition: opacity 0.25s ease-in calc(var(--r) * 30ms), --pill-fill 0.6s ease-out;
+}
+
+.contact.is-open .contact-item {
+  transform: none;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.15s ease,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
+}
+
+.contact.is-open .contact-item .contact-text {
+  opacity: 1;
+  filter: none;
+  transition:
+    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
+    filter 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
+}
+
+.contact.is-open .contact-item::before {
+  opacity: 1;
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms), --pill-fill 0.6s ease-out;
+}
+
+/* Swapping along with the cycle while open: blur and fade out */
+.contact.is-open .contact-item.is-out .contact-text {
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity 0.25s ease-in,
+    filter 0.25s ease-in;
+}
+
+.contact.is-open .contact-item.is-out::before {
+  opacity: 0;
+  transition: opacity 0.25s ease-in, --pill-fill 0.6s ease-out;
+}
+
+.contact-item:hover {
+  color: var(--text);
+}
+
+/* Logo: as tall as a capital letter, sitting on the baseline */
+.contact-logo {
+  height: 1cap;
+  width: auto;
+  vertical-align: baseline;
+}
+
+.contact-link:hover {
+  color: var(--text);
+}
+
+/* Going out: the text blurs and fades out, and its pill fades with it */
+.contact-link.is-out .contact-text {
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity 0.25s ease-in,
+    filter 0.25s ease-in;
+}
+
+.contact-link.is-out::before {
+  opacity: 0;
+  transition: opacity 0.25s ease-in, --pill-fill 0.6s ease-out;
+}
+
+/* Exact trim where supported: boxes start at the top of "P" and end at the baseline */
+@supports (text-box: trim-both cap alphabetic) {
+  .nav a,
+  .theme-toggle span,
+  .name,
+  .roles,
+  .contact-item,
+  .contact > * {
+    text-box: trim-both cap alphabetic;
+  }
+
+  .name,
+  .roles,
+  .contact > * {
+    margin-block: 0 0.198em;
+  }
+
+  .contact-item {
+    margin-block: 0;
+  }
+
+  /* Room for the "j" tails under the last nav row */
+  .nav {
+    padding-bottom: calc(var(--font-size-body) * 0.198);
+  }
+
+  .contact-sheet a {
+    text-box: trim-both cap alphabetic;
+    margin-block: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  /* The same side margins as the gap between the Gallery's photos */
+  :root {
+    --side: calc(8px + var(--notch));
+  }
+
+  /* The name's text sits as far from the top as it does from the left: the side margin plus
+     the pill's reach (0.45em), so its pill is as far from the top as from the side too.
+     The footer's text sits 16px from the bottom; the buttons' pills reach into that space,
+     so they sit about as far from the bottom as from the sides */
+  .page {
+    padding-top: calc(8px + 0.45 * var(--font-size-body) + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(var(--edge) - 0.32 * var(--font-size-body) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .header {
+    flex-direction: column;
+    gap: var(--name-gap);
+  }
+
+  /* One line of three buttons: the menu, the theme switch and the contact */
+  .footer {
+    align-items: center;
+  }
+
+  .menu-toggle,
+  .contact-toggle {
+    display: grid;
+  }
+
+  /* The menu button and the theme switch join as a pair: round on the outside, nearly square
+     where they meet, with a thin gap between. Each keeps its own size */
+  .footer {
+    column-gap: 0;
+    --join-gap: 3px;
+    --join-corner: 4px;
+  }
+
+  .menu-toggle::before {
+    border-radius: calc(0.5cap + 0.32em) var(--join-corner) var(--join-corner) calc(0.5cap + 0.32em);
+  }
+
+  .menu-toggle:focus-visible {
+    border-radius: calc(0.5cap + 0.32em) var(--join-corner) var(--join-corner) calc(0.5cap + 0.32em);
+  }
+
+  /* The menu button's tap area stops halfway across the gap */
+  .menu-toggle::after {
+    right: calc(var(--join-gap) / -2);
+  }
+
+  .theme-toggle {
+    margin-left: calc(0.45em + var(--join-gap));
+    margin-right: auto;
+  }
+
+  .theme-toggle::before {
+    border-radius: var(--join-corner) calc(0.5cap + 0.32em) calc(0.5cap + 0.32em) var(--join-corner);
+  }
+
+  /* The whole pill takes taps, up to halfway across the gap */
+  .theme-toggle::after {
+    content: "";
+    position: absolute;
+    inset: -0.32em -0.45em;
+    left: calc(-0.45em - var(--join-gap) / 2);
+  }
+
+  /* The contact: a text pill at the right that shows each detail in turn, its logo and text,
+     and reels up every detail when pressed. The email shows in full where it fits, else
+     as "Email" (see js/site.js) */
+  .contact-toggle {
+    display: block;
+    width: auto;
+    height: auto;
+  }
+
+  /* The pill reaches 0.45em past the text, so the contact moves in by that much: the pill sits
+     as far from the edge as the menu button's, and the details above line up with its text */
+  .contact {
+    margin-right: calc(0.45 * var(--font-size-body));
+  }
+
+  .contact-toggle::before {
+    inset: -0.32em -0.45em;
+    border-radius: calc(0.5cap + 0.32em);
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), --pill-fill 0.6s ease-out;
+  }
+
+  /* Going out: the text blurs and fades out, and its pill fades with it */
+  .contact-toggle.is-out::before {
+    opacity: 0;
+    transition: opacity 0.25s ease-in, --pill-fill 0.6s ease-out;
+  }
+
+  .contact-toggle::after {
+    inset: -0.32em -0.45em;
+  }
+
+  .contact-toggle:focus-visible {
+    outline: none;
+    color: var(--text);
+  }
+
+  .contact-toggle:focus-visible .contact-icon {
+    text-decoration: underline 0.102em;
+    text-underline-offset: 0.124em;
+  }
+
+  .contact-icon {
+    display: block;
+    line-height: 1.3;
+    white-space: nowrap;
+    margin-block: calc((1cap + 0.198em - 1lh) / 2);
+  }
+
+  @supports (text-box: trim-both cap alphabetic) {
+    .contact-icon {
+      text-box: trim-both cap alphabetic;
+      margin-block: 0;
+    }
+  }
+
+  .contact-icon .contact-logo {
+    display: inline;
+  }
+
+  /* The menu: the nav opens above the menu button as a list, drawn like the filter's menu.
+     The page behind stays clear */
+  .nav {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 0.5em);
+    display: grid;
+    /* The same size as the theme switch and the contact */
+    font-size: var(--font-size-body);
+    gap: 0;
+    /* The text sits 0.64em from the edge all round, as in the filter's menu */
+    padding: 0.32em;
+    border-radius: calc(0.5cap + 0.64em);
+    /* The same gray as the pills */
+    background: color-mix(in srgb, var(--pill-gray) 85%, transparent);
+    -webkit-backdrop-filter: var(--pill-blur);
+    backdrop-filter: var(--pill-blur);
+    transform-origin: 0 100%;
+    /* Closed: blur and fade out */
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(0.96);
+    visibility: hidden;
+    transition:
+      opacity 0.15s ease-in,
+      filter 0.15s ease-in,
+      transform 0.15s ease-in,
+      visibility 0s 0.15s;
+  }
+
+  /* Open: fade in while the blur clears */
+  [data-sheet="menu"] .nav {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+    visibility: visible;
+    transition:
+      opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s;
+  }
+
+  .nav a {
+    display: flex;
+    align-items: center;
+    font-size: inherit;
+    line-height: 1.3;
+    padding: 0.32em;
+    border-radius: calc(0.5cap + 0.32em);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .nav a:focus-visible {
+    outline: none;
+    background: rgba(var(--text-rgb), 0.06);
+  }
+
+  .nav-text {
+    display: block;
+    margin-block: calc((1cap + 0.198em - 1lh) / 2);
+  }
+
+  @supports (text-box: trim-both cap alphabetic) {
+    .nav-text {
+      text-box: trim-both cap alphabetic;
+      margin-block: 0;
+    }
+  }
+
+  /* The menu has its own background, so the links need no pills */
+  .nav a::before {
+    display: none;
+  }
+
+  /* While the contact is open, the pills fade away, as they are on a plain page */
+  [data-sheet="contact"] .name::before,
+  [data-sheet="contact"] .roles-pill,
+  [data-sheet="contact"] .theme-toggle::before,
+  [data-sheet="contact"] .menu-toggle::before,
+  [data-sheet="contact"] .contact-toggle::before {
+    opacity: 0;
+  }
+
+  /* The contact: only the pill shows; it reels up every detail */
+  .contact-link,
+  .contact-more,
+  .contact-sizer {
+    display: none;
+  }
+
+  .contact > .contact-toggle,
+  .contact > .contact-sheet {
+    margin: 0;
+    justify-self: end;
+  }
+
+  .contact-sheet {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1em;
+    padding-bottom: 1em;
+    text-box: normal;
+    visibility: hidden;
+    transition: visibility 0s linear 0.45s;
+  }
+
+  [data-sheet="contact"] .contact-sheet {
+    visibility: visible;
+    transition: visibility 0s;
+  }
+
+  .contact-sheet a {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(0.35em);
+    transition:
+      color 0.2s ease,
+      text-decoration-color 0.15s ease,
+      opacity 0.25s ease-in calc(var(--r) * 30ms),
+      filter 0.25s ease-in calc(var(--r) * 30ms),
+      transform 0.25s ease-in calc(var(--r) * 30ms);
+  }
+
+  [data-sheet="contact"] .contact-sheet a {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition:
+      color 0.2s ease,
+      text-decoration-color 0.15s ease,
+      opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
+      filter 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
+  }
+
+  /* The shade: the page frosted over, under the header and footer. Pressing it closes the sheet */
+  .sheet-shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: var(--frost);
+    -webkit-backdrop-filter: var(--frost-blur);
+    backdrop-filter: var(--frost-blur);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  [data-sheet] .sheet-shade {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.4s ease, visibility 0s;
+  }
+
+  /* The menu leaves the page clear: its shade is see-through, there only to close it */
+  [data-sheet="menu"] .sheet-shade {
+    opacity: 0;
+  }
+
+  /* The filter pill steps aside while a sheet is open */
+  .filter {
+    transition: opacity 0.25s ease, visibility 0.25s;
+  }
+
+  [data-sheet] .filter {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Moving between pages: the page leaves and arrives like the contact details do
+   (blur and fade out, a short pause, then fade in while the blur clears).
+   The words in the header and footer are the same on every page, so they stay put. */
+@view-transition {
+  navigation: auto;
+}
+
+/* The words in the header and footer stay still while the page changes; everything else,
+   their pills included, leaves and arrives with the page. The names go on the words, not on
+   the pills' own elements, because a name would stop a pill blurring what's behind it */
+.name a {
+  view-transition-name: name;
+}
+
+.roles-text {
+  display: block;
+  view-transition-name: roles;
+}
+
+.nav a:nth-child(1) .nav-text {
+  view-transition-name: nav-1;
+}
+
+.nav a:nth-child(2) .nav-text {
+  view-transition-name: nav-2;
+}
+
+.nav a:nth-child(3) .nav-text {
+  view-transition-name: nav-3;
+}
+
+.nav a:nth-child(4) .nav-text {
+  view-transition-name: nav-4;
+}
+
+.nav a:nth-child(5) .nav-text {
+  view-transition-name: nav-5;
+}
+
+.nav a:nth-child(6) .nav-text {
+  view-transition-name: nav-6;
+}
+
+/* Each label has its own name, so switching theme fades one out and the other in, instead of
+   stretching one into the other (they're different widths) */
+.theme-to-dark {
+  view-transition-name: theme-to-dark;
+}
+
+.theme-to-light {
+  view-transition-name: theme-to-light;
+}
+
+#contact .contact-text {
+  view-transition-name: contact;
+}
+
+.menu-bars {
+  view-transition-name: menu-bars;
+}
+
+.contact-icon {
+  view-transition-name: contact-icon;
+}
+
+/* Switching theme: the words fade along with the rest */
+html.theme-changing::view-transition-group(*) {
+  animation-duration: 0.4s;
+}
+
+::view-transition-old(root) {
+  animation: page-out 0.25s ease-in both;
+}
+
+/* Starts after the old page is gone (0.25s) and the pause (0.25s) */
+::view-transition-new(root) {
+  animation: page-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+}
+
+@keyframes page-out {
+  to { opacity: 0; filter: blur(6px); }
+}
+
+@keyframes page-in {
+  from { opacity: 0; filter: blur(6px); }
+}
+
+@keyframes page-out-plain {
+  to { opacity: 0; }
+}
+
+@keyframes page-in-plain {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root) {
+    animation-name: page-out-plain;
+  }
+
+  ::view-transition-new(root) {
+    animation-name: page-in-plain;
+  }
+
+  .contact-text {
+    filter: none !important;
+  }
+}

@@ -1,0 +1,54 @@
+/* Wider spaces between title, dot and repository; normal spaces inside each */
+.entries-list li {
+  word-spacing: 0.25em;
+}
+
+.project-title,
+.project-description {
+  word-spacing: normal;
+}
+
+.project-title {
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* Stars and forks also move to the next line as one piece */
+.project-stats {
+  display: inline-block;
+}
+
+/* Each icon stays with its number */
+.project-stat {
+  white-space: nowrap;
+  word-spacing: normal;
+}
+
+/* Read out by screen readers only */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Star and fork icons: as tall as a capital letter, sitting on the baseline */
+.project-icon {
+  height: 1cap;
+  width: auto;
+  vertical-align: baseline;
+}
+
+@media (max-width: 767px) {
+  /* The title, the description, and the stars and forks, each on its own line */
+  .project-title,
+  .project-stats {
+    display: block;
+  }
+
+  .entries-list .sep {
+    display: none;
+  }
+}

@@ -1,0 +1,113 @@
+// Gallery: the photos' order and the lightbox
+(() => {
+  // A new order on every visit
+  (() => {
+    const gallery = document.querySelector('.gallery');
+    const photos = [...gallery.children];
+    for (let i = photos.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [photos[i], photos[j]] = [photos[j], photos[i]];
+    }
+    gallery.append(...photos);
+  })();
+
+  // Lightbox: the photo grows from its place in the grid to the middle of the screen,
+  // and shrinks back when the grey is clicked. It moves by scaling, so it stays smooth.
+  (() => {
+    const page = document.querySelector('.page');
+    const gallery = document.querySelector('.gallery');
+    const shade = document.querySelector('.lightbox-shade');
+    const big = document.querySelector('.lightbox-photo');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const EDGE = 16;
+    const RADIUS = 12;
+    let tile = null;      // the open photo's link
+    let returning = null; // the photo that is shrinking back into the grid
+    let motion = null;
+
+    // Photos fade in as they load
+    for (const img of gallery.querySelectorAll('img')) {
+      const show = () => img.classList.add('is-in');
+      if (img.complete && img.naturalWidth) show();
+      else img.addEventListener('load', show, { once: true });
+    }
+
+    // At most 75% of the screen's height (and inside the page edges), centered
+    const middle = (img) => {
+      const ratio = img.width / img.height;
+      const width = Math.min(window.innerWidth - EDGE * 2, window.innerHeight * 0.75 * ratio);
+      const height = width / ratio;
+      return { left: (window.innerWidth - width) / 2, top: (window.innerHeight - height) / 2, width, height };
+    };
+    const setBox = (r) => Object.assign(big.style, {
+      left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`,
+    });
+    // The look of the big photo when shrunk onto a grid photo: moved, scaled, and with
+    // corners that stay 12px on screen
+    const onto = (img) => {
+      const r = img.getBoundingClientRect();
+      const b = { left: parseFloat(big.style.left), top: parseFloat(big.style.top), width: parseFloat(big.style.width), height: parseFloat(big.style.height) };
+      const sx = r.width / b.width;
+      const sy = r.height / b.height;
+      return {
+        transform: `translate(${r.left - b.left}px, ${r.top - b.top}px) scale(${sx}, ${sy})`,
+        borderRadius: `${RADIUS / sx}px / ${RADIUS / sy}px`,
+      };
+    };
+    const flat = { transform: 'none', borderRadius: `${RADIUS}px` };
+
+    // Put a photo that was shrinking back in its place at once
+    const settle = () => {
+      motion?.cancel();
+      motion = null;
+      if (returning) returning.style.visibility = '';
+      returning = null;
+      big.hidden = true;
+    };
+
+    const open = (link) => {
+      settle();
+      const img = link.querySelector('img');
+      tile = link;
+      big.src = img.currentSrc || img.src;
+      big.hidden = false;
+      setBox(middle(img));
+      img.style.visibility = 'hidden';
+      shade.classList.add('is-open');
+      page.inert = true;
+      shade.focus({ preventScroll: true });
+      if (reduceMotion.matches) return;
+      motion = big.animate([onto(img), flat], { duration: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    };
+
+    const close = () => {
+      if (!tile) return;
+      const link = tile;
+      const img = link.querySelector('img');
+      tile = null;
+      shade.classList.remove('is-open');
+      page.inert = false;
+      link.focus({ preventScroll: true });
+      returning = img;
+      if (reduceMotion.matches) return settle();
+      // Start from wherever the photo is now, even if it is still growing
+      const style = getComputedStyle(big);
+      const now = { transform: style.transform, borderRadius: style.borderRadius };
+      motion?.cancel();
+      motion = big.animate([now, onto(img)], { duration: 400, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' });
+      motion.onfinish = settle;
+    };
+
+    gallery.addEventListener('click', (e) => {
+      const link = e.target.closest('a');
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      open(link);
+    });
+    shade.addEventListener('click', close);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    window.addEventListener('resize', () => {
+      if (tile) setBox(middle(tile.querySelector('img')));
+    });
+  })();
+})();
