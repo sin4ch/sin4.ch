@@ -1600,7 +1600,9 @@
             const p = pillOf(el);
             const year = el.classList.contains('entries-year');
             // Until a year sticks, its entries move along with it, so it only counts what touches it
-            const ahead = year && !stuck(el, y) ? 0 : AHEAD;
+            const held = year && stuck(el, y);
+            if (year) el.classList.toggle('is-stuck', held);
+            const ahead = year && !held ? 0 : AHEAD;
             const near = (b) =>
               b.l < p.right + SIDE && b.r > p.left - SIDE && b.t - y < p.bottom + ahead && b.b - y > p.top - ahead;
             const over = !!p && (boxes.some(near) || (!year && years.some(near)));

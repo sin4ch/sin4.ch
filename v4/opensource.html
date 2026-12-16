@@ -364,13 +364,22 @@
       width: fit-content;
       font: inherit;
       font-weight: 500;
-      color: var(--text);
+      /* Muted while it scrolls with the list; full color once it stops under the name */
+      color: var(--text-muted);
+      transition: color 0.2s ease;
       /* Twice a pill's reach above and below its words, so two years' pills meet exactly */
       margin-bottom: 0.64em;
     }
 
+    .entries-year.is-stuck {
+      color: var(--text);
+    }
+
+    /* The first entry sits as far below the year's pill as the entries sit from each other: their
+       1em, plus the 0.22em of line height between lines, plus the pill's reach. It takes the
+       place of the year's own bottom margin (the two don't add up) */
     .entries-year + .entries-list {
-      margin-top: 0.36em;
+      margin-top: calc(1em + 0.22em + 0.32em);
     }
 
     @supports (text-box: trim-both cap alphabetic) {
@@ -1635,7 +1644,9 @@
             const p = pillOf(el);
             const year = el.classList.contains('entries-year');
             // Until a year sticks, its entries move along with it, so it only counts what touches it
-            const ahead = year && !stuck(el, y) ? 0 : AHEAD;
+            const held = year && stuck(el, y);
+            if (year) el.classList.toggle('is-stuck', held);
+            const ahead = year && !held ? 0 : AHEAD;
             const near = (b) =>
               b.l < p.right + SIDE && b.r > p.left - SIDE && b.t - y < p.bottom + ahead && b.b - y > p.top - ahead;
             const over = !!p && (boxes.some(near) || (!year && years.some(near)));
