@@ -486,10 +486,10 @@
       left: 50%;
       bottom: calc(100% + 0.5em);
       display: grid;
-      /* The text sits 0.45em from the edge all round, as in the pill: 0.13em here and 0.32em
-         inside each option. The corners follow the options' corners at that distance */
-      padding: 0.13em;
-      border-radius: calc(0.5cap + 0.45em);
+      /* The text sits 0.64em from the edge all round: 0.32em here and 0.32em inside each option.
+         The corners follow the options' corners at that distance */
+      padding: 0.32em;
+      border-radius: calc(0.5cap + 0.64em);
       background: var(--pill-bg);
       box-shadow: var(--pill-shadow);
       white-space: nowrap;
@@ -967,6 +967,44 @@
         display: grid;
       }
 
+      /* The menu button and the theme switch join as a pair: round on the outside, nearly square
+         where they meet, with a thin gap between. Each keeps its own size */
+      .footer {
+        column-gap: 0;
+        --join-gap: 3px;
+        --join-corner: 4px;
+      }
+
+      .menu-toggle::before {
+        border-radius: calc(0.5cap + 0.32em) var(--join-corner) var(--join-corner) calc(0.5cap + 0.32em);
+      }
+
+      .menu-toggle:focus-visible {
+        border-radius: calc(0.5cap + 0.32em) var(--join-corner) var(--join-corner) calc(0.5cap + 0.32em);
+      }
+
+      /* The menu button's tap area stops halfway across the gap */
+      .menu-toggle::after {
+        right: calc(var(--join-gap) / -2);
+      }
+
+      .theme-toggle {
+        margin-left: calc(0.45em + var(--join-gap));
+        margin-right: auto;
+      }
+
+      .theme-toggle::before {
+        border-radius: var(--join-corner) calc(0.5cap + 0.32em) calc(0.5cap + 0.32em) var(--join-corner);
+      }
+
+      /* The whole pill takes taps, up to halfway across the gap */
+      .theme-toggle::after {
+        content: "";
+        position: absolute;
+        inset: -0.32em -0.45em;
+        left: calc(-0.45em - var(--join-gap) / 2);
+      }
+
       /* The menu: the nav opens above the menu button as a list, drawn like the filter's menu.
          The page behind stays clear */
       .nav {
@@ -977,9 +1015,9 @@
         /* The filter's text size, which also keeps the menu inside two thirds of a small screen */
         font-size: 1.125rem;
         gap: 0;
-        /* The text sits 0.45em from the edge all round, as in the filter's menu */
-        padding: 0.13em;
-        border-radius: calc(0.5cap + 0.45em);
+        /* The text sits 0.64em from the edge all round, as in the filter's menu */
+        padding: 0.32em;
+        border-radius: calc(0.5cap + 0.64em);
         background: var(--surface);
         box-shadow: var(--surface-shadow);
         transform-origin: 0 100%;
