@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Osinachi">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#ffffff">
   <script>
     // Theme: the saved choice, or else the device's setting. Set before the page is drawn,
@@ -20,6 +24,10 @@
   <meta name="robots" content="noindex">
   <title>Osinachi Okpara</title>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="fonts/allo-round.woff2" as="font" type="font/woff2" crossorigin>
   <style>
     @font-face {
@@ -60,7 +68,9 @@
       --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.08);
       --edge: 16px;
       /* Side margins */
-      --side: var(--edge);
+      /* Side margin; it also clears the notch when a phone is on its side */
+      --notch: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+      --side: calc(var(--edge) + var(--notch));
       --font-size-body: 1.5rem;
       --font-size-badge: 0.8rem;
       color-scheme: light;
@@ -669,7 +679,7 @@
     @media (max-width: 767px) {
       /* The same side margins as the gap between the Gallery's photos */
       :root {
-        --side: 8px;
+        --side: calc(8px + var(--notch));
       }
 
       /* The footer's text sits as far from the bottom as the name sits from the top; the buttons'
@@ -704,6 +714,8 @@
         position: absolute;
         left: 0;
         bottom: calc(100% + 1em);
+        /* The flyout stays inside two thirds of the screen's width */
+        max-width: calc(100vw * 2 / 3);
         column-gap: 32px;
         visibility: hidden;
         transition: visibility 0s linear 0.45s;
