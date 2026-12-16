@@ -65,8 +65,8 @@
       /* Light gray for the photo placeholders */
       --surface: #f0f0f0;
       /* The pills behind words and the filter: gray, mostly solid, over what's behind them
-         blurred. They show only while something passes behind them (see the script), so the
-         plain page has none */
+         blurred. The gray shows only while something passes behind them (see the script); the
+         blur is always on, and over the plain page it changes nothing */
       --pill-gray: #e8e8e8;
       --pill-blur: blur(16px) grayscale(1);
       /* Frosted glass behind the contact and the open photo: the page's
@@ -416,14 +416,11 @@
       z-index: -1;
       /* Half the height of a one-line pill, so one line is fully round and more lines stay neat */
       border-radius: calc(0.5cap + 0.32em);
-      background: color-mix(in srgb, var(--pill-gray) 85%, transparent);
+      background: color-mix(in srgb, var(--pill-gray) 0%, transparent);
       -webkit-backdrop-filter: var(--pill-blur);
       backdrop-filter: var(--pill-blur);
-      /* Shown only while something passes behind (see the script). The whole pill fades, its
-         blur included, so it never shows a blur without its gray */
-      opacity: var(--over, 0);
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.3s ease, background-color 0.4s ease;
     }
 
     /* The roles' pills, one for each line (see the script) */
@@ -431,14 +428,19 @@
       position: absolute;
       z-index: -1;
       border-radius: calc(0.5cap + 0.32em);
-      background: color-mix(in srgb, var(--pill-gray) 85%, transparent);
+      background: color-mix(in srgb, var(--pill-gray) 0%, transparent);
       -webkit-backdrop-filter: var(--pill-blur);
       backdrop-filter: var(--pill-blur);
-      /* Shown only while something passes behind (see the script). The whole pill fades, its
-         blur included, so it never shows a blur without its gray */
-      opacity: var(--over, 0);
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.3s ease, background-color 0.4s ease;
+    }
+
+    /* While something passes behind a pill, its gray comes in quickly; once clear, it goes
+       slowly. The blur stays on all the time: over the plain page it changes nothing */
+    .is-over::before,
+    .roles-pill.is-over {
+      background: color-mix(in srgb, var(--pill-gray) 85%, transparent);
+      transition-duration: 0.15s;
     }
 
     /* Phones only (see the end): the menu button and the contact pill. The menu button's pill is
@@ -604,7 +606,7 @@
     }
 
     .contact-link::before {
-      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
     }
 
     /* The other contact details reel out above the current one on hover: same text, no box.
@@ -657,7 +659,7 @@
 
     .contact-item::before {
       opacity: 0;
-      transition: opacity 0.25s ease-in calc(var(--r) * 30ms);
+      transition: opacity 0.25s ease-in calc(var(--r) * 30ms), background-color 0.4s ease;
     }
 
     .contact.is-open .contact-item {
@@ -677,8 +679,8 @@
     }
 
     .contact.is-open .contact-item::before {
-      opacity: var(--over, 0);
-      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
+      opacity: 1;
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms), background-color 0.4s ease;
     }
 
     /* Swapping along with the cycle while open: blur and fade out */
@@ -692,7 +694,7 @@
 
     .contact.is-open .contact-item.is-out::before {
       opacity: 0;
-      transition: opacity 0.25s ease-in;
+      transition: opacity 0.25s ease-in, background-color 0.4s ease;
     }
 
     .contact-item:hover {
@@ -721,7 +723,7 @@
 
     .contact-link.is-out::before {
       opacity: 0;
-      transition: opacity 0.25s ease-in;
+      transition: opacity 0.25s ease-in, background-color 0.4s ease;
     }
 
     /* Exact trim where supported: boxes start at the top of "P" and end at the baseline */
@@ -851,13 +853,13 @@
       .contact-toggle::before {
         inset: -0.32em -0.45em;
         border-radius: calc(0.5cap + 0.32em);
-        transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
       }
 
       /* Going out: the text blurs and fades out, and its pill fades with it */
       .contact-toggle.is-out::before {
         opacity: 0;
-        transition: opacity 0.25s ease-in;
+        transition: opacity 0.25s ease-in, background-color 0.4s ease;
       }
 
       .contact-toggle::after {
@@ -1543,8 +1545,8 @@
       })();
 
       // Pills show only while something passes behind them; on the plain page there's nothing for
-      // them to set the words apart from. Each word with a pill gets --over: 1 while any line of
-      // text or photo overlaps its pill, and 0 otherwise
+      // them to set the words apart from. Each word with a pill gets .is-over while any line of
+      // text or photo overlaps its pill
       (() => {
         const scroller = document.querySelector('.scroller');
         const PILLS = '.name, .roles-pill, .nav a, .theme-toggle, .contact-link, .contact-item, .menu-toggle, .contact-toggle, .filter-button';
@@ -1587,8 +1589,7 @@
             const p = pillOf(el);
             const over = !!p && boxes.some((b) => b.l < p.right && b.r > p.left && b.t - y < p.bottom && b.b - y > p.top);
             if (over) lastOver.set(el, now);
-            const value = over || now - (lastOver.get(el) ?? -Infinity) < HOLD ? '1' : '0';
-            if (el.style.getPropertyValue('--over') !== value) el.style.setProperty('--over', value);
+            el.classList.toggle('is-over', over || now - (lastOver.get(el) ?? -Infinity) < HOLD);
           }
         };
 
