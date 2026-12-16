@@ -141,11 +141,14 @@
     }
 
     /* Header */
+    /* When the roles don't fit beside the name, they move onto their own line below it */
     .header {
       display: flex;
+      flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
-      gap: var(--edge);
+      column-gap: var(--edge);
+      row-gap: 24px;
     }
 
     .name,
@@ -173,13 +176,13 @@
       opacity: 0.6;
     }
 
-    /* When the roles wrap, each line gets its own pill (see the script), so the lines are as far
-       apart as the nav's and the contact details' lines, with the same gap between pills */
+    /* One line, beside the name or below it. On phones the roles wrap, and each line gets its own
+       pill (see the script) */
     .roles {
       min-width: 0;
       text-align: right;
       color: var(--text-muted);
-      line-height: calc(1cap + 1em);
+      white-space: nowrap;
     }
 
     /* Footer */
@@ -465,6 +468,7 @@
       -webkit-backdrop-filter: blur(16px) saturate(160%);
       backdrop-filter: blur(16px) saturate(160%);
       pointer-events: none;
+      transition: opacity 0.3s ease;
     }
 
     /* Phones only (see the end): the menu button and the round contact button. Their pills are
@@ -847,6 +851,15 @@
       /* The shade behind the sheet frosts the page here, so the links need no pills */
       .nav a::before {
         display: none;
+      }
+
+      /* While a sheet is open, the pills fade away, as they are on a plain page */
+      [data-sheet] .name::before,
+      [data-sheet] .roles-pill,
+      [data-sheet] .theme-toggle::before,
+      [data-sheet] .menu-toggle::before,
+      [data-sheet] .contact-toggle::before {
+        opacity: 0;
       }
 
       /* The contact: only the round button shows; it reels up every detail */
