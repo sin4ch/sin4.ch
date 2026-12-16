@@ -729,6 +729,21 @@
         white-space: normal;
       }
 
+      /* As on the other pages, the name, the roles and the photo move in by a pill's reach
+         (0.45em), so the pills stay off the screen's edges, as far in as the buttons */
+      .name,
+      .roles {
+        margin-left: calc(0.45 * var(--font-size-body));
+      }
+
+      .roles {
+        margin-right: calc(0.45 * var(--font-size-body));
+      }
+
+      .stage {
+        padding-inline: calc(0.45 * var(--font-size-body));
+      }
+
       /* One line of three buttons: the menu, the theme switch and the contact */
       .footer {
         align-items: center;
