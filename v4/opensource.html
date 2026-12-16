@@ -825,58 +825,95 @@
         display: grid;
       }
 
-      /* The menu: the nav reels up above the buttons, laid out as before, its lines as far apart
-         as the contact details' lines (see .nav) */
+      /* The menu: the nav opens above the menu button as a list, drawn like the filter's menu.
+         The page behind stays clear */
       .nav {
         position: absolute;
         left: 0;
-        bottom: calc(100% + 1em);
-        /* The flyout stays inside two thirds of the screen's width */
-        max-width: calc(100vw * 2 / 3);
-        column-gap: 32px;
-        visibility: hidden;
-        transition: visibility 0s linear 0.45s;
-      }
-
-      [data-sheet="menu"] .nav {
-        visibility: visible;
-        transition: visibility 0s;
-      }
-
-      /* Nearest first, one after another; they reel back in top first */
-      .nav a {
+        bottom: calc(100% + 0.5em);
+        display: grid;
+        /* The filter's text size, which also keeps the menu inside two thirds of a small screen */
+        font-size: 1.125rem;
+        gap: 0;
+        /* The text sits 0.45em from the edge all round, as in the filter's menu */
+        padding: 0.13em;
+        border-radius: calc(0.5cap + 0.45em);
+        background: var(--surface);
+        box-shadow: var(--surface-shadow);
+        transform-origin: 0 100%;
+        /* Closed: blur and fade out */
         opacity: 0;
         filter: blur(6px);
-        transform: translateY(0.35em);
+        transform: scale(0.96);
+        visibility: hidden;
         transition:
-          color 0.2s ease,
-          opacity 0.25s ease-in calc(var(--r) * 30ms),
-          filter 0.25s ease-in calc(var(--r) * 30ms),
-          transform 0.25s ease-in calc(var(--r) * 30ms);
+          opacity 0.15s ease-in,
+          filter 0.15s ease-in,
+          transform 0.15s ease-in,
+          visibility 0s 0.15s;
       }
 
-      [data-sheet="menu"] .nav a {
+      /* Open: fade in while the blur clears */
+      [data-sheet="menu"] .nav {
         opacity: 1;
-        filter: none;
-        transform: none;
+        filter: blur(0);
+        transform: scale(1);
+        visibility: visible;
         transition:
-          color 0.2s ease,
-          opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
-          filter 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
-          transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
+          opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0s;
       }
 
-      /* The shade behind the sheet frosts the page here, so the links need no pills */
+      .nav a {
+        display: flex;
+        align-items: center;
+        font-size: inherit;
+        line-height: 1.3;
+        padding: 0.32em;
+        border-radius: calc(0.5cap + 0.32em);
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .nav a:focus-visible {
+        outline: none;
+        background: rgba(var(--text-rgb), 0.06);
+      }
+
+      .nav-text {
+        display: block;
+        margin-block: calc((1cap + 0.198em - 1lh) / 2);
+      }
+
+      @supports (text-box: trim-both cap alphabetic) {
+        .nav-text {
+          text-box: trim-both cap alphabetic;
+          margin-block: 0;
+        }
+      }
+
+      /* A dot after the current page, as after the filter's choice */
+      .nav a[aria-current="page"]::after {
+        content: "";
+        width: 0.35em;
+        height: 0.35em;
+        margin-left: 0.6em;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      /* The menu has its own background, so the links need no pills */
       .nav a::before {
         display: none;
       }
 
-      /* While a sheet is open, the pills fade away, as they are on a plain page */
-      [data-sheet] .name::before,
-      [data-sheet] .roles-pill,
-      [data-sheet] .theme-toggle::before,
-      [data-sheet] .menu-toggle::before,
-      [data-sheet] .contact-toggle::before {
+      /* While the contact is open, the pills fade away, as they are on a plain page */
+      [data-sheet="contact"] .name::before,
+      [data-sheet="contact"] .roles-pill,
+      [data-sheet="contact"] .theme-toggle::before,
+      [data-sheet="contact"] .menu-toggle::before,
+      [data-sheet="contact"] .contact-toggle::before {
         opacity: 0;
       }
 
@@ -955,6 +992,11 @@
         opacity: 1;
         visibility: visible;
         transition: opacity 0.4s ease, visibility 0s;
+      }
+
+      /* The menu leaves the page clear: its shade is see-through, there only to close it */
+      [data-sheet="menu"] .sheet-shade {
+        opacity: 0;
       }
 
       /* The filter pill steps aside while a sheet is open */
@@ -1265,8 +1307,11 @@
       (() => {
         const nav = document.querySelector('.nav');
         if (!nav) return;
+        const phone = window.matchMedia('(max-width: 767px)');
         const fit = () => {
           nav.style.width = '';
+          // On phones the nav is the menu's list, as wide as its longest link
+          if (phone.matches) return;
           const right = Math.max(...[...nav.children].map((a) => a.getBoundingClientRect().right));
           nav.style.width = `${Math.ceil(right - nav.getBoundingClientRect().left)}px`;
         };
@@ -1275,8 +1320,9 @@
         addEventListener('resize', fit);
       })();
 
-      // Phones: the menu button and the round contact button each reel up a sheet above the footer,
-      // over a frosted shade. Pressing the button again, the shade or Escape closes it
+      // Phones: the menu button and the round contact button each open a sheet above the footer.
+      // The contact's shade frosts the page; the menu's is see-through. Pressing the button again,
+      // the shade or Escape closes it
       const narrow = window.matchMedia('(max-width: 767px)');
       const sheets = (() => {
         const root = document.documentElement;
@@ -1304,16 +1350,10 @@
         };
       })();
 
-      // The menu: the nav's links reel up nearest first, and back in top first
+      // The menu: the nav opens as a list above the menu button
       (() => {
         const button = document.querySelector('.menu-toggle');
-        if (!button) return;
-        sheets.add('menu', button);
-        const links = [...document.querySelectorAll('.nav a')];
-        links.forEach((a, k) => {
-          a.style.setProperty('--i', links.length - 1 - k);
-          a.style.setProperty('--r', k);
-        });
+        if (button) sheets.add('menu', button);
       })();
 
       // Contact details: one at a time, each leaving with a blur and fade
