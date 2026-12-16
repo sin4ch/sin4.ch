@@ -26,9 +26,20 @@
     });
 
     // With no saved choice, follow the device when its setting changes
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    const device = window.matchMedia('(prefers-color-scheme: dark)');
+    device.addEventListener('change', (e) => {
       if (!saved()) apply(e.matches ? 'dark' : 'light');
     });
+
+    // A page made ready ahead of time (see the preloading below), or kept for the back button,
+    // takes up any theme chosen since, as it comes on screen
+    const sync = () => {
+      const theme = saved();
+      apply(theme === 'dark' || theme === 'light' ? theme : device.matches ? 'dark' : 'light');
+    };
+    document.addEventListener('prerenderingchange', sync);
+    addEventListener('pageshow', (e) => { if (e.persisted) sync(); });
+    addEventListener('storage', (e) => { if (e.key === 'theme') sync(); });
   })();
 
   // The roles can wrap onto more lines: each line gets its own pill, sized like the others
@@ -311,8 +322,42 @@
     contact.addEventListener('focusin', () => { if (!narrow.matches) setOpen(true); });
     contact.addEventListener('focusout', (e) => { if (!contact.contains(e.relatedTarget)) setOpen(false); });
     resume();
-    // Coming back to a page kept in memory (the back button), catch up again
+    // Catch up again on a page made ready ahead of time as it comes on screen, and on one kept
+    // in memory for the back button
+    document.addEventListener('prerenderingchange', resume);
     addEventListener('pageshow', (e) => { if (e.persisted) resume(); });
+  })();
+
+  // Preloading: every other page is made ready in the background once this one has loaded, so
+  // moving between pages is seamless. Browsers that can prerender a page draw it in full ahead
+  // of time; others fetch it, so it's ready to draw
+  (() => {
+    // "projects.html", "/projects" and "/projects/" are one page; so are "index.html" and "/"
+    const page = (url) => new URL(url, location.href).pathname.replace(/(index)?(\.html)?\/?$/, '');
+    const here = page(location.href);
+    const urls = [...new Set(
+      [...document.querySelectorAll('.nav a[href], .name a[href]')].map((a) => a.href),
+    )].filter((url) => page(url) !== here);
+    if (!urls.length) return;
+    const start = () => {
+      if (HTMLScriptElement.supports?.('speculationrules')) {
+        const rules = document.createElement('script');
+        rules.type = 'speculationrules';
+        rules.textContent = JSON.stringify({ prerender: [{ urls, eagerness: 'immediate' }] });
+        document.head.append(rules);
+      } else {
+        for (const url of urls) {
+          const link = document.createElement('link');
+          link.rel = 'prefetch';
+          link.href = url;
+          document.head.append(link);
+        }
+      }
+    };
+    // Not while this page is itself being made ready, and not before its own photos are in
+    const go = () => (document.readyState === 'complete' ? start() : addEventListener('load', start, { once: true }));
+    if (document.prerendering) document.addEventListener('prerenderingchange', go, { once: true });
+    else go();
   })();
 
   // Haptics: a light tick on every button and link as it's pressed. Android phones vibrate;
