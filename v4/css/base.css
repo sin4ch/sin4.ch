@@ -59,8 +59,11 @@
   --font-trim: 'Allo Trim', sans-serif;
   --font-weight: 500;
   /* The font's own alternates: a single-story "a", open 4, 6 and 9, and figures that are all
-     the same width, so numbers line up */
-  --font-features: "ss01", "ss03", "tnum";
+     the same width, so numbers line up. Browsers turn on the last three anyway; they're named
+     so they stay on: brackets, dashes and signs raised to sit with capitals and figures, joined
+     crossbars in "tt", "ff" and "ft", and typed arrows ("->") drawn as arrows. Letter spacing
+     would turn the joined crossbars off, so the site doesn't use it */
+  --font-features: "ss01", "ss03", "tnum", "calt", "liga", "clig";
   --font-size-body: 1.5rem;
   --font-size-badge: 0.8rem;
   --line-height-pill: 1.3;
