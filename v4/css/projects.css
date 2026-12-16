@@ -24,21 +24,16 @@
   word-spacing: normal;
 }
 
-/* Read out by screen readers only */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* Star and fork icons: as tall as a capital letter, sitting on the baseline */
+/* Star and fork icons: as tall as a capital letter, sitting on the baseline.
+   The fork's lines cross and meet its circles. Drawn in a see-through muted color, every
+   place they overlap would come out darker or lighter, so each icon is drawn in the full
+   color and the whole icon fades to the muted color in one piece */
 .project-icon {
   height: 1cap;
   width: auto;
   vertical-align: baseline;
+  color: var(--text);
+  opacity: var(--muted-alpha);
 }
 
 @media (max-width: 767px) {
