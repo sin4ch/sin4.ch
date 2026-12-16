@@ -482,10 +482,18 @@
       margin-block: calc((1cap + 0.198em - 1lh) / 2);
     }
 
+    /* The menu opens above the pill, so the arrow points up while it's closed and turns down
+       while it's open */
     .filter-chevron {
       width: 0.6em;
       height: auto;
       flex-shrink: 0;
+      transform: rotate(180deg);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .filter.is-open .filter-chevron {
+      transform: none;
     }
 
     .filter-menu {
@@ -1316,6 +1324,10 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .filter-chevron {
+        transition: none;
+      }
+
       ::view-transition-old(root) {
         animation-name: page-out-plain;
       }
