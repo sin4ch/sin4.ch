@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>Projects · Osinachi Okpara</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="preload" href="fonts/allo-round.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face {
+      font-family: 'Allo';
+      font-weight: 100 900;
+      font-display: block;
+      src: url('fonts/allo-round.woff2') format('woff2');
+    }
+
+    /* Same font; its line box runs from the top of "P" to the bottom of "j" */
+    @font-face {
+      font-family: 'Allo Trim';
+      font-weight: 100 900;
+      font-display: block;
+      src: url('fonts/allo-round.woff2') format('woff2');
+      ascent-override: 72.754%;
+      descent-override: 19.8%;
+      line-gap-override: 0%;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #ffffff;
+      --text: #000000;
+      --muted-alpha: 0.4;
+      --text-muted: rgba(0, 0, 0, var(--muted-alpha));
+      --line-color: rgba(0, 0, 0, 0.2);
+      --edge: 16px;
+      --font-size-body: 1.5rem;
+      --font-size-badge: 0.8rem;
+      color-scheme: light;
+    }
+
+    ::selection {
+      background-color: var(--text);
+      color: var(--bg);
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    body {
+      font-family: 'Allo';
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: subpixel-antialiased;
+      -moz-osx-font-smoothing: auto;
+      text-rendering: optimizeLegibility;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Links: an underline fades in on hover, as on pengzhe.ng: 0.102em thick, centered
+       0.175em below the baseline, with gaps around letter tails like "g" and "y" */
+    a {
+      text-decoration-line: underline;
+      text-decoration-thickness: 0.102em;
+      text-underline-offset: 0.124em;
+      text-decoration-skip-ink: auto;
+      text-decoration-color: transparent;
+      transition: text-decoration-color 0.15s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      a:hover {
+        text-decoration-color: currentColor;
+      }
+    }
+
+    a:active,
+    a:focus-visible {
+      text-decoration-color: currentColor;
+    }
+
+    .page {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      row-gap: calc(var(--edge) * 3);
+      height: 100vh;
+      height: 100svh;
+      padding: var(--edge);
+      padding-top: calc(var(--edge) + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--edge);
+    }
+
+    .name,
+    .roles {
+      font-family: 'Allo Trim', sans-serif;
+      font-size: var(--font-size-body);
+      font-weight: 500;
+      line-height: 1.3;
+      /* Remove the extra line spacing above the first line and below the last */
+      margin-block: calc((1cap + 0.198em - 1lh) / 2);
+    }
+
+    .name {
+      flex-shrink: 0;
+      color: var(--text);
+    }
+
+    /* The name has no underline; it fades a little on hover instead */
+    .name a {
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .name a:hover {
+      opacity: 0.6;
+    }
+
+    .roles {
+      min-width: 0;
+      text-align: right;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      column-gap: 28px;
+      row-gap: 6px;
+    }
+
+    .nav a {
+      font-family: 'Allo Trim', sans-serif;
+      font-size: var(--font-size-body);
+      font-weight: 500;
+      line-height: normal;
+      color: var(--text-muted);
+      white-space: nowrap;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .nav a:hover,
+    .nav a[aria-current="page"] {
+      color: var(--text);
+    }
+
+    /* Projects list. The middle row stays empty to keep the layout; the list scrolls
+       across the whole screen, behind the header and footer */
+    .stage {
+      min-height: 0;
+    }
+
+    .scroller {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .scroller::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Header and footer sit on top of the list, on the page color, with an eased fade
+       where the list goes under them (the same fade as pengzhe.ng's contact footer) */
+    .header,
+    .footer {
+      position: relative;
+      z-index: 1;
+      /* The solid color reaches this far past the text, so the list is gone before it gets close */
+      --fade-gap: 1rem;
+      --fade-sink: 0.5rem;
+      --fade-height: 6rem;
+      --fade: transparent,
+        color-mix(in srgb, var(--bg) 2.8%, transparent) 10%,
+        color-mix(in srgb, var(--bg) 10.4%, transparent) 20%,
+        color-mix(in srgb, var(--bg) 21.6%, transparent) 30%,
+        color-mix(in srgb, var(--bg) 35.2%, transparent) 40%,
+        color-mix(in srgb, var(--bg) 50%, transparent) 50%,
+        color-mix(in srgb, var(--bg) 64.8%, transparent) 60%,
+        color-mix(in srgb, var(--bg) 78.4%, transparent) 70%,
+        color-mix(in srgb, var(--bg) 89.6%, transparent) 80%,
+        color-mix(in srgb, var(--bg) 97.2%, transparent) 90%,
+        var(--bg);
+      /* Let scrolling pass through to the list; links still work */
+      pointer-events: none;
+    }
+
+    .header a,
+    .footer a {
+      pointer-events: auto;
+    }
+
+    /* The bars are see-through by default. Pages with class="has-fade" on <body> give them a
+       background: solid page color just past the text, then the fade over the content */
+    .has-fade .header::before,
+    .has-fade .header::after,
+    .has-fade .footer::before,
+    .has-fade .footer::after {
+      content: "";
+      position: absolute;
+      left: calc(var(--edge) * -1);
+      right: calc(var(--edge) * -1);
+      z-index: -1;
+    }
+
+    /* Solid page color from the screen edge to a little past the text block */
+    .has-fade .header::before {
+      top: calc((var(--edge) + env(safe-area-inset-top, 0px)) * -1);
+      bottom: calc(var(--fade-gap) * -1);
+      background: var(--bg);
+    }
+
+    .has-fade .footer::before {
+      top: calc(var(--fade-gap) * -1);
+      bottom: calc((var(--edge) + env(safe-area-inset-bottom, 0px)) * -1);
+      background: var(--bg);
+    }
+
+    /* The fade, from solid where the solid color ends to clear over the list */
+    .has-fade .header::after {
+      top: calc(100% + var(--fade-gap) - var(--fade-sink));
+      height: var(--fade-height);
+      background: linear-gradient(to top, var(--fade));
+    }
+
+    .has-fade .footer::after {
+      bottom: calc(100% + var(--fade-gap) - var(--fade-sink));
+      height: var(--fade-height);
+      background: linear-gradient(to bottom, var(--fade));
+    }
+
+    .entries {
+      /* Top and bottom space is set by the script below */
+      padding-inline: var(--edge);
+      font-family: 'Allo Trim', sans-serif;
+      /* Years and entries share one size */
+      font-size: 1.125rem;
+      font-weight: 500;
+      line-height: 1.3;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    /* The first line starts at the top of its capital letters */
+    @supports (text-box: trim-both cap alphabetic) {
+      .entries {
+        text-box: trim-start cap alphabetic;
+      }
+    }
+
+    .entries-year {
+      font: inherit;
+      margin-bottom: 1em;
+    }
+
+    .entries-group:not([hidden]) ~ .entries-group:not([hidden]) {
+      margin-top: 2.5em;
+    }
+
+    /* Links behind the header or footer can't be hovered or clicked */
+    .entries a.is-covered {
+      pointer-events: none;
+    }
+
+    .entries-list {
+      list-style: none;
+      font-weight: 500;
+    }
+
+    .entries-list li:not([hidden]) ~ li:not([hidden]) {
+      margin-top: 1em;
+    }
+
+    /* Wider spaces between title, dot and repository; normal spaces inside each */
+    .entries-list li {
+      word-spacing: 0.25em;
+    }
+
+    .project-title,
+    .project-ref {
+      word-spacing: normal;
+    }
+
+    .project-title {
+      color: var(--text);
+    }
+
+    /* The GitHub logo and reference move to the next line as one piece; they only split
+       (after the "/") when wider than the screen */
+    .project-ref {
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    /* Stars and forks also move to the next line as one piece */
+    .project-stats {
+      display: inline-block;
+    }
+
+    /* Each icon stays with its number */
+    .project-stat {
+      white-space: nowrap;
+      word-spacing: normal;
+    }
+
+    /* Read out by screen readers only */
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* GitHub, star and fork icons: as tall as a capital letter, sitting on the baseline */
+    .project-github,
+    .project-icon {
+      height: 1cap;
+      width: auto;
+      vertical-align: baseline;
+    }
+
+    /* Filter: one pill at the bottom middle, with its menu opening above it */
+    .filter {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + var(--fade-gap));
+      transform: translateX(-50%);
+      pointer-events: auto;
+      font-family: 'Allo Trim', sans-serif;
+      font-size: 1.125rem;
+      font-weight: 500;
+      line-height: 1.3;
+      --pill-bg: #f0f0f0;
+      /* A soft shadow and a faint edge keep the pill and menu apart from the list */
+      --pill-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .filter-button,
+    .filter-option {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .filter-button {
+      display: flex;
+      align-items: center;
+      gap: 0.45em;
+      padding: 0.875em 1em 0.875em 1.15em;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      box-shadow: var(--pill-shadow);
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      transition: background-color 0.2s ease;
+    }
+
+    .filter-button:hover,
+    .filter.is-open .filter-button {
+      background: #e8e8e8;
+    }
+
+    .filter-label,
+    .filter-option span {
+      display: block;
+      margin-block: calc((1cap + 0.198em - 1lh) / 2);
+    }
+
+    .filter-chevron {
+      width: 0.6em;
+      height: auto;
+      flex-shrink: 0;
+    }
+
+    .filter-menu {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 0.5em);
+      display: grid;
+      padding: 0.5em;
+      border-radius: 1.5em;
+      background: var(--pill-bg);
+      box-shadow: var(--pill-shadow);
+      white-space: nowrap;
+      transform-origin: 50% 100%;
+      /* Closed: blur and fade out */
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateX(-50%) scale(0.96);
+      visibility: hidden;
+      transition:
+        opacity 0.15s ease-in,
+        filter 0.15s ease-in,
+        transform 0.15s ease-in,
+        visibility 0s 0.15s;
+    }
+
+    /* Open: fade in while the blur clears */
+    .filter.is-open .filter-menu {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateX(-50%) scale(1);
+      visibility: visible;
+      transition:
+        opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s;
+    }
+
+    .filter-option {
+      display: flex;
+      align-items: center;
+      padding: 0.75em 1.25em;
+      border-radius: 1em;
+      text-align: left;
+      color: rgba(0, 0, 0, 0.55);
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .filter-option:hover,
+    .filter-option[aria-checked="true"] {
+      color: var(--text);
+    }
+
+    .filter-option:focus-visible {
+      outline: none;
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    /* A dot after the current choice; every row keeps room for it */
+    .filter-option::after {
+      content: "";
+      width: 0.35em;
+      height: 0.35em;
+      margin-left: 0.6em;
+      border-radius: 50%;
+      background: currentColor;
+      visibility: hidden;
+    }
+
+    .filter-option[aria-checked="true"]::after {
+      visibility: visible;
+    }
+
+    /* The list and the pill's label swap like the contact details */
+    .entries,
+    .filter-label {
+      transition:
+        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .entries.is-out,
+    .filter-label.is-out {
+      opacity: 0;
+      filter: blur(6px);
+      transition:
+        opacity 0.25s ease-in,
+        filter 0.25s ease-in;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: last baseline;
+      gap: calc(var(--edge) * 2);
+    }
+
+    /* Contact details, shown one at a time */
+    .contact {
+      display: grid;
+      flex-shrink: 0;
+      font-family: 'Allo Trim', sans-serif;
+      font-size: var(--font-size-body);
+      font-weight: 500;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .contact > * {
+      grid-area: 1 / 1;
+      justify-self: end;
+      margin-block: calc((1cap + 0.198em - 1lh) / 2);
+    }
+
+    .contact-link {
+      color: var(--text-muted);
+      /* Coming in: fade in while the blur clears */
+      transition:
+        color 0.2s ease,
+        text-decoration-color 0.15s ease,
+        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* The other contact details reel out above the current one on hover: same text, no box.
+       Nearest first, one after another; they reel back in top first */
+    .contact {
+      position: relative;
+    }
+
+    .contact .contact-more {
+      position: absolute;
+      right: 0;
+      bottom: 100%;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: flex-end;
+      gap: 1em;
+      padding-bottom: 1em;
+      margin: 0;
+      text-box: normal;
+      visibility: hidden;
+      pointer-events: none;
+      transition: visibility 0s linear 0.45s;
+    }
+
+    .contact.is-open .contact-more {
+      visibility: visible;
+      pointer-events: auto;
+      transition: visibility 0s;
+    }
+
+    .contact-item {
+      display: block;
+      color: var(--text-muted);
+      margin-block: calc((1cap + 0.198em - 1lh) / 2);
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(0.35em);
+      transition:
+        color 0.2s ease,
+        text-decoration-color 0.15s ease,
+        opacity 0.25s ease-in calc(var(--r) * 30ms),
+        filter 0.25s ease-in calc(var(--r) * 30ms),
+        transform 0.25s ease-in calc(var(--r) * 30ms);
+    }
+
+    .contact.is-open .contact-item {
+      opacity: 1;
+      filter: none;
+      transform: none;
+      transition:
+        color 0.2s ease,
+        text-decoration-color 0.15s ease,
+        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
+        filter 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
+    }
+
+    /* Swapping along with the cycle while open: blur and fade out */
+    .contact.is-open .contact-item.is-out {
+      opacity: 0;
+      filter: blur(6px);
+      transition:
+        color 0.2s ease,
+        text-decoration-color 0.15s ease,
+        opacity 0.25s ease-in,
+        filter 0.25s ease-in;
+    }
+
+    .contact-item:hover {
+      color: var(--text);
+    }
+
+    /* Logo: as tall as a capital letter, sitting on the baseline */
+    .contact-logo {
+      height: 1cap;
+      width: auto;
+      vertical-align: baseline;
+    }
+
+    .contact-link:hover {
+      color: var(--text);
+    }
+
+    /* Going out: blur and fade out */
+    .contact-link.is-out {
+      opacity: 0;
+      filter: blur(6px);
+      transition:
+        color 0.2s ease,
+        text-decoration-color 0.15s ease,
+        opacity 0.25s ease-in,
+        filter 0.25s ease-in;
+    }
+
+    /* Exact trim where supported: boxes start at the top of "P" and end at the baseline */
+    @supports (text-box: trim-both cap alphabetic) {
+      .nav a,
+      .name,
+      .roles,
+      .contact-item,
+      .contact > *,
+      .filter-label,
+      .filter-option span {
+        text-box: trim-both cap alphabetic;
+      }
+
+      .name,
+      .roles,
+      .contact > * {
+        margin-block: 0 0.198em;
+      }
+
+      .contact-item {
+        margin-block: 0;
+      }
+
+      .filter-label,
+      .filter-option span {
+        margin-block: 0;
+      }
+
+      /* Room for the "j" tails under the last nav row */
+      .nav {
+        padding-bottom: calc(var(--font-size-body) * 0.198);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        gap: var(--edge);
+      }
+
+      .roles {
+        text-align: left;
+      }
+
+      .nav {
+        column-gap: 16px;
+        row-gap: 10px;
+      }
+
+      .footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--edge);
+      }
+
+      /* The contact sits on the left here, so the others line up on the left */
+      .contact .contact-more {
+        right: auto;
+        left: 0;
+        align-items: flex-start;
+      }
+    }
+
+    /* Moving between pages: the page leaves and arrives like the contact details do
+       (blur and fade out, a short pause, then fade in while the blur clears).
+       The header and footer are the same on every page, so they stay put. */
+    @view-transition {
+      navigation: auto;
+    }
+
+    .header {
+      view-transition-name: header;
+    }
+
+    .footer {
+      view-transition-name: footer;
+    }
+
+    ::view-transition-old(root) {
+      animation: page-out 0.25s ease-in both;
+    }
+
+    /* Starts after the old page is gone (0.25s) and the pause (0.25s) */
+    ::view-transition-new(root) {
+      animation: page-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+    }
+
+    @keyframes page-out {
+      to { opacity: 0; filter: blur(6px); }
+    }
+
+    @keyframes page-in {
+      from { opacity: 0; filter: blur(6px); }
+    }
+
+    @keyframes page-out-plain {
+      to { opacity: 0; }
+    }
+
+    @keyframes page-in-plain {
+      from { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-old(root) {
+        animation-name: page-out-plain;
+      }
+
+      ::view-transition-new(root) {
+        animation-name: page-in-plain;
+      }
+
+      .entries.is-out,
+      .filter-label.is-out,
+      .filter-menu {
+        filter: none;
+      }
+
+      .contact-item,
+      .contact-link.is-out {
+        filter: none;
+      }
+    }
+  </style>
+</head>
+<body class="has-fade">
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="github" viewBox="2 1.951 20 19.507"><path d="M12 1.95068C17.525 1.95068 22 6.42568 22 11.9507C21.9995 14.0459 21.3419 16.0883 20.1198 17.7902C18.8977 19.4922 17.1727 20.768 15.1875 21.4382C14.6875 21.5382 14.5 21.2257 14.5 20.9632C14.5 20.6257 14.5125 19.5507 14.5125 18.2132C14.5125 17.2757 14.2 16.6757 13.8375 16.3632C16.0625 16.1132 18.4 15.2632 18.4 11.4257C18.4 10.3257 18.0125 9.43818 17.375 8.73818C17.475 8.48818 17.825 7.46318 17.275 6.08818C17.275 6.08818 16.4375 5.81318 14.525 7.11318C13.725 6.88818 12.875 6.77568 12.025 6.77568C11.175 6.77568 10.325 6.88818 9.525 7.11318C7.6125 5.82568 6.775 6.08818 6.775 6.08818C6.225 7.46318 6.575 8.48818 6.675 8.73818C6.0375 9.43818 5.65 10.3382 5.65 11.4257C5.65 15.2507 7.975 16.1132 10.2 16.3632C9.9125 16.6132 9.65 17.0507 9.5625 17.7007C8.9875 17.9632 7.55 18.3882 6.65 16.8757C6.4625 16.5757 5.9 15.8382 5.1125 15.8507C4.275 15.8632 4.775 16.3257 5.125 16.5132C5.55 16.7507 6.0375 17.6382 6.15 17.9257C6.35 18.4882 7 19.5632 9.5125 19.1007C9.5125 19.9382 9.525 20.7257 9.525 20.9632C9.525 21.2257 9.3375 21.5257 8.8375 21.4382C6.8458 20.7752 5.11342 19.502 3.88611 17.799C2.65881 16.096 1.9989 14.0498 2 11.9507C2 6.42568 6.475 1.95068 12 1.95068Z" fill="currentColor"/></symbol>
+    <symbol id="star" viewBox="1.5 1 21 20" fill="none"><path d="M11.3151 2.17969C11.5904 1.60677 12.4096 1.60677 12.6849 2.17969L15.0534 7.10966C15.1643 7.34032 15.3847 7.49956 15.6393 7.5329L21.0889 8.24637C21.7226 8.32933 21.976 9.1071 21.5119 9.54462L17.5278 13.3009C17.3409 13.4772 17.2564 13.7357 17.3034 13.9877L18.3039 19.3544C18.4204 19.9793 17.7574 20.4596 17.1961 20.157L12.3614 17.5509C12.1359 17.4294 11.8641 17.4294 11.6386 17.5509L6.80393 20.157C6.24257 20.4596 5.57955 19.9793 5.69605 19.3544L6.69661 13.9877C6.7436 13.7357 6.65911 13.4772 6.47218 13.3009L2.48806 9.54462C2.024 9.1071 2.27743 8.32933 2.91107 8.24637L8.36069 7.5329C8.61531 7.49956 8.83574 7.34032 8.94656 7.10966L11.3151 2.17969Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="fork" viewBox="3 3 18 18" fill="none"><circle cx="6" cy="6" r="2.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="18" r="2.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="6" r="2.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 8.25V10C6 11.1046 6.89543 12 8 12H10C11.1046 12 12 12.8954 12 14V15.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 8.25V10C18 11.1046 17.1046 12 16 12H14C12.8954 12 12 12.8954 12 14V15.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+  <div class="page">
+    <header class="header">
+      <h1 class="name"><a href="index.html">Osinachi Okpara.</a></h1>
+      <p class="roles">Software Engineer. Developer Advocate. <a href="https://builder.aws.com/community/community-builders" target="_blank" rel="noopener">2x AWS Community Builder</a>.</p>
+    </header>
+
+    <main class="stage">
+      <div class="scroller">
+      <div class="entries">
+        <section class="entries-group">
+          <h2 class="entries-year">2026</h2>
+          <ul class="entries-list">
+            <li data-stars="0" data-forks="0"><a class="project-title" href="https://github.com/sin4ch/MetaEdit" target="_blank" rel="noopener">MetaEdit</a> · <span class="project-ref"><svg class="project-github" viewBox="0 0 20 19.507" aria-hidden="true"><use href="#github"/></svg>&nbsp;sin4ch/<wbr>MetaEdit</span></li>
+            <li data-stars="0" data-forks="0"><a class="project-title" href="https://github.com/sin4ch/odyssey_landing_page" target="_blank" rel="noopener">Odyssey Hero Recreation</a> · <span class="project-ref"><svg class="project-github" viewBox="0 0 20 19.507" aria-hidden="true"><use href="#github"/></svg>&nbsp;sin4ch/<wbr>odyssey_landing_page</span></li>
+            <li data-stars="0" data-forks="0"><a class="project-title" href="https://github.com/sin4ch/visitors-now-design" target="_blank" rel="noopener">Visitors.now Hero Recreation</a> · <span class="project-ref"><svg class="project-github" viewBox="0 0 20 19.507" aria-hidden="true"><use href="#github"/></svg>&nbsp;sin4ch/<wbr>visitors-now-design</span></li>
+            <li data-stars="0" data-forks="0"><a class="project-title" href="https://github.com/sin4ch/clothing-app" target="_blank" rel="noopener">Clothing App</a> · <span class="project-ref"><svg class="project-github" viewBox="0 0 20 19.507" aria-hidden="true"><use href="#github"/></svg>&nbsp;sin4ch/<wbr>clothing-app</span></li>
+            <li data-stars="1" data-forks="0"><a class="project-title" href="https://github.com/sin4ch/multiplayer-terminal-canvas" target="_blank" rel="noopener">Canvas</a> · <span class="project-ref"><svg class="project-github" viewBox="0 0 20 19.507" aria-hidden="true"><use href="#github"/></svg>&nbsp;sin4ch/<wbr>multiplayer-terminal-canvas</span> · <span class="project-stats"><span class="project-stat"><svg class="project-icon" viewBox="0 0 21 20" aria-hidden="true"><use href="#star"/></svg>&nbsp;1<span class="visually-hidden"> stars</span></span></span></li>
+            <li data-stars="1" data-forks="0"><a class="project-title" href="https://github.com/sin4ch/flappy-bird-mcp" target="_blank" rel="noopener">Flappy Bird MCP</a> · <span class="project-ref"><svg class="project-github" viewBox="0 0 20 19.507" aria-hidden="true"><use href="#github"/></svg>&nbsp;sin4ch/<wbr>flappy-bird-mcp</span> · <span class="project-stats"><span class="project-stat"><svg class="project-icon" viewBox="0 0 21 20" aria-hidden="true"><use href="#star"/></svg>&nbsp;1<span class="visually-hidden"> stars</span></span></span></li>
+            <li data-stars="34" data-forks="14"><a class="project-title" href="https://github.com/sin4ch/nigerian-fintech-llms-txt" target="_blank" rel="noopener">Nigerian Fintech LLMs.txt</a> · <span class="project-ref"><svg class="project-github" viewBox="0 0 20 19.507" aria-hidden="true"><use href="#github"/></svg>&nbsp;sin4ch/<wbr>nigerian-fintech-llms-txt</span> · <span class="project-stats"><span class="project-stat"><svg class="project-icon" viewBox="0 0 21 20" aria-hidden="true"><use href="#star"/></svg>&nbsp;34<span class="visually-hidden"> stars</span></span> <span class="project-stat"><svg class="project-icon" viewBox="0 0 18 18" aria-hidden="true"><use href="#fork"/></svg>&nbsp;14<span class="visually-hidden"> forks</span></span></span></li>
+            <li data-stars="11" data-forks="2"><a class="project-title" href="https://github.com/sin4ch/resume-to-latex" target="_blank" rel="noopener">Resume to LaTeX</a> · <span class="project-ref"><svg class="project-github" viewBox="0 0 20 19.507" aria-hidden="true"><use href="#github"/></svg>&nbsp;sin4ch/<wbr>resume-to-latex</span> · <span class="project-stats"><span class="project-stat"><svg class="project-icon" viewBox="0 0 21 20" aria-hidden="true"><use href="#star"/></svg>&nbsp;11<span class="visually-hidden"> stars</span></span> <span class="project-stat"><svg class="project-icon" viewBox="0 0 18 18" aria-hidden="true"><use href="#fork"/></svg>&nbsp;2<span class="visually-hidden"> forks</span></span></span></li>
+          </ul>
+        </section>
+        <section class="entries-group">
+          <h2 class="entries-year">2025</h2>
+          <ul class="entries-list">
+            <li data-stars="59" data-forks="12"><a class="project-title" href="https://github.com/sin4ch/mono-mcp" target="_blank" rel="noopener">Mono Banking MCP Server</a> · <span class="project-ref"><svg class="project-github" viewBox="0 0 20 19.507" aria-hidden="true"><use href="#github"/></svg>&nbsp;sin4ch/<wbr>mono-mcp</span> · <span class="project-stats"><span class="project-stat"><svg class="project-icon" viewBox="0 0 21 20" aria-hidden="true"><use href="#star"/></svg>&nbsp;59<span class="visually-hidden"> stars</span></span> <span class="project-stat"><svg class="project-icon" viewBox="0 0 18 18" aria-hidden="true"><use href="#fork"/></svg>&nbsp;12<span class="visually-hidden"> forks</span></span></span></li>
+            <li data-stars="2" data-forks="1"><a class="project-title" href="https://github.com/sin4ch/qgjob" target="_blank" rel="noopener">QualGent Job Orchestrator</a> · <span class="project-ref"><svg class="project-github" viewBox="0 0 20 19.507" aria-hidden="true"><use href="#github"/></svg>&nbsp;sin4ch/<wbr>qgjob</span> · <span class="project-stats"><span class="project-stat"><svg class="project-icon" viewBox="0 0 21 20" aria-hidden="true"><use href="#star"/></svg>&nbsp;2<span class="visually-hidden"> stars</span></span> <span class="project-stat"><svg class="project-icon" viewBox="0 0 18 18" aria-hidden="true"><use href="#fork"/></svg>&nbsp;1<span class="visually-hidden"> forks</span></span></span></li>
+            <li data-stars="1" data-forks="1"><a class="project-title" href="https://github.com/sin4ch/aws-innovation-sb-api" target="_blank" rel="noopener">AWS Innovation Sandbox API</a> · <span class="project-ref"><svg class="project-github" viewBox="0 0 20 19.507" aria-hidden="true"><use href="#github"/></svg>&nbsp;sin4ch/<wbr>aws-innovation-sb-api</span> · <span class="project-stats"><span class="project-stat"><svg class="project-icon" viewBox="0 0 21 20" aria-hidden="true"><use href="#star"/></svg>&nbsp;1<span class="visually-hidden"> stars</span></span> <span class="project-stat"><svg class="project-icon" viewBox="0 0 18 18" aria-hidden="true"><use href="#fork"/></svg>&nbsp;1<span class="visually-hidden"> forks</span></span></span></li>
+            <li data-stars="5" data-forks="1"><a class="project-title" href="https://github.com/sin4ch/quick-face-sort" target="_blank" rel="noopener">Quick Face Sort</a> · <span class="project-ref"><svg class="project-github" viewBox="0 0 20 19.507" aria-hidden="true"><use href="#github"/></svg>&nbsp;sin4ch/<wbr>quick-face-sort</span> · <span class="project-stats"><span class="project-stat"><svg class="project-icon" viewBox="0 0 21 20" aria-hidden="true"><use href="#star"/></svg>&nbsp;5<span class="visually-hidden"> stars</span></span> <span class="project-stat"><svg class="project-icon" viewBox="0 0 18 18" aria-hidden="true"><use href="#fork"/></svg>&nbsp;1<span class="visually-hidden"> forks</span></span></span></li>
+            <li data-stars="0" data-forks="0"><a class="project-title" href="https://github.com/sin4ch/exchange-rate-mcp" target="_blank" rel="noopener">Exchange Rate MCP Server</a> · <span class="project-ref"><svg class="project-github" viewBox="0 0 20 19.507" aria-hidden="true"><use href="#github"/></svg>&nbsp;sin4ch/<wbr>exchange-rate-mcp</span></li>
+          </ul>
+        </section>
+      </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <nav class="nav">
+        <a href="projects.html" aria-current="page">Projects</a>
+        <a href="opensource.html">Open Source</a>
+        <a href="writing.html">Writing</a>
+        <a href="speaking.html">Speaking &amp; Hosting</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="experience.html">Experience</a>
+      </nav>
+      <div class="contact">
+        <a class="contact-link" id="contact" href="mailto:okparaosi17@gmail.com">okparaosi17@gmail.com</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const FILTERS = [
+        { label: 'Date' },
+        { label: 'Stars', sort: (a, b) => b.dataset.stars - a.dataset.stars },
+        { label: 'Forks', sort: (a, b) => b.dataset.forks - a.dataset.forks },
+      ];
+
+      // Filter pill: pick one choice from the menu; the list blurs out, changes, and comes back
+      (() => {
+        const footer = document.querySelector('.footer');
+        const entries = document.querySelector('.entries');
+        const scroller = document.querySelector('.scroller');
+        const chevron = '<svg class="filter-chevron" viewBox="0 0 12 7" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+        const root = document.createElement('div');
+        root.className = 'filter';
+        root.innerHTML =
+          `<button class="filter-button" type="button" aria-haspopup="menu" aria-expanded="false"><span class="filter-label"></span>${chevron}</button>` +
+          `<div class="filter-menu" role="menu">${FILTERS.map((f) => `<button class="filter-option" type="button" role="menuitemradio" tabindex="-1"><span>${f.label}</span></button>`).join('')}</div>`;
+        footer.append(root);
+        const button = root.querySelector('.filter-button');
+        const label = root.querySelector('.filter-label');
+        const options = [...root.querySelectorAll('.filter-option')];
+
+        // Entries keep their place in their year; sorted views use one list with no years
+        const groups = [...entries.querySelectorAll('.entries-group')];
+        const items = [...entries.querySelectorAll('.entries-list li')];
+        const homes = items.map((li) => li.parentElement);
+        const flatGroup = document.createElement('section');
+        flatGroup.className = 'entries-group';
+        flatGroup.hidden = true;
+        const flatList = document.createElement('ul');
+        flatList.className = 'entries-list';
+        flatGroup.append(flatList);
+        entries.prepend(flatGroup);
+
+        const apply = (f) => {
+          items.forEach((li, i) => {
+            homes[i].append(li);
+            li.hidden = f.match ? !f.match(li) : false;
+          });
+          if (f.sort) flatList.append(...items.filter((li) => !li.hidden).sort(f.sort));
+          flatGroup.hidden = !f.sort;
+          for (const group of groups) group.hidden = !!f.sort || !group.querySelector('li:not([hidden])');
+          entries.dispatchEvent(new Event('entries-change'));
+        };
+
+        const OUT = 250; // blur and fade out
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const GAP = 250; // empty pause before the new list
+        let current = 0;
+        let timer = 0;
+        const mark = () => {
+          options.forEach((o, i) => o.setAttribute('aria-checked', String(i === current)));
+          label.textContent = FILTERS[current].label;
+        };
+
+        const isOpen = () => root.classList.contains('is-open');
+        const open = () => {
+          root.classList.add('is-open');
+          button.setAttribute('aria-expanded', 'true');
+          options[current].focus();
+        };
+        const close = (refocus) => {
+          if (!isOpen()) return;
+          root.classList.remove('is-open');
+          button.setAttribute('aria-expanded', 'false');
+          if (refocus) button.focus();
+        };
+
+        const select = (i) => {
+          close(true);
+          if (i === current) return;
+          current = i;
+          options.forEach((o, k) => o.setAttribute('aria-checked', String(k === i)));
+          entries.classList.add('is-out');
+          label.classList.add('is-out');
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            // The old label is gone: change it and ease the pill to its new width
+            const from = button.offsetWidth;
+            label.textContent = FILTERS[current].label;
+            const to = button.offsetWidth;
+            if (from !== to && !reduceMotion.matches) {
+              button.animate({ width: [`${from}px`, `${to}px`] }, { duration: 400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+            }
+            timer = setTimeout(() => {
+              apply(FILTERS[current]);
+              scroller.scrollTop = 0;
+              requestAnimationFrame(() => {
+                entries.classList.remove('is-out');
+                label.classList.remove('is-out');
+              });
+            }, GAP);
+          }, OUT);
+        };
+
+        button.addEventListener('click', () => (isOpen() ? close() : open()));
+        options.forEach((o, i) => o.addEventListener('click', () => select(i)));
+        root.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') return close(true);
+          if (!isOpen()) return;
+          const at = options.indexOf(document.activeElement);
+          const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: options.length - 1 }[e.key];
+          if (to === undefined) return;
+          e.preventDefault();
+          options[(to + options.length) % options.length].focus();
+        });
+        document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target)) close(); });
+        root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) close(); });
+
+        mark();
+        apply(FILTERS[0]);
+      })();
+
+      // Projects list: the first line starts where the top of the photo frame is on the home
+      // page (12.5% down the middle row, since the frame is 75% of it and centered), and the
+      // last line can scroll up to the same distance above the footer
+      (() => {
+        const stage = document.querySelector('.stage');
+        const list = document.querySelector('.entries');
+        const place = () => {
+          const r = stage.getBoundingClientRect();
+          const inset = r.height * 0.125;
+          list.style.paddingTop = `${r.top + inset}px`;
+          const pill = document.querySelector('.filter');
+          const clear = pill ? window.innerHeight - pill.getBoundingClientRect().top + inset : 0;
+          list.style.paddingBottom = `${Math.max(window.innerHeight - r.bottom + inset, clear)}px`;
+          cover();
+        };
+
+        // Turn off links whose middle is behind the header or footer, fade included
+        const scroller = document.querySelector('.scroller');
+        const header = document.querySelector('.header');
+        const footer = document.querySelector('.footer');
+        const links = [...list.querySelectorAll('a')];
+        const cover = () => {
+          const headerFade = getComputedStyle(header, '::after');
+          const footerFade = getComputedStyle(footer, '::after');
+          const top = header.getBoundingClientRect().top + parseFloat(headerFade.top) + parseFloat(headerFade.height);
+          const bottom = footer.getBoundingClientRect().bottom - parseFloat(footerFade.bottom) - parseFloat(footerFade.height);
+          for (const link of links) {
+            const r = link.getBoundingClientRect();
+            const middle = r.top + r.height / 2;
+            link.classList.toggle('is-covered', middle < top || middle > bottom);
+          }
+        };
+        let frame = 0;
+        scroller.addEventListener('scroll', () => {
+          if (!frame) frame = requestAnimationFrame(() => { frame = 0; cover(); });
+        }, { passive: true });
+
+        list.addEventListener('entries-change', place);
+        new ResizeObserver(place).observe(stage);
+        window.addEventListener('resize', place);
+        place();
+      })();
+
+      // Contact details: one at a time, each leaving with a blur and fade
+      (() => {
+        const link = document.getElementById('contact');
+        if (!link) return;
+        // Logos (Central Icons), cropped to their edges and drawn in the text color
+        const logo = (viewBox, d) =>
+          `<svg class="contact-logo" viewBox="${viewBox}" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
+        const LINKEDIN = logo('3 3 18 18', 'M19.65 3H4.35C3.99196 3 3.64858 3.14223 3.39541 3.39541C3.14223 3.64858 3 3.99196 3 4.35V19.65C3 20.008 3.14223 20.3514 3.39541 20.6046C3.64858 20.8578 3.99196 21 4.35 21H19.65C20.008 21 20.3514 20.8578 20.6046 20.6046C20.8578 20.3514 21 20.008 21 19.65V4.35C21 3.99196 20.8578 3.64858 20.6046 3.39541C20.3514 3.14223 20.008 3 19.65 3ZM8.4 18.3H5.7V10.2H8.4V18.3ZM7.05 8.625C6.74056 8.61616 6.4406 8.51632 6.18758 8.33797C5.93456 8.15962 5.7397 7.91066 5.62737 7.6222C5.51503 7.33374 5.49019 7.01857 5.55595 6.71607C5.6217 6.41358 5.77515 6.13716 5.9971 5.92138C6.21906 5.70559 6.49968 5.55999 6.80391 5.50278C7.10814 5.44556 7.42248 5.47927 7.70766 5.59969C7.99284 5.7201 8.23622 5.92189 8.40737 6.17983C8.57853 6.43778 8.66987 6.74044 8.67 7.05C8.66289 7.47331 8.4885 7.8766 8.18495 8.17173C7.88139 8.46685 7.47335 8.62982 7.05 8.625ZM18.3 18.3H15.6V14.034C15.6 12.756 15.06 12.297 14.358 12.297C14.1522 12.3107 13.9511 12.3649 13.7663 12.4566C13.5815 12.5482 13.4166 12.6755 13.2811 12.831C13.1457 12.9866 13.0422 13.1674 12.9768 13.363C12.9114 13.5586 12.8853 13.7652 12.9 13.971C12.8955 14.0129 12.8955 14.0551 12.9 14.097V18.3H10.2V10.2H12.81V11.37C13.0733 10.9695 13.435 10.6433 13.8605 10.4227C14.286 10.2021 14.761 10.0944 15.24 10.11C16.635 10.11 18.264 10.884 18.264 13.404L18.3 18.3Z');
+        const GITHUB = logo('2 1.951 20 19.507', 'M12 1.95068C17.525 1.95068 22 6.42568 22 11.9507C21.9995 14.0459 21.3419 16.0883 20.1198 17.7902C18.8977 19.4922 17.1727 20.768 15.1875 21.4382C14.6875 21.5382 14.5 21.2257 14.5 20.9632C14.5 20.6257 14.5125 19.5507 14.5125 18.2132C14.5125 17.2757 14.2 16.6757 13.8375 16.3632C16.0625 16.1132 18.4 15.2632 18.4 11.4257C18.4 10.3257 18.0125 9.43818 17.375 8.73818C17.475 8.48818 17.825 7.46318 17.275 6.08818C17.275 6.08818 16.4375 5.81318 14.525 7.11318C13.725 6.88818 12.875 6.77568 12.025 6.77568C11.175 6.77568 10.325 6.88818 9.525 7.11318C7.6125 5.82568 6.775 6.08818 6.775 6.08818C6.225 7.46318 6.575 8.48818 6.675 8.73818C6.0375 9.43818 5.65 10.3382 5.65 11.4257C5.65 15.2507 7.975 16.1132 10.2 16.3632C9.9125 16.6132 9.65 17.0507 9.5625 17.7007C8.9875 17.9632 7.55 18.3882 6.65 16.8757C6.4625 16.5757 5.9 15.8382 5.1125 15.8507C4.275 15.8632 4.775 16.3257 5.125 16.5132C5.55 16.7507 6.0375 17.6382 6.15 17.9257C6.35 18.4882 7 19.5632 9.5125 19.1007C9.5125 19.9382 9.525 20.7257 9.525 20.9632C9.525 21.2257 9.3375 21.5257 8.8375 21.4382C6.8458 20.7752 5.11342 19.502 3.88611 17.799C2.65881 16.096 1.9989 14.0498 2 11.9507C2 6.42568 6.475 1.95068 12 1.95068Z');
+        const X = logo('2.328 3.25 19.347 17.5', 'M17.5652 3.25H20.5319L14.0505 10.6628L21.6753 20.75H15.7052L11.0291 14.6322L5.67867 20.75H2.71017L9.64264 12.8212L2.32812 3.25H8.44986L12.6766 8.84192L17.5652 3.25ZM16.524 18.9731H18.1679L7.55662 4.93359H5.79256L16.524 18.9731Z');
+
+        // [text, link, logo, name read out by screen readers]
+        const items = [
+          ['okparaosi17@gmail.com', 'mailto:okparaosi17@gmail.com'],
+          ['osinachiokpara', 'https://linkedin.com/in/osinachiokpara', LINKEDIN, 'LinkedIn'],
+          ['sin4ch', 'https://github.com/sin4ch', GITHUB, 'GitHub'],
+          ['sin4ch', 'https://x.com/sin4ch', X, 'X'],
+          // Hidden for now; remove the // to show it again
+          // ['Resume', 'https://drive.google.com/file/d/1L5ceYqwEsZa2TuNwEsT65-IAWpmQLh8Y/view']
+        ];
+        const HOLD = 2600; // time fully shown
+        const OUT = 250;   // blur and fade out
+        const GAP = 250;   // empty pause before the next one
+        const IN = 400;    // fade in while the blur clears
+        let index = 0;
+        let paused = false;
+
+        // Put contact detail i into a link
+        const render = (el, i) => {
+          const [text, href, icon, name] = items[i];
+          el.innerHTML = icon ? `${icon} ${text}` : text;
+          el.href = href;
+          if (name) el.setAttribute('aria-label', `${name}: ${text}`);
+          else el.removeAttribute('aria-label');
+          if (href.startsWith('mailto:')) {
+            el.removeAttribute('target');
+            el.removeAttribute('rel');
+          } else {
+            el.target = '_blank';
+            el.rel = 'noopener';
+          }
+        };
+
+        // The others, stacked above the current one: the next one nearest, and so on up
+        const contact = link.parentElement;
+        const more = document.createElement('div');
+        more.className = 'contact-more';
+        const others = items.slice(1).map((_, k) => {
+          const el = document.createElement('a');
+          el.className = 'contact-item';
+          el.style.setProperty('--i', k);                    // reel-out order, from the bottom
+          el.style.setProperty('--r', items.length - 2 - k); // reel-in order, from the top
+          more.append(el);
+          return el;
+        });
+        contact.append(more);
+        let open = false;
+        const fill = () => others.forEach((el, k) => render(el, (index + 1 + k) % items.length));
+
+        const show = (i) => {
+          render(link, i);
+          if (open) fill();
+        };
+
+        const next = () => {
+          // Wait while the others are out (pointer or keyboard focus on the contact)
+          if (paused) return setTimeout(next, 300);
+          link.classList.add('is-out');
+          others.forEach((el) => el.classList.add('is-out'));
+          setTimeout(() => {
+            index = (index + 1) % items.length;
+            show(index);
+            setTimeout(() => {
+              link.classList.remove('is-out');
+              others.forEach((el) => el.classList.remove('is-out'));
+              setTimeout(next, IN + HOLD);
+            }, GAP);
+          }, OUT);
+        };
+
+        // Open on mouse hover or keyboard focus; the cycle waits while open
+        let closing = 0;
+        const setOpen = (value) => {
+          clearTimeout(closing);
+          if (value === open) return;
+          open = value;
+          if (open) fill();
+          contact.classList.toggle('is-open', open);
+          paused = open;
+        };
+        contact.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') setOpen(true); });
+        contact.addEventListener('pointerleave', (e) => {
+          if (e.pointerType !== 'touch') closing = setTimeout(() => setOpen(false), 150);
+        });
+        contact.addEventListener('focusin', () => setOpen(true));
+        contact.addEventListener('focusout', (e) => { if (!contact.contains(e.relatedTarget)) setOpen(false); });
+        setTimeout(next, HOLD);
+      })();
+    })();
+  </script>
+</body>
+</html>

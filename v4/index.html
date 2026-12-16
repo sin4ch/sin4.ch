@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>Osinachi Okpara</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="preload" href="fonts/allo-round.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face {
+      font-family: 'Allo';
+      font-weight: 100 900;
+      font-display: block;
+      src: url('fonts/allo-round.woff2') format('woff2');
+    }
+
+    /* Same font; its line box runs from the top of "P" to the bottom of "j" */
+    @font-face {
+      font-family: 'Allo Trim';
+      font-weight: 100 900;
+      font-display: block;
+      src: url('fonts/allo-round.woff2') format('woff2');
+      ascent-override: 72.754%;
+      descent-override: 19.8%;
+      line-gap-override: 0%;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #ffffff;
+      --text: #000000;
+      --muted-alpha: 0.4;
+      --text-muted: rgba(0, 0, 0, var(--muted-alpha));
+      --line-color: rgba(0, 0, 0, 0.2);
+      --edge: 16px;
+      --font-size-body: 1.5rem;
+      --font-size-badge: 0.8rem;
+      color-scheme: light;
+    }
+
+    ::selection {
+      background-color: var(--text);
+      color: var(--bg);
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    body {
+      font-family: 'Allo';
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: subpixel-antialiased;
+      -moz-osx-font-smoothing: auto;
+      text-rendering: optimizeLegibility;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Links: an underline fades in on hover, as on pengzhe.ng: 0.102em thick, centered
+       0.175em below the baseline, with gaps around letter tails like "g" and "y" */
+    a {
+      text-decoration-line: underline;
+      text-decoration-thickness: 0.102em;
+      text-underline-offset: 0.124em;
+      text-decoration-skip-ink: auto;
+      text-decoration-color: transparent;
+      transition: text-decoration-color 0.15s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      a:hover {
+        text-decoration-color: currentColor;
+      }
+    }
+
+    a:active,
+    a:focus-visible {
+      text-decoration-color: currentColor;
+    }
+
+    .page {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      row-gap: calc(var(--edge) * 3);
+      height: 100vh;
+      height: 100svh;
+      padding: var(--edge);
+      padding-top: calc(var(--edge) + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--edge);
+    }
+
+    .name,
+    .roles {
+      font-family: 'Allo Trim', sans-serif;
+      font-size: var(--font-size-body);
+      font-weight: 500;
+      line-height: 1.3;
+      /* Remove the extra line spacing above the first line and below the last */
+      margin-block: calc((1cap + 0.198em - 1lh) / 2);
+    }
+
+    .name {
+      flex-shrink: 0;
+      color: var(--text);
+    }
+
+    /* The name has no underline; it fades a little on hover instead */
+    .name a {
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .name a:hover {
+      opacity: 0.6;
+    }
+
+    .roles {
+      min-width: 0;
+      text-align: right;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      column-gap: 28px;
+      row-gap: 6px;
+    }
+
+    .nav a {
+      font-family: 'Allo Trim', sans-serif;
+      font-size: var(--font-size-body);
+      font-weight: 500;
+      line-height: normal;
+      color: var(--text-muted);
+      white-space: nowrap;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .nav a:hover,
+    .nav a[aria-current="page"] {
+      color: var(--text);
+    }
+
+    /* Photos: one at a time in the middle, swapped with the same blur and fade as the contact details */
+    .stage {
+      display: grid;
+      place-items: center;
+      min-height: 0;
+      container-type: size;
+    }
+
+    .photo {
+      display: block;
+      /* Each photo keeps its own shape, at most three quarters of the height of this area */
+      width: auto;
+      height: auto;
+      max-width: 100cqw;
+      max-height: 75cqh;
+      border-radius: 12px;
+      /* Going out: blur and fade out */
+      opacity: 0;
+      filter: blur(6px);
+      transition:
+        opacity 0.25s ease-in,
+        filter 0.25s ease-in;
+    }
+
+    /* Coming in: fade in while the blur clears */
+    .photo.is-in {
+      opacity: 1;
+      filter: blur(0px);
+      transition:
+        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: last baseline;
+      gap: calc(var(--edge) * 2);
+    }
+
+    /* Contact details, shown one at a time */
+    .contact {
+      display: grid;
+      flex-shrink: 0;
+      font-family: 'Allo Trim', sans-serif;
+      font-size: var(--font-size-body);
+      font-weight: 500;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .contact > * {
+      grid-area: 1 / 1;
+      justify-self: end;
+      margin-block: calc((1cap + 0.198em - 1lh) / 2);
+    }
+
+    .contact-link {
+      color: var(--text-muted);
+      /* Coming in: fade in while the blur clears */
+      transition:
+        color 0.2s ease,
+        text-decoration-color 0.15s ease,
+        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* The other contact details reel out above the current one on hover: same text, no box.
+       Nearest first, one after another; they reel back in top first */
+    .contact {
+      position: relative;
+    }
+
+    .contact .contact-more {
+      position: absolute;
+      right: 0;
+      bottom: 100%;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: flex-end;
+      gap: 1em;
+      padding-bottom: 1em;
+      margin: 0;
+      text-box: normal;
+      visibility: hidden;
+      pointer-events: none;
+      transition: visibility 0s linear 0.45s;
+    }
+
+    .contact.is-open .contact-more {
+      visibility: visible;
+      pointer-events: auto;
+      transition: visibility 0s;
+    }
+
+    .contact-item {
+      display: block;
+      color: var(--text-muted);
+      margin-block: calc((1cap + 0.198em - 1lh) / 2);
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(0.35em);
+      transition:
+        color 0.2s ease,
+        text-decoration-color 0.15s ease,
+        opacity 0.25s ease-in calc(var(--r) * 30ms),
+        filter 0.25s ease-in calc(var(--r) * 30ms),
+        transform 0.25s ease-in calc(var(--r) * 30ms);
+    }
+
+    .contact.is-open .contact-item {
+      opacity: 1;
+      filter: none;
+      transform: none;
+      transition:
+        color 0.2s ease,
+        text-decoration-color 0.15s ease,
+        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
+        filter 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
+    }
+
+    /* Swapping along with the cycle while open: blur and fade out */
+    .contact.is-open .contact-item.is-out {
+      opacity: 0;
+      filter: blur(6px);
+      transition:
+        color 0.2s ease,
+        text-decoration-color 0.15s ease,
+        opacity 0.25s ease-in,
+        filter 0.25s ease-in;
+    }
+
+    .contact-item:hover {
+      color: var(--text);
+    }
+
+    /* Logo: as tall as a capital letter, sitting on the baseline */
+    .contact-logo {
+      height: 1cap;
+      width: auto;
+      vertical-align: baseline;
+    }
+
+    .contact-link:hover {
+      color: var(--text);
+    }
+
+    /* Going out: blur and fade out */
+    .contact-link.is-out {
+      opacity: 0;
+      filter: blur(6px);
+      transition:
+        color 0.2s ease,
+        text-decoration-color 0.15s ease,
+        opacity 0.25s ease-in,
+        filter 0.25s ease-in;
+    }
+
+    /* Exact trim where supported: boxes start at the top of "P" and end at the baseline */
+    @supports (text-box: trim-both cap alphabetic) {
+      .nav a,
+      .name,
+      .roles,
+      .contact-item,
+      .contact > * {
+        text-box: trim-both cap alphabetic;
+      }
+
+      .name,
+      .roles,
+      .contact > * {
+        margin-block: 0 0.198em;
+      }
+
+      .contact-item {
+        margin-block: 0;
+      }
+
+      /* Room for the "j" tails under the last nav row */
+      .nav {
+        padding-bottom: calc(var(--font-size-body) * 0.198);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        gap: var(--edge);
+      }
+
+      .roles {
+        text-align: left;
+      }
+
+      .nav {
+        column-gap: 16px;
+        row-gap: 10px;
+      }
+
+      .footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--edge);
+      }
+
+      /* The contact sits on the left here, so the others line up on the left */
+      .contact .contact-more {
+        right: auto;
+        left: 0;
+        align-items: flex-start;
+      }
+    }
+
+    /* Moving between pages: the page leaves and arrives like the contact details do
+       (blur and fade out, a short pause, then fade in while the blur clears).
+       The header and footer are the same on every page, so they stay put. */
+    @view-transition {
+      navigation: auto;
+    }
+
+    .header {
+      view-transition-name: header;
+    }
+
+    .footer {
+      view-transition-name: footer;
+    }
+
+    ::view-transition-old(root) {
+      animation: page-out 0.25s ease-in both;
+    }
+
+    /* Starts after the old page is gone (0.25s) and the pause (0.25s) */
+    ::view-transition-new(root) {
+      animation: page-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+    }
+
+    @keyframes page-out {
+      to { opacity: 0; filter: blur(6px); }
+    }
+
+    @keyframes page-in {
+      from { opacity: 0; filter: blur(6px); }
+    }
+
+    @keyframes page-out-plain {
+      to { opacity: 0; }
+    }
+
+    @keyframes page-in-plain {
+      from { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-old(root) {
+        animation-name: page-out-plain;
+      }
+
+      ::view-transition-new(root) {
+        animation-name: page-in-plain;
+      }
+
+      .contact-item,
+      .contact-link.is-out,
+      .photo {
+        filter: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <h1 class="name"><a href="index.html">Osinachi Okpara.</a></h1>
+      <p class="roles">Software Engineer. Developer Advocate. <a href="https://builder.aws.com/community/community-builders" target="_blank" rel="noopener">2x AWS Community Builder</a>.</p>
+    </header>
+
+    <main class="stage">
+      <img class="photo" id="photo" alt="">
+    </main>
+
+    <footer class="footer">
+      <nav class="nav">
+        <a href="projects.html">Projects</a>
+        <a href="opensource.html">Open Source</a>
+        <a href="writing.html">Writing</a>
+        <a href="speaking.html">Speaking &amp; Hosting</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="experience.html">Experience</a>
+      </nav>
+      <div class="contact">
+        <a class="contact-link" id="contact" href="mailto:okparaosi17@gmail.com">okparaosi17@gmail.com</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const photos = [["001",1440,1920,110272],["002",1440,1920,166846],["003",1440,1920,424462],["004",1440,1920,289644],["005",1440,1920,125610],["006",1440,1920,223796],["007",1440,1920,460414],["008",1440,1920,118974],["009",1440,1920,174106],["010",1440,1920,142082],["011",1080,1920,161630],["012",1440,1920,354932],["013",1441,1920,324174],["014",1440,1920,389662],["015",1440,1920,425484],["016",1440,1920,399526],["017",1440,1920,101156],["018",1080,1920,270870],["019",1080,1920,197330],["020",1440,1920,221188],["021",1440,1920,280894],["022",1439,1920,87356],["023",1439,1920,91950],["024",1920,1440,399994],["025",1920,1081,240514],["026",1440,1920,206986],["027",1920,1280,230610],["028",1920,1280,137680],["029",1920,1203,381768],["030",1920,1006,169342],["031",1920,1051,197524],["032",1920,932,236262],["033",1920,1280,218064],["034",1920,1280,233106],["035",1920,1536,98632],["036",1920,1440,254658],["037",960,1280,105340],["038",1920,1080,229736],["039",1280,960,157468],["040",1920,1440,139064],["041",960,1280,94072],["042",960,1280,137642],["043",1440,1920,274266],["044",1152,864,86834],["045",1440,1920,272020],["046",960,1280,72754],["047",1440,1920,248760],["048",1440,1920,320838],["049",1920,1440,382852],["050",1920,1440,216554],["051",1920,956,240044],["052",810,1080,74728],["053",810,1080,63672],["054",1080,810,65304],["055",810,1080,78960],["056",1440,1920,212228],["057",960,1280,120598],["058",1920,883,248220],["059",1440,1920,272012],["060",1008,1792,137690],["061",1440,1920,297704],["062",1440,1920,133824],["063",1080,1920,106626],["064",1920,1080,152762],["065",1920,1280,138792],["066",1440,1920,198890],["067",1440,1920,253210],["068",1440,1920,126248],["069",1440,1920,148000],["070",1440,1920,95662],["071",1440,1920,145088],["072",1920,1280,209716],["073",1562,1920,210162],["074",1542,1920,184436],["075",900,1200,149830],["076",1514,1920,126408],["077",1536,1920,159868],["078",1920,1280,215682],["079",1920,1280,204694]].map(([id, width, height]) => ({
+        id, width, height,
+        url: `gallery/img-${id}.webp`,
+        title: `Gallery photo ${id}`
+      }));
+      const shuffle = (list) => {
+        const result = [...list];
+        for (let i = result.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+      };
+
+      // Photos: one at a time, each leaving with a blur and fade, like the contact details
+      const order = shuffle(photos);
+      const photo = document.getElementById('photo');
+      const PHOTO_HOLD = 2600; // time fully shown
+      const PHOTO_OUT = 250;   // blur and fade out
+      const PHOTO_GAP = 250;   // empty pause before the next one
+      const PHOTO_IN = 400;    // fade in while the blur clears
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      // Download a photo and get it ready to draw; null if it fails
+      const load = (item) => new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          // decode() avoids a stutter when it appears; don't wait on it forever
+          Promise.race([img.decode().catch(() => {}), wait(1000)]).then(() => resolve(img));
+        };
+        img.onerror = () => resolve(null);
+        img.src = item.url;
+      });
+
+      (async () => {
+        let index = 0;
+        let next = load(order[0]);
+        while (true) {
+          const img = await next;
+          const item = order[index];
+          index = (index + 1) % order.length;
+          next = load(order[index]); // fetch the next photo while this one shows
+          if (!img) continue;
+
+          photo.width = item.width;
+          photo.height = item.height;
+          photo.alt = item.title;
+          photo.src = img.src;
+          await Promise.race([photo.decode().catch(() => {}), wait(1000)]);
+          // Let the browser draw it hidden first, so even the first photo fades in
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          photo.classList.add('is-in');
+          await wait(PHOTO_IN + PHOTO_HOLD);
+          photo.classList.remove('is-in');
+          await wait(PHOTO_OUT + PHOTO_GAP);
+        }
+      })();
+
+      // Contact details: one at a time, each leaving with a blur and fade
+      (() => {
+        const link = document.getElementById('contact');
+        if (!link) return;
+        // Logos (Central Icons), cropped to their edges and drawn in the text color
+        const logo = (viewBox, d) =>
+          `<svg class="contact-logo" viewBox="${viewBox}" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
+        const LINKEDIN = logo('3 3 18 18', 'M19.65 3H4.35C3.99196 3 3.64858 3.14223 3.39541 3.39541C3.14223 3.64858 3 3.99196 3 4.35V19.65C3 20.008 3.14223 20.3514 3.39541 20.6046C3.64858 20.8578 3.99196 21 4.35 21H19.65C20.008 21 20.3514 20.8578 20.6046 20.6046C20.8578 20.3514 21 20.008 21 19.65V4.35C21 3.99196 20.8578 3.64858 20.6046 3.39541C20.3514 3.14223 20.008 3 19.65 3ZM8.4 18.3H5.7V10.2H8.4V18.3ZM7.05 8.625C6.74056 8.61616 6.4406 8.51632 6.18758 8.33797C5.93456 8.15962 5.7397 7.91066 5.62737 7.6222C5.51503 7.33374 5.49019 7.01857 5.55595 6.71607C5.6217 6.41358 5.77515 6.13716 5.9971 5.92138C6.21906 5.70559 6.49968 5.55999 6.80391 5.50278C7.10814 5.44556 7.42248 5.47927 7.70766 5.59969C7.99284 5.7201 8.23622 5.92189 8.40737 6.17983C8.57853 6.43778 8.66987 6.74044 8.67 7.05C8.66289 7.47331 8.4885 7.8766 8.18495 8.17173C7.88139 8.46685 7.47335 8.62982 7.05 8.625ZM18.3 18.3H15.6V14.034C15.6 12.756 15.06 12.297 14.358 12.297C14.1522 12.3107 13.9511 12.3649 13.7663 12.4566C13.5815 12.5482 13.4166 12.6755 13.2811 12.831C13.1457 12.9866 13.0422 13.1674 12.9768 13.363C12.9114 13.5586 12.8853 13.7652 12.9 13.971C12.8955 14.0129 12.8955 14.0551 12.9 14.097V18.3H10.2V10.2H12.81V11.37C13.0733 10.9695 13.435 10.6433 13.8605 10.4227C14.286 10.2021 14.761 10.0944 15.24 10.11C16.635 10.11 18.264 10.884 18.264 13.404L18.3 18.3Z');
+        const GITHUB = logo('2 1.951 20 19.507', 'M12 1.95068C17.525 1.95068 22 6.42568 22 11.9507C21.9995 14.0459 21.3419 16.0883 20.1198 17.7902C18.8977 19.4922 17.1727 20.768 15.1875 21.4382C14.6875 21.5382 14.5 21.2257 14.5 20.9632C14.5 20.6257 14.5125 19.5507 14.5125 18.2132C14.5125 17.2757 14.2 16.6757 13.8375 16.3632C16.0625 16.1132 18.4 15.2632 18.4 11.4257C18.4 10.3257 18.0125 9.43818 17.375 8.73818C17.475 8.48818 17.825 7.46318 17.275 6.08818C17.275 6.08818 16.4375 5.81318 14.525 7.11318C13.725 6.88818 12.875 6.77568 12.025 6.77568C11.175 6.77568 10.325 6.88818 9.525 7.11318C7.6125 5.82568 6.775 6.08818 6.775 6.08818C6.225 7.46318 6.575 8.48818 6.675 8.73818C6.0375 9.43818 5.65 10.3382 5.65 11.4257C5.65 15.2507 7.975 16.1132 10.2 16.3632C9.9125 16.6132 9.65 17.0507 9.5625 17.7007C8.9875 17.9632 7.55 18.3882 6.65 16.8757C6.4625 16.5757 5.9 15.8382 5.1125 15.8507C4.275 15.8632 4.775 16.3257 5.125 16.5132C5.55 16.7507 6.0375 17.6382 6.15 17.9257C6.35 18.4882 7 19.5632 9.5125 19.1007C9.5125 19.9382 9.525 20.7257 9.525 20.9632C9.525 21.2257 9.3375 21.5257 8.8375 21.4382C6.8458 20.7752 5.11342 19.502 3.88611 17.799C2.65881 16.096 1.9989 14.0498 2 11.9507C2 6.42568 6.475 1.95068 12 1.95068Z');
+        const X = logo('2.328 3.25 19.347 17.5', 'M17.5652 3.25H20.5319L14.0505 10.6628L21.6753 20.75H15.7052L11.0291 14.6322L5.67867 20.75H2.71017L9.64264 12.8212L2.32812 3.25H8.44986L12.6766 8.84192L17.5652 3.25ZM16.524 18.9731H18.1679L7.55662 4.93359H5.79256L16.524 18.9731Z');
+
+        // [text, link, logo, name read out by screen readers]
+        const items = [
+          ['okparaosi17@gmail.com', 'mailto:okparaosi17@gmail.com'],
+          ['osinachiokpara', 'https://linkedin.com/in/osinachiokpara', LINKEDIN, 'LinkedIn'],
+          ['sin4ch', 'https://github.com/sin4ch', GITHUB, 'GitHub'],
+          ['sin4ch', 'https://x.com/sin4ch', X, 'X'],
+          // Hidden for now; remove the // to show it again
+          // ['Resume', 'https://drive.google.com/file/d/1L5ceYqwEsZa2TuNwEsT65-IAWpmQLh8Y/view']
+        ];
+        const HOLD = 2600; // time fully shown
+        const OUT = 250;   // blur and fade out
+        const GAP = 250;   // empty pause before the next one
+        const IN = 400;    // fade in while the blur clears
+        let index = 0;
+        let paused = false;
+
+        // Put contact detail i into a link
+        const render = (el, i) => {
+          const [text, href, icon, name] = items[i];
+          el.innerHTML = icon ? `${icon} ${text}` : text;
+          el.href = href;
+          if (name) el.setAttribute('aria-label', `${name}: ${text}`);
+          else el.removeAttribute('aria-label');
+          if (href.startsWith('mailto:')) {
+            el.removeAttribute('target');
+            el.removeAttribute('rel');
+          } else {
+            el.target = '_blank';
+            el.rel = 'noopener';
+          }
+        };
+
+        // The others, stacked above the current one: the next one nearest, and so on up
+        const contact = link.parentElement;
+        const more = document.createElement('div');
+        more.className = 'contact-more';
+        const others = items.slice(1).map((_, k) => {
+          const el = document.createElement('a');
+          el.className = 'contact-item';
+          el.style.setProperty('--i', k);                    // reel-out order, from the bottom
+          el.style.setProperty('--r', items.length - 2 - k); // reel-in order, from the top
+          more.append(el);
+          return el;
+        });
+        contact.append(more);
+        let open = false;
+        const fill = () => others.forEach((el, k) => render(el, (index + 1 + k) % items.length));
+
+        const show = (i) => {
+          render(link, i);
+          if (open) fill();
+        };
+
+        const next = () => {
+          // Wait while the others are out (pointer or keyboard focus on the contact)
+          if (paused) return setTimeout(next, 300);
+          link.classList.add('is-out');
+          others.forEach((el) => el.classList.add('is-out'));
+          setTimeout(() => {
+            index = (index + 1) % items.length;
+            show(index);
+            setTimeout(() => {
+              link.classList.remove('is-out');
+              others.forEach((el) => el.classList.remove('is-out'));
+              setTimeout(next, IN + HOLD);
+            }, GAP);
+          }, OUT);
+        };
+
+        // Open on mouse hover or keyboard focus; the cycle waits while open
+        let closing = 0;
+        const setOpen = (value) => {
+          clearTimeout(closing);
+          if (value === open) return;
+          open = value;
+          if (open) fill();
+          contact.classList.toggle('is-open', open);
+          paused = open;
+        };
+        contact.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') setOpen(true); });
+        contact.addEventListener('pointerleave', (e) => {
+          if (e.pointerType !== 'touch') closing = setTimeout(() => setOpen(false), 150);
+        });
+        contact.addEventListener('focusin', () => setOpen(true));
+        contact.addEventListener('focusout', (e) => { if (!contact.contains(e.relatedTarget)) setOpen(false); });
+        setTimeout(next, HOLD);
+      })();
+    })();
+  </script>
+</body>
+</html>
