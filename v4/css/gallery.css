@@ -2,8 +2,6 @@
   /* Top and bottom space is set by js/list.js */
   padding-inline: var(--side);
   font-family: var(--font-trim);
-  /* Years and entries share one size and weight */
-  font-size: 1.125rem;
   font-weight: var(--font-weight);
   line-height: var(--line-height-pill);
   text-align: center;
