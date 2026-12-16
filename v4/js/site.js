@@ -42,6 +42,55 @@
     addEventListener('storage', (e) => { if (e.key === 'theme') sync(); });
   })();
 
+  // The page's title after the name ("Osinachi Okpara / Speaking & Hosting") stays on one line.
+  // Where it doesn't fit, letters go from the middle of the title, so both ends still read:
+  // "Speak…osting". Screen readers get the whole title
+  (() => {
+    const name = document.querySelector('.name');
+    const shown = name && name.querySelector('.name-page');
+    if (!shown) return;
+    const full = shown.textContent;
+    const whole = document.createElement('span');
+    whole.className = 'visually-hidden';
+    whole.textContent = full;
+    shown.after(whole);
+    shown.setAttribute('aria-hidden', 'true');
+    const header = name.parentElement;
+    // The first k letters of the title, split between its two ends
+    const cut = (k) => {
+      const head = Math.ceil(k / 2);
+      return `${full.slice(0, head).trimEnd()}…${full.slice(full.length - (k - head)).trimStart()}`;
+    };
+    // The name's pill, reaching past the end of the title, stays inside the header
+    const fits = () => {
+      const reach = -parseFloat(getComputedStyle(name, '::before').right) || 0;
+      return shown.getBoundingClientRect().right + reach <= header.getBoundingClientRect().right + 0.5;
+    };
+    const fit = () => {
+      shown.textContent = full;
+      if (fits()) return;
+      // The most letters that fit
+      let lo = 0;
+      let hi = full.length - 1;
+      while (lo < hi) {
+        const k = Math.ceil((lo + hi) / 2);
+        shown.textContent = cut(k);
+        if (fits()) lo = k;
+        else hi = k - 1;
+      }
+      shown.textContent = cut(lo);
+    };
+    fit();
+    document.fonts.ready.then(fit);
+    let width = header.clientWidth;
+    new ResizeObserver(() => {
+      if (header.clientWidth !== width) {
+        width = header.clientWidth;
+        fit();
+      }
+    }).observe(header);
+  })();
+
   // The roles can wrap onto more lines: each line gets its own pill, sized like the others
   (() => {
     const roles = document.querySelector('.roles');

@@ -248,6 +248,15 @@ a:focus-visible {
 .name {
   flex-shrink: 0;
   color: var(--text);
+  white-space: nowrap;
+}
+
+/* Phones only (see the end): after the name, the page it's on, like a path:
+   "Osinachi Okpara / Projects". Where the line doesn't fit, the page's title loses letters
+   from its middle (see js/site.js) */
+.name-path {
+  display: none;
+  color: var(--text-muted);
 }
 
 /* The name has no underline; it fades a little on hover instead */
@@ -526,8 +535,10 @@ html.theme-changing::view-transition-new(root) {
   color: var(--text);
 }
 
-/* The hidden switch that makes iPhones tick (see js/site.js) */
-.haptic {
+/* Out of sight but still there: the hidden switch that makes iPhones tick, and words only
+   screen readers need (see js/site.js) */
+.haptic,
+.visually-hidden {
   position: fixed;
   width: 1px;
   height: 1px;
@@ -766,6 +777,10 @@ html.theme-changing::view-transition-new(root) {
   .header {
     flex-direction: column;
     gap: var(--name-gap);
+  }
+
+  .name-path {
+    display: inline;
   }
 
   /* One line of three buttons: the menu, the theme switch and the contact */
