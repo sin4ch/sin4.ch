@@ -633,8 +633,8 @@
       transition: opacity 0.3s ease;
     }
 
-    /* Phones only (see the end): the menu button and the round contact button. Their pills are
-       circles as tall as the text pills */
+    /* Phones only (see the end): the menu button and the contact pill. The menu button's pill is
+       a circle as tall as the text pills */
     .menu-toggle,
     .contact-toggle {
       display: none;
@@ -707,7 +707,7 @@
       bottom: 0;
     }
 
-    /* The contact's logos take turns in the round button, leaving and arriving like the details do */
+    /* The contact's details take turns in the pill on phones, leaving and arriving like the details do */
     .contact-icon {
       display: grid;
       transition:
@@ -727,7 +727,7 @@
         filter 0.25s ease-in;
     }
 
-    /* Every contact detail, reeled up above the round button on phones */
+    /* Every contact detail, reeled up above the contact pill on phones */
     .contact-sheet {
       display: none;
     }
@@ -1022,6 +1022,65 @@
         left: calc(-0.45em - var(--join-gap) / 2);
       }
 
+      /* The contact: a text pill at the right that shows each detail in turn, its logo and text,
+         and reels up every detail when pressed. The email shows in full where it fits, else
+         as "Email" (see the script) */
+      .contact-toggle {
+        display: block;
+        width: auto;
+        height: auto;
+      }
+
+      /* The pill reaches 0.45em past the text, so the contact moves in by that much: the pill sits
+         as far from the edge as the menu button's, and the details above line up with its text */
+      .contact {
+        margin-right: calc(0.45 * var(--font-size-body));
+      }
+
+      .contact-toggle::before {
+        inset: -0.32em -0.45em;
+        border-radius: calc(0.5cap + 0.32em);
+        transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Going out: the text blurs and fades out, and its pill fades with it */
+      .contact-toggle.is-out::before {
+        opacity: 0;
+        transition: opacity 0.25s ease-in;
+      }
+
+      .contact-toggle::after {
+        inset: -0.32em -0.45em;
+      }
+
+      .contact-toggle:focus-visible {
+        outline: none;
+        color: var(--text);
+      }
+
+      .contact-toggle:focus-visible .contact-icon {
+        text-decoration: underline 0.102em;
+        text-underline-offset: 0.124em;
+      }
+
+      .contact-icon {
+        display: block;
+        line-height: 1.3;
+        white-space: nowrap;
+        margin-block: calc((1cap + 0.198em - 1lh) / 2);
+      }
+
+      @supports (text-box: trim-both cap alphabetic) {
+        .contact-icon {
+          text-box: trim-both cap alphabetic;
+          margin-block: 0;
+        }
+      }
+
+      .contact-icon .contact-logo {
+        display: inline;
+      }
+
       /* The menu: the nav opens above the menu button as a list, drawn like the filter's menu.
          The page behind stays clear */
       .nav {
@@ -1116,7 +1175,7 @@
         opacity: 0;
       }
 
-      /* The contact: only the round button shows; it reels up every detail */
+      /* The contact: only the pill shows; it reels up every detail */
       .contact-link,
       .contact-more,
       .contact-sizer {
@@ -1661,7 +1720,7 @@
         addEventListener('resize', fit);
       })();
 
-      // Phones: the menu button and the round contact button each open a sheet above the footer.
+      // Phones: the menu button and the contact pill each open a sheet above the footer.
       // The contact's shade frosts the page; the menu's is see-through. Pressing the button again,
       // the shade or Escape closes it
       const narrow = window.matchMedia('(max-width: 767px)');
@@ -1761,8 +1820,7 @@
           return el;
         });
         contact.append(more);
-        // Phones: a round button shows the logos in turn and reels up every detail
-        const MAIL = '<svg class="contact-logo" viewBox="2 4 20 16" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Zm.6 3L12 11.5 18.4 7l1 1.4L12 13.6 4.6 8.4Z"/></svg>';
+        // Phones: a pill shows the details in turn and reels up every detail
         const toggle = document.createElement('button');
         toggle.className = 'contact-toggle';
         toggle.type = 'button';
@@ -1784,8 +1842,20 @@
         });
         contact.append(toggle, sheet);
         sheets.add('contact', toggle);
-        const showIcon = (i) => { icon.innerHTML = items[i][2] || MAIL; };
+        // The email shows in full where it fits beside the theme switch, else as "Email"
+        const theme = document.querySelector('.theme-toggle');
+        const fits = () => {
+          const reach = 0.45 * parseFloat(getComputedStyle(toggle).fontSize);
+          return toggle.getBoundingClientRect().left - reach - 8 >= theme.getBoundingClientRect().right + reach;
+        };
+        const showIcon = (i) => {
+          const [text, , logo] = items[i];
+          icon.innerHTML = logo ? `${logo} ${text}` : text;
+          if (!logo && narrow.matches && theme && !fits()) icon.textContent = 'Email';
+        };
         showIcon(index);
+        document.fonts.ready.then(() => showIcon(index));
+        addEventListener('resize', () => showIcon(index));
         let open = false;
         const fill = () => others.forEach((el, k) => render(el, (index + 1 + k) % items.length));
 
@@ -1800,6 +1870,7 @@
           if (paused || sheets.isOpen('contact')) return setTimeout(next, 300);
           link.classList.add('is-out');
           icon.classList.add('is-out');
+          toggle.classList.add('is-out');
           others.forEach((el) => el.classList.add('is-out'));
           setTimeout(() => {
             index = (index + 1) % items.length;
@@ -1807,6 +1878,7 @@
             setTimeout(() => {
               link.classList.remove('is-out');
               icon.classList.remove('is-out');
+              toggle.classList.remove('is-out');
               others.forEach((el) => el.classList.remove('is-out'));
               setTimeout(next, IN + HOLD);
             }, GAP);
