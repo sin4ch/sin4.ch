@@ -65,10 +65,10 @@
       /* Light gray for the photo placeholders */
       --surface: #f0f0f0;
       --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.08);
-      /* The pills behind words and the filter: the page color, mostly solid, over what's behind
-         them blurred and turned gray, so the words stay clear over the lists and photos. On the
-         plain page they can't be seen */
-      --pill: color-mix(in srgb, var(--bg) 70%, transparent);
+      /* The pills behind words and the filter: gray, mostly solid, over what's behind them
+         blurred. They show only while something passes behind them (see the script), so the
+         plain page has none */
+      --pill-gray: #e8e8e8;
       --pill-blur: blur(16px) grayscale(1);
       /* Frosted glass behind every panel (the menus, the contact, the open photo): the page's
          color, mostly solid, over the page blurred heavily with its colors lifted */
@@ -92,6 +92,7 @@
       --text: #ffffff;
       --text-rgb: 255, 255, 255;
       --surface: #141414;
+      --pill-gray: #2a2a2a;
       --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.6);
       color-scheme: dark;
     }
@@ -463,11 +464,11 @@
       z-index: -1;
       /* Half the height of a one-line pill, so one line is fully round and more lines stay neat */
       border-radius: calc(0.5cap + 0.32em);
-      background: var(--pill);
+      background: color-mix(in srgb, var(--pill-gray) calc(var(--over, 0) * 85%), transparent);
       -webkit-backdrop-filter: var(--pill-blur);
       backdrop-filter: var(--pill-blur);
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.3s ease, background-color 0.3s ease;
     }
 
     /* The roles' pills, one for each line (see the script) */
@@ -475,11 +476,11 @@
       position: absolute;
       z-index: -1;
       border-radius: calc(0.5cap + 0.32em);
-      background: var(--pill);
+      background: color-mix(in srgb, var(--pill-gray) calc(var(--over, 0) * 85%), transparent);
       -webkit-backdrop-filter: var(--pill-blur);
       backdrop-filter: var(--pill-blur);
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.3s ease, background-color 0.3s ease;
     }
 
     /* Phones only (see the end): the menu button and the contact pill. The menu button's pill is
@@ -643,7 +644,7 @@
     }
 
     .contact-link::before {
-      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
     }
 
     /* The other contact details reel out above the current one on hover: same text, no box.
@@ -696,7 +697,7 @@
 
     .contact-item::before {
       opacity: 0;
-      transition: opacity 0.25s ease-in calc(var(--r) * 30ms);
+      transition: opacity 0.25s ease-in calc(var(--r) * 30ms), background-color 0.3s ease;
     }
 
     .contact.is-open .contact-item {
@@ -717,7 +718,7 @@
 
     .contact.is-open .contact-item::before {
       opacity: 1;
-      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms), background-color 0.3s ease;
     }
 
     /* Swapping along with the cycle while open: blur and fade out */
@@ -731,7 +732,7 @@
 
     .contact.is-open .contact-item.is-out::before {
       opacity: 0;
-      transition: opacity 0.25s ease-in;
+      transition: opacity 0.25s ease-in, background-color 0.3s ease;
     }
 
     .contact-item:hover {
@@ -760,7 +761,7 @@
 
     .contact-link.is-out::before {
       opacity: 0;
-      transition: opacity 0.25s ease-in;
+      transition: opacity 0.25s ease-in, background-color 0.3s ease;
     }
 
     /* Exact trim where supported: boxes start at the top of "P" and end at the baseline */
@@ -890,13 +891,13 @@
       .contact-toggle::before {
         inset: -0.32em -0.45em;
         border-radius: calc(0.5cap + 0.32em);
-        transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
       }
 
       /* Going out: the text blurs and fades out, and its pill fades with it */
       .contact-toggle.is-out::before {
         opacity: 0;
-        transition: opacity 0.25s ease-in;
+        transition: opacity 0.25s ease-in, background-color 0.3s ease;
       }
 
       .contact-toggle::after {
@@ -938,8 +939,8 @@
         left: 0;
         bottom: calc(100% + 0.5em);
         display: grid;
-        /* The list text's size, which also keeps the menu inside two thirds of a small screen */
-        font-size: 1.125rem;
+        /* The same size as the theme switch and the contact */
+        font-size: var(--font-size-body);
         gap: 0;
         /* The text sits 0.64em from the edge all round, as in the filter's menu */
         padding: 0.32em;
@@ -1738,6 +1739,65 @@
         contact.addEventListener('focusin', () => { if (!narrow.matches) setOpen(true); });
         contact.addEventListener('focusout', (e) => { if (!contact.contains(e.relatedTarget)) setOpen(false); });
         setTimeout(next, HOLD);
+      })();
+
+      // Pills show only while something passes behind them; on the plain page there's nothing for
+      // them to set the words apart from. Each word with a pill gets --over: 1 while any line of
+      // text or photo overlaps its pill, and 0 otherwise
+      (() => {
+        const scroller = document.querySelector('.scroller');
+        const PILLS = '.name, .roles-pill, .nav a, .theme-toggle, .contact-link, .contact-item, .menu-toggle, .contact-toggle, .filter-button';
+        let boxes = [];
+
+        // Every line of text and every photo, placed as if the list weren't scrolled
+        const measure = () => {
+          const y = scroller ? scroller.scrollTop : 0;
+          const range = document.createRange();
+          boxes = [];
+          const add = (r) => {
+            if (r.width && r.height) boxes.push({ l: r.left, r: r.right, t: r.top + y, b: r.bottom + y });
+          };
+          document.querySelectorAll('.entries li, .entries-year, .entries img, .stage img').forEach((el) => {
+            if (el.tagName === 'IMG') return add(el.getBoundingClientRect());
+            range.selectNodeContents(el);
+            for (const r of range.getClientRects()) add(r);
+          });
+          check();
+        };
+
+        // A pill's box: the word's box grown by the pill's reach (its ::before inset)
+        const pillOf = (el) => {
+          const r = el.getBoundingClientRect();
+          if (!r.width) return null;
+          if (el.matches('.roles-pill, .filter-button')) return r;
+          const s = getComputedStyle(el, '::before');
+          const n = (v) => parseFloat(v) || 0;
+          return { left: r.left + n(s.left), right: r.right - n(s.right), top: r.top + n(s.top), bottom: r.bottom - n(s.bottom) };
+        };
+
+        const check = () => {
+          const y = scroller ? scroller.scrollTop : 0;
+          for (const el of document.querySelectorAll(PILLS)) {
+            const p = pillOf(el);
+            const over = !!p && boxes.some((b) => b.l < p.right && b.r > p.left && b.t - y < p.bottom && b.b - y > p.top);
+            const value = over ? '1' : '0';
+            if (el.style.getPropertyValue('--over') !== value) el.style.setProperty('--over', value);
+          }
+        };
+
+        let frame = 0;
+        const soon = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; check(); }); };
+        if (scroller) scroller.addEventListener('scroll', soon, { passive: true });
+        addEventListener('resize', measure);
+        document.fonts.ready.then(measure);
+        const list = document.querySelector('.entries');
+        if (list) {
+          list.addEventListener('entries-change', () => requestAnimationFrame(measure));
+          new ResizeObserver(measure).observe(list);
+        }
+        // Pills that move on their own (the contact's details, the menus) are caught here
+        setInterval(check, 250);
+        measure();
       })();
     })();
   </script>
