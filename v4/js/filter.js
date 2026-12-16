@@ -128,6 +128,25 @@
     document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target)) close(); });
     root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) close(); });
 
+    // Wider screens: the filter's pill sits right above the theme switch's pill, its left edge
+    // on theirs. On phones the theme switch joins the menu button, and the filter keeps right
+    const theme = document.querySelector('.theme-toggle');
+    const align = () => {
+      const above = !!theme && !tokens.phone.matches;
+      root.classList.toggle('is-above-theme', above);
+      if (!above) return;
+      const reach = parseFloat(getComputedStyle(theme, '::before').left) || 0;
+      root.style.setProperty('--filter-left', `${theme.getBoundingClientRect().left + reach}px`);
+    };
+    align();
+    document.fonts.ready.then(align);
+    addEventListener('resize', align);
+    tokens.phone.addEventListener('change', align);
+    // The theme switch moves when it changes between Dark and Light, and when the nav changes width
+    const nav = document.querySelector('.nav');
+    const watch = new ResizeObserver(align);
+    [theme, nav, footer].forEach((el) => el && watch.observe(el));
+
     mark();
     apply(FILTERS[0]);
   })();

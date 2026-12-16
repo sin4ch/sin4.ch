@@ -154,8 +154,22 @@
     filter var(--time-out) ease-in;
 }
 
+/* Wider screens: the filter's pill lines up with the theme switch's pill below it (see
+   js/filter.js), and its menu opens from that same edge */
+.filter.is-above-theme {
+  left: var(--filter-left);
+  right: auto;
+}
+
+.filter.is-above-theme .filter-menu {
+  left: 0;
+  right: auto;
+  transform-origin: 0 0;
+}
+
 @media (max-width: 767px) {
-  /* The list moves in on phones, so the filter does too, matching the years' pills */
+  /* Phones, where the theme switch joins the menu button: the filter stays at the right.
+     The list moves in on phones, so the filter does too, matching the years' pills */
   .filter {
     right: var(--side);
   }

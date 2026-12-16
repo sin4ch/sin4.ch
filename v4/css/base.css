@@ -224,13 +224,14 @@ a:focus-visible {
 }
 
 /* Header */
-/* When the roles don't fit beside the name, they move onto their own line below it */
+/* When the roles don't fit beside the name, they move onto their own line below it. They move
+   while their pills are still 16px apart, so the pills never meet */
 .header {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  column-gap: var(--edge);
+  column-gap: calc(var(--edge) + 2 * var(--pill-x-body));
   /* Below the name, the roles' pills sit 3px under the name's pill, as the joined buttons do */
   row-gap: var(--name-gap);
 }
