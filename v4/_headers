@@ -1,8 +1,6 @@
-/gallery/img-*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
-
-/gallery/thumbs/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+# Each photo is named after its contents, so a changed photo always gets a new name
+/gallery/*
+  Cache-Control: public, max-age=31536000, immutable
 
 /assets/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
