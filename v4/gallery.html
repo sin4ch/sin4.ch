@@ -398,7 +398,8 @@
       width: 100%;
       height: auto;
       aspect-ratio: var(--ratio);
-      object-fit: cover;
+      /* Never cropped: the whole photo always shows */
+      object-fit: contain;
       /* Each photo fades in while the blur clears, once it has loaded */
       opacity: 0;
       filter: blur(6px);
@@ -442,7 +443,7 @@
       z-index: 11;
       transform-origin: 0 0;
       border-radius: 12px;
-      object-fit: cover;
+      object-fit: contain;
     }
 
     /* Each piece of text sits on its own pill: see-through white with a blur, so it can't be seen
