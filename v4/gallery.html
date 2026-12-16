@@ -22,8 +22,10 @@
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="preload" href="fonts/allo-round.woff2" as="font" type="font/woff2" crossorigin>
   <script>
-    // The header and footer stay still while moving between pages. They take part in the page
-    // transition only while it runs; the rest of the time their pills can blur the photos
+    // Arriving here, the header and footer stay still: they take part in the page transition
+    // only while it runs, since the rest of the time their pills must be free to blur the photos.
+    // Leaving, they don't: the whole page, frosted pills included, blurs out together, because
+    // hiding the pills for the transition would make them blink off before the page changes
     (() => {
       const hold = (on) => {
         const header = document.querySelector('.header');
@@ -33,7 +35,6 @@
         // The pills can't frost while the page changes, so they stay hidden until it's over
         document.documentElement.classList.toggle('bars-held', on);
       };
-      addEventListener('pageswap', (e) => { if (e.viewTransition) hold(true); });
       addEventListener('pagereveal', (e) => {
         if (!e.viewTransition) return hold(false);
         hold(true);

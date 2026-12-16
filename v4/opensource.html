@@ -16,6 +16,17 @@
       document.documentElement.dataset.theme = theme;
       document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#000000' : '#ffffff';
     })();
+
+    // Coming from the Gallery, its header and footer don't stay still (they wear pills there),
+    // so here they leave the page transition and arrive with the rest of the page
+    addEventListener('pagereveal', (e) => {
+      const from = window.navigation?.activation?.from?.url;
+      if (!e.viewTransition || !from) return;
+      if (!/\/gallery(\.html)?\/?$/.test(new URL(from).pathname)) return;
+      const root = document.documentElement;
+      root.classList.add('from-gallery');
+      e.viewTransition.finished.finally(() => root.classList.remove('from-gallery'));
+    });
   </script>
   <meta name="robots" content="noindex">
   <title>Open Source · Osinachi Okpara</title>
@@ -611,6 +622,11 @@
 
     .footer {
       view-transition-name: footer;
+    }
+
+    .from-gallery .header,
+    .from-gallery .footer {
+      view-transition-name: none;
     }
 
     ::view-transition-old(root) {
