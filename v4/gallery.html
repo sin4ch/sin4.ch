@@ -828,9 +828,12 @@
         --row: calc((100% - 2.5 * var(--gap)) / 2.25);
       }
 
-      /* The footer's text sits as far from the bottom as the name sits from the top; the buttons'
-         pills reach into that space, as the name's pill does at the top */
+      /* The name's text sits as far from the top as it does from the left: the side margin plus
+         the pill's reach (0.45em), so its pill is as far from the top as from the side too.
+         The footer's text sits 16px from the bottom; the buttons' pills reach into that space,
+         so they sit about as far from the bottom as from the sides */
       .page {
+        padding-top: calc(8px + 0.45 * var(--font-size-body) + env(safe-area-inset-top, 0px));
         padding-bottom: calc(var(--edge) - 0.32 * var(--font-size-body) + env(safe-area-inset-bottom, 0px));
       }
 
