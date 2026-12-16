@@ -322,8 +322,6 @@
     .footer {
       position: relative;
       z-index: 1;
-      /* The space between the filter pill and the footer */
-      --filter-gap: 1rem;
       /* Let scrolling pass through to the list; links still work */
       pointer-events: none;
     }
@@ -446,12 +444,12 @@
       vertical-align: baseline;
     }
 
-    /* Filter: one pill at the bottom middle, with its menu opening above it */
+    /* Filter: one pill at the right, on the row where the years stop, with its menu opening below
+       it. Its pill reaches as far from the right edge as the years' pills do from the left */
     .filter {
-      position: absolute;
-      left: 50%;
-      bottom: calc(100% + var(--filter-gap));
-      transform: translateX(-50%);
+      position: fixed;
+      top: calc(var(--year-top, 0px) - 0.32em);
+      right: calc(var(--side) - 0.45em);
       pointer-events: auto;
       font-family: 'Allo Trim', sans-serif;
       /* The same size as the theme switch and the contact */
@@ -503,7 +501,7 @@
       margin-block: calc((1cap + 0.198em - 1lh) / 2);
     }
 
-    /* The menu opens above the pill, so the arrow points up while it's closed and turns down
+    /* The menu opens below the pill, so the arrow points down while it's closed and turns up
        while it's open */
     /* While the pill eases to a new label's width, the label gives way (cut off at the side, not
        pushing the caret out), and the caret keeps to the pill's right edge, sliding along */
@@ -517,18 +515,17 @@
       height: auto;
       flex-shrink: 0;
       margin-left: auto;
-      transform: rotate(180deg);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .filter.is-open .filter-chevron {
-      transform: none;
+      transform: rotate(180deg);
     }
 
     .filter-menu {
       position: absolute;
-      left: 50%;
-      bottom: calc(100% + 0.5em);
+      right: 0;
+      top: calc(100% + 0.5em);
       display: grid;
       /* The text sits 0.64em from the edge all round: 0.32em here and 0.32em inside each option.
          The corners follow the options' corners at that distance */
@@ -539,11 +536,11 @@
       -webkit-backdrop-filter: var(--pill-blur);
       backdrop-filter: var(--pill-blur);
       white-space: nowrap;
-      transform-origin: 50% 100%;
+      transform-origin: 100% 0;
       /* Closed: blur and fade out */
       opacity: 0;
       filter: blur(6px);
-      transform: translateX(-50%) scale(0.96);
+      transform: scale(0.96);
       visibility: hidden;
       transition:
         opacity 0.15s ease-in,
@@ -556,7 +553,7 @@
     .filter.is-open .filter-menu {
       opacity: 1;
       filter: blur(0);
-      transform: translateX(-50%) scale(1);
+      transform: scale(1);
       visibility: visible;
       transition:
         opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1282,6 +1279,11 @@
         opacity: 0;
       }
 
+      /* The list moves in on phones, so the filter does too, matching the years' pills */
+      .filter {
+        right: var(--side);
+      }
+
       /* The filter pill steps aside while a sheet is open */
       .filter {
         transition: opacity 0.25s ease, visibility 0.25s;
@@ -1620,10 +1622,8 @@
           const name = document.querySelector('.name');
           const pillBottom = name.getBoundingClientRect().bottom - parseFloat(getComputedStyle(name, '::before').bottom);
           const size = parseFloat(getComputedStyle(list).fontSize);
-          list.style.setProperty('--year-top', `${pillBottom + 0.5 * size + 0.32 * size}px`);
-          const pill = document.querySelector('.filter');
-          const clear = pill ? window.innerHeight - pill.getBoundingClientRect().top + inset : 0;
-          list.style.paddingBottom = `${Math.max(window.innerHeight - r.bottom + inset, clear)}px`;
+          document.documentElement.style.setProperty('--year-top', `${pillBottom + 0.5 * size + 0.32 * size}px`);
+          list.style.paddingBottom = `${window.innerHeight - r.bottom + inset}px`;
         };
 
 

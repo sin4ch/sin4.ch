@@ -322,8 +322,6 @@
     .footer {
       position: relative;
       z-index: 1;
-      /* The space between the filter pill and the footer */
-      --filter-gap: 1rem;
       /* Let scrolling pass through to the list; links still work */
       pointer-events: none;
     }
@@ -1302,7 +1300,7 @@
           const name = document.querySelector('.name');
           const pillBottom = name.getBoundingClientRect().bottom - parseFloat(getComputedStyle(name, '::before').bottom);
           const size = parseFloat(getComputedStyle(list).fontSize);
-          list.style.setProperty('--year-top', `${pillBottom + 0.5 * size + 0.32 * size}px`);
+          document.documentElement.style.setProperty('--year-top', `${pillBottom + 0.5 * size + 0.32 * size}px`);
           list.style.paddingBottom = `${window.innerHeight - r.bottom + inset}px`;
         };
 
