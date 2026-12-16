@@ -548,12 +548,21 @@
 
     .contact-link {
       color: var(--text-muted);
-      /* Coming in: fade in while the blur clears */
       transition:
         color 0.2s ease,
-        text-decoration-color 0.15s ease,
+        text-decoration-color 0.15s ease;
+    }
+
+    /* Only the text blurs; its pill just fades. A blur or fade on the whole link would
+       stop the pill frosting the photos until it ended. Coming in: fade in while the blur clears */
+    .contact-text {
+      transition:
         opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
         filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .contact-link::before {
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* The other contact details reel out above the current one on hover: same text, no box.
@@ -588,38 +597,60 @@
       display: block;
       color: var(--text-muted);
       margin-block: calc((1cap + 0.198em - 1lh) / 2);
-      opacity: 0;
-      filter: blur(6px);
       transform: translateY(0.35em);
       transition:
         color 0.2s ease,
         text-decoration-color 0.15s ease,
-        opacity 0.25s ease-in calc(var(--r) * 30ms),
-        filter 0.25s ease-in calc(var(--r) * 30ms),
         transform 0.25s ease-in calc(var(--r) * 30ms);
     }
 
+    /* As with the current one, the text blurs and the pill only fades */
+    .contact-item .contact-text {
+      opacity: 0;
+      filter: blur(6px);
+      transition:
+        opacity 0.25s ease-in calc(var(--r) * 30ms),
+        filter 0.25s ease-in calc(var(--r) * 30ms);
+    }
+
+    .contact-item::before {
+      opacity: 0;
+      transition: opacity 0.25s ease-in calc(var(--r) * 30ms);
+    }
+
     .contact.is-open .contact-item {
-      opacity: 1;
-      filter: none;
       transform: none;
       transition:
         color 0.2s ease,
         text-decoration-color 0.15s ease,
-        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
-        filter 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
         transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
     }
 
+    .contact.is-open .contact-item .contact-text {
+      opacity: 1;
+      filter: none;
+      transition:
+        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
+        filter 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
+    }
+
+    .contact.is-open .contact-item::before {
+      opacity: 1;
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
+    }
+
     /* Swapping along with the cycle while open: blur and fade out */
-    .contact.is-open .contact-item.is-out {
+    .contact.is-open .contact-item.is-out .contact-text {
       opacity: 0;
       filter: blur(6px);
       transition:
-        color 0.2s ease,
-        text-decoration-color 0.15s ease,
         opacity 0.25s ease-in,
         filter 0.25s ease-in;
+    }
+
+    .contact.is-open .contact-item.is-out::before {
+      opacity: 0;
+      transition: opacity 0.25s ease-in;
     }
 
     .contact-item:hover {
@@ -637,15 +668,18 @@
       color: var(--text);
     }
 
-    /* Going out: blur and fade out */
-    .contact-link.is-out {
+    /* Going out: the text blurs and fades out, and its pill fades with it */
+    .contact-link.is-out .contact-text {
       opacity: 0;
       filter: blur(6px);
       transition:
-        color 0.2s ease,
-        text-decoration-color 0.15s ease,
         opacity 0.25s ease-in,
         filter 0.25s ease-in;
+    }
+
+    .contact-link.is-out::before {
+      opacity: 0;
+      transition: opacity 0.25s ease-in;
     }
 
     /* Exact trim where supported: boxes start at the top of "P" and end at the baseline */
@@ -749,8 +783,10 @@
         animation-name: page-in-plain;
       }
 
-      .contact-item,
-      .contact-link.is-out,
+      .contact-text {
+        filter: none !important;
+      }
+
       .gallery img {
         filter: none;
       }
@@ -863,7 +899,7 @@
         <button class="theme-toggle" type="button"><span class="theme-to-dark">Dark</span><span class="theme-to-light">Light</span></button>
       </nav>
       <div class="contact">
-        <a class="contact-link" id="contact" href="mailto:okparaosi17@gmail.com">okparaosi17@gmail.com</a>
+        <a class="contact-link" id="contact" href="mailto:okparaosi17@gmail.com"><span class="contact-text">okparaosi17@gmail.com</span></a>
       </div>
     </footer>
   </div>
@@ -1051,7 +1087,8 @@
         // Put contact detail i into a link
         const render = (el, i) => {
           const [text, href, icon, name] = items[i];
-          el.innerHTML = icon ? `${icon} ${text}` : text;
+          // The text sits in its own span, so it can blur without its pill (see .contact-text)
+          el.innerHTML = `<span class="contact-text">${icon ? `${icon} ${text}` : text}</span>`;
           el.href = href;
           if (name) el.setAttribute('aria-label', `${name}: ${text}`);
           else el.removeAttribute('aria-label');
