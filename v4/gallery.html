@@ -21,27 +21,6 @@
   <title>Gallery · Osinachi Okpara</title>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="preload" href="fonts/allo-round.woff2" as="font" type="font/woff2" crossorigin>
-  <script>
-    // Arriving here, the header and footer stay still: they take part in the page transition
-    // only while it runs, since the rest of the time their pills must be free to blur the photos.
-    // Leaving, they don't: the whole page, frosted pills included, blurs out together, because
-    // hiding the pills for the transition would make them blink off before the page changes
-    (() => {
-      const hold = (on) => {
-        const header = document.querySelector('.header');
-        const footer = document.querySelector('.footer');
-        if (header) header.style.viewTransitionName = on ? 'header' : '';
-        if (footer) footer.style.viewTransitionName = on ? 'footer' : '';
-        // The pills can't frost while the page changes, so they stay hidden until it's over
-        document.documentElement.classList.toggle('bars-held', on);
-      };
-      addEventListener('pagereveal', (e) => {
-        if (!e.viewTransition) return hold(false);
-        hold(true);
-        e.viewTransition.finished.finally(() => hold(false));
-      });
-    })();
-  </script>
   <style>
     @font-face {
       font-family: 'Allo';
@@ -80,6 +59,8 @@
       --surface-hover: #e8e8e8;
       --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.08);
       --edge: 16px;
+      /* Side margins */
+      --side: var(--edge);
       --font-size-body: 1.5rem;
       --font-size-badge: 0.8rem;
       color-scheme: light;
@@ -156,6 +137,7 @@
       padding: var(--edge);
       padding-top: calc(var(--edge) + env(safe-area-inset-top, 0px));
       padding-bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px));
+      padding-inline: var(--side);
     }
 
     /* Header */
@@ -198,12 +180,15 @@
     }
 
     /* Footer */
+    /* When the nav wraps, its lines are as far apart as the lines of the roles */
     .nav {
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-start;
+      font-family: 'Allo Trim', sans-serif;
+      font-size: var(--font-size-body);
       column-gap: 28px;
-      row-gap: 6px;
+      row-gap: calc(1.3em - 1cap - 0.198em);
     }
 
     .nav a {
@@ -222,7 +207,9 @@
       color: var(--text);
     }
 
-    /* Theme switch: the nav's last item, plain text like the links. It names the other theme */
+    /* Theme switch: plain text like the nav links, naming the other theme, but always in full color.
+       It sits between the nav and the contact, the same distance from each (the footer spreads its
+       three parts evenly) */
     .theme-toggle {
       padding: 0;
       border: 0;
@@ -231,17 +218,13 @@
       font-size: var(--font-size-body);
       font-weight: 500;
       line-height: normal;
-      color: var(--text-muted);
+      color: var(--text);
       white-space: nowrap;
       cursor: pointer;
       transition: color 0.2s ease;
       -webkit-tap-highlight-color: transparent;
       /* The footer lets clicks pass through to the list; this still takes them */
       pointer-events: auto;
-    }
-
-    .theme-toggle:hover {
-      color: var(--text);
     }
 
     .theme-toggle span {
@@ -336,8 +319,8 @@
     .has-fade .footer::after {
       content: "";
       position: absolute;
-      left: calc(var(--edge) * -1);
-      right: calc(var(--edge) * -1);
+      left: calc(var(--side) * -1);
+      right: calc(var(--side) * -1);
       z-index: -1;
     }
 
@@ -369,7 +352,7 @@
 
     .entries {
       /* Top and bottom space is set by the script below */
-      padding-inline: var(--edge);
+      padding-inline: var(--side);
       font-family: 'Allo Trim', sans-serif;
       /* Years and entries share one size */
       font-size: 1.125rem;
@@ -488,7 +471,9 @@
     .nav a,
     .theme-toggle,
     .contact-link,
-    .contact-item {
+    .contact-item,
+    .menu-toggle,
+    .contact-toggle {
       position: relative;
     }
 
@@ -497,7 +482,9 @@
     .nav a::before,
     .theme-toggle::before,
     .contact-link::before,
-    .contact-item::before {
+    .contact-item::before,
+    .menu-toggle::before,
+    .contact-toggle::before {
       content: "";
       position: absolute;
       inset: -0.32em -0.45em;
@@ -511,15 +498,118 @@
       transition: opacity 0.3s ease;
     }
 
-    /* Hidden while the page changes; they fade in, already frosted, once it's over */
-    .bars-held .name::before,
-    .bars-held .roles::before,
-    .bars-held .nav a::before,
-    .bars-held .theme-toggle::before,
-    .bars-held .contact-link::before,
-    .bars-held .contact-item::before {
+    /* Phones only (see the end): the menu button and the round contact button. Their pills are
+       circles as tall as the text pills */
+    .menu-toggle,
+    .contact-toggle {
+      display: none;
+      place-items: center;
+      width: calc(1cap + 0.64em);
+      height: calc(1cap + 0.64em);
+      padding: 0;
+      border: 0;
+      background: none;
+      font-family: 'Allo Trim', sans-serif;
+      font-size: var(--font-size-body);
+      color: var(--text-muted);
+      cursor: pointer;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.2s ease;
+    }
+
+    .menu-toggle::before,
+    .contact-toggle::before {
+      inset: 0;
+      border-radius: 50%;
+    }
+
+    /* A bigger area to tap than the circle */
+    .menu-toggle::after,
+    .contact-toggle::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+    }
+
+    .menu-toggle:hover,
+    .contact-toggle:hover,
+    [data-sheet="menu"] .menu-toggle,
+    [data-sheet="contact"] .contact-toggle {
+      color: var(--text);
+    }
+
+    .menu-toggle:focus-visible,
+    .contact-toggle:focus-visible {
+      outline: 0.09em solid currentColor;
+      outline-offset: 2px;
+      border-radius: 50%;
+    }
+
+    /* Two bars */
+    .menu-bars {
+      position: relative;
+      width: 0.6em;
+      height: 0.32em;
+    }
+
+    .menu-bars::before,
+    .menu-bars::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 0.09em;
+      border-radius: 0.09em;
+      background: currentColor;
+    }
+
+    .menu-bars::before {
+      top: 0;
+    }
+
+    .menu-bars::after {
+      bottom: 0;
+    }
+
+    /* The contact's logos take turns in the round button, leaving and arriving like the details do */
+    .contact-icon {
+      display: grid;
+      transition:
+        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .contact-icon .contact-logo {
+      display: block;
+    }
+
+    .contact-icon.is-out {
       opacity: 0;
-      transition: none;
+      filter: blur(6px);
+      transition:
+        opacity 0.25s ease-in,
+        filter 0.25s ease-in;
+    }
+
+    /* Every contact detail, reeled up above the round button on phones */
+    .contact-sheet {
+      display: none;
+    }
+
+    .contact-sheet a {
+      display: block;
+      color: var(--text-muted);
+      margin-block: calc((1cap + 0.198em - 1lh) / 2);
+    }
+
+    .contact-sheet a:hover {
+      color: var(--text);
+    }
+
+    /* The frosted shade behind an open sheet */
+    .sheet-shade {
+      display: none;
     }
 
     .footer {
@@ -530,6 +620,12 @@
     }
 
     /* Contact details, shown one at a time */
+    /* Hidden copies of every detail, so the contact is always as wide as the longest one
+       and the theme switch beside it stays still as they change */
+    .contact-sizer {
+      visibility: hidden;
+    }
+
     .contact {
       display: grid;
       flex-shrink: 0;
@@ -707,47 +803,247 @@
       .nav {
         padding-bottom: calc(var(--font-size-body) * 0.198);
       }
+
+      .contact-sheet a {
+        text-box: trim-both cap alphabetic;
+        margin-block: 0;
+      }
+
+      /* The nav's lines as far apart as the lines of the roles; in the phone menu, as far apart as the contact details' lines */
+      .nav {
+        row-gap: calc(1.3em - 1cap);
+      }
+
+      @media (max-width: 767px) {
+        .footer .nav {
+          row-gap: 1em;
+        }
+      }
     }
 
-    @media (max-width: 768px) {
-      /* Room between the pills */
+    @media (max-width: 767px) {
+      /* The same side margins as the gap between the Gallery's photos */
+      :root {
+        --side: 8px;
+      }
+
       .header {
         flex-direction: column;
         gap: 24px;
       }
 
+      /* The roles show on the home page only */
       .roles {
-        text-align: left;
+        display: none;
       }
 
-      .nav {
-        column-gap: 32px;
-        row-gap: 24px;
-      }
-
+      /* One line of three buttons: the menu, the theme switch and the contact */
       .footer {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 24px;
+        align-items: center;
       }
 
-      /* The contact sits on the left here, so the others line up on the left */
-      .contact .contact-more {
-        right: auto;
+      .menu-toggle,
+      .contact-toggle {
+        display: grid;
+      }
+
+      /* The menu: the nav reels up above the buttons, laid out as before, its lines as far apart
+         as the contact details' lines */
+      .nav {
+        position: absolute;
         left: 0;
-        align-items: flex-start;
+        bottom: calc(100% + 1em);
+        column-gap: 32px;
+        row-gap: 1em;
+        visibility: hidden;
+        transition: visibility 0s linear 0.45s;
+      }
+
+      [data-sheet="menu"] .nav {
+        visibility: visible;
+        transition: visibility 0s;
+      }
+
+      /* Nearest first, one after another; they reel back in top first */
+      .nav a {
+        opacity: 0;
+        filter: blur(6px);
+        transform: translateY(0.35em);
+        transition:
+          color 0.2s ease,
+          opacity 0.25s ease-in calc(var(--r) * 30ms),
+          filter 0.25s ease-in calc(var(--r) * 30ms),
+          transform 0.25s ease-in calc(var(--r) * 30ms);
+      }
+
+      [data-sheet="menu"] .nav a {
+        opacity: 1;
+        filter: none;
+        transform: none;
+        transition:
+          color 0.2s ease,
+          opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
+          filter 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
+          transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
+      }
+
+      /* The shade behind the sheet frosts the page here, so the links need no pills */
+      .nav a::before {
+        display: none;
+      }
+
+      /* The contact: only the round button shows; it reels up every detail */
+      .contact-link,
+      .contact-more,
+      .contact-sizer {
+        display: none;
+      }
+
+      .contact > .contact-toggle,
+      .contact > .contact-sheet {
+        margin: 0;
+        justify-self: end;
+      }
+
+      .contact-sheet {
+        position: absolute;
+        right: 0;
+        bottom: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 1em;
+        padding-bottom: 1em;
+        text-box: normal;
+        visibility: hidden;
+        transition: visibility 0s linear 0.45s;
+      }
+
+      [data-sheet="contact"] .contact-sheet {
+        visibility: visible;
+        transition: visibility 0s;
+      }
+
+      .contact-sheet a {
+        opacity: 0;
+        filter: blur(6px);
+        transform: translateY(0.35em);
+        transition:
+          color 0.2s ease,
+          text-decoration-color 0.15s ease,
+          opacity 0.25s ease-in calc(var(--r) * 30ms),
+          filter 0.25s ease-in calc(var(--r) * 30ms),
+          transform 0.25s ease-in calc(var(--r) * 30ms);
+      }
+
+      [data-sheet="contact"] .contact-sheet a {
+        opacity: 1;
+        filter: none;
+        transform: none;
+        transition:
+          color 0.2s ease,
+          text-decoration-color 0.15s ease,
+          opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
+          filter 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
+          transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
+      }
+
+      /* The shade: the page frosted over, under the header and footer. Pressing it closes the sheet */
+      .sheet-shade {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        background: color-mix(in srgb, var(--bg) 80%, transparent);
+        -webkit-backdrop-filter: blur(40px) saturate(180%);
+        backdrop-filter: blur(40px) saturate(180%);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      [data-sheet] .sheet-shade {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.4s ease, visibility 0s;
+      }
+
+      /* The filter pill steps aside while a sheet is open */
+      .filter {
+        transition: opacity 0.25s ease, visibility 0.25s;
+      }
+
+      [data-sheet] .filter {
+        opacity: 0;
+        visibility: hidden;
       }
     }
 
     /* Moving between pages: the page leaves and arrives like the contact details do
        (blur and fade out, a short pause, then fade in while the blur clears).
-       The header and footer are the same on every page, so they stay put. */
+       The words in the header and footer are the same on every page, so they stay put. */
     @view-transition {
       navigation: auto;
     }
 
-    /* Here the header and footer get their names only while the page changes (see the script
-       in <head>), because a name would stop the pills below from blurring the photos */
+    /* The words in the header and footer stay still while the page changes; everything else,
+       their pills included, leaves and arrives with the page. The names go on the words, not on
+       the pills' own elements, because a name would stop a pill blurring what's behind it */
+    .name a {
+      view-transition-name: name;
+    }
+
+    .roles-text {
+      display: block;
+      view-transition-name: roles;
+    }
+
+    .nav a:nth-child(1) .nav-text {
+      view-transition-name: nav-1;
+    }
+
+    .nav a:nth-child(2) .nav-text {
+      view-transition-name: nav-2;
+    }
+
+    .nav a:nth-child(3) .nav-text {
+      view-transition-name: nav-3;
+    }
+
+    .nav a:nth-child(4) .nav-text {
+      view-transition-name: nav-4;
+    }
+
+    .nav a:nth-child(5) .nav-text {
+      view-transition-name: nav-5;
+    }
+
+    .nav a:nth-child(6) .nav-text {
+      view-transition-name: nav-6;
+    }
+
+    /* Only one of the two is shown at a time */
+    .theme-toggle span {
+      view-transition-name: theme-toggle;
+    }
+
+    #contact .contact-text {
+      view-transition-name: contact;
+    }
+
+    .menu-bars {
+      view-transition-name: menu-bars;
+    }
+
+    .contact-icon {
+      view-transition-name: contact-icon;
+    }
+
+    /* Switching theme: the words fade along with the rest */
+    html.theme-changing::view-transition-group(*) {
+      animation-duration: 0.4s;
+    }
 
     ::view-transition-old(root) {
       animation: page-out 0.25s ease-in both;
@@ -797,7 +1093,7 @@
   <div class="page">
     <header class="header">
       <h1 class="name"><a href="index.html">Osinachi Okpara.</a></h1>
-      <p class="roles">Software Engineer. Developer Advocate. <a href="https://builder.aws.com/community/community-builders" target="_blank" rel="noopener">2x AWS Community Builder</a>.</p>
+      <p class="roles"><span class="roles-text">Software Engineer. Developer Advocate. <a href="https://builder.aws.com/community/community-builders" target="_blank" rel="noopener">2x AWS Community Builder</a>.</span></p>
     </header>
 
     <main class="stage">
@@ -889,15 +1185,16 @@
     </main>
 
     <footer class="footer">
-      <nav class="nav">
-        <a href="projects.html">Projects</a>
-        <a href="opensource.html">Open Source</a>
-        <a href="writing.html">Writing</a>
-        <a href="speaking.html">Speaking &amp; Hosting</a>
-        <a href="gallery.html" aria-current="page">Gallery</a>
-        <a href="experience.html">Experience</a>
-        <button class="theme-toggle" type="button"><span class="theme-to-dark">Dark</span><span class="theme-to-light">Light</span></button>
+      <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span class="menu-bars"></span></button>
+      <nav class="nav" id="nav">
+        <a href="projects.html"><span class="nav-text">Projects</span></a>
+        <a href="opensource.html"><span class="nav-text">Open Source</span></a>
+        <a href="writing.html"><span class="nav-text">Writing</span></a>
+        <a href="speaking.html"><span class="nav-text">Speaking &amp; Hosting</span></a>
+        <a href="gallery.html" aria-current="page"><span class="nav-text">Gallery</span></a>
+        <a href="experience.html"><span class="nav-text">Experience</span></a>
       </nav>
+      <button class="theme-toggle" type="button"><span class="theme-to-dark">Dark</span><span class="theme-to-light">Light</span></button>
       <div class="contact">
         <a class="contact-link" id="contact" href="mailto:okparaosi17@gmail.com"><span class="contact-text">okparaosi17@gmail.com</span></a>
       </div>
@@ -1057,6 +1354,62 @@
         });
       })();
 
+      // When the nav wraps onto two lines, its box keeps the empty end of the shorter line.
+      // Shrink it to its longest line, so the theme switch sits halfway between the nav and the contact
+      (() => {
+        const nav = document.querySelector('.nav');
+        if (!nav) return;
+        const fit = () => {
+          nav.style.width = '';
+          const right = Math.max(...[...nav.children].map((a) => a.getBoundingClientRect().right));
+          nav.style.width = `${Math.ceil(right - nav.getBoundingClientRect().left)}px`;
+        };
+        fit();
+        document.fonts.ready.then(fit);
+        addEventListener('resize', fit);
+      })();
+
+      // Phones: the menu button and the round contact button each reel up a sheet above the footer,
+      // over a frosted shade. Pressing the button again, the shade or Escape closes it
+      const narrow = window.matchMedia('(max-width: 767px)');
+      const sheets = (() => {
+        const root = document.documentElement;
+        const shade = document.createElement('div');
+        shade.className = 'sheet-shade';
+        document.body.prepend(shade);
+        const buttons = new Map();
+        let current = '';
+        const set = (name) => {
+          current = name;
+          if (name) root.dataset.sheet = name;
+          else delete root.dataset.sheet;
+          buttons.forEach((button, key) => button.setAttribute('aria-expanded', String(key === name)));
+        };
+        shade.addEventListener('click', () => set(''));
+        addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) set(''); });
+        addEventListener('pageshow', (e) => { if (e.persisted) set(''); });
+        narrow.addEventListener('change', () => set(''));
+        return {
+          add(name, button) {
+            buttons.set(name, button);
+            button.addEventListener('click', () => set(current === name ? '' : name));
+          },
+          isOpen: (name) => current === name,
+        };
+      })();
+
+      // The menu: the nav's links reel up nearest first, and back in top first
+      (() => {
+        const button = document.querySelector('.menu-toggle');
+        if (!button) return;
+        sheets.add('menu', button);
+        const links = [...document.querySelectorAll('.nav a')];
+        links.forEach((a, k) => {
+          a.style.setProperty('--i', links.length - 1 - k);
+          a.style.setProperty('--r', k);
+        });
+      })();
+
       // Contact details: one at a time, each leaving with a blur and fade
       (() => {
         const link = document.getElementById('contact');
@@ -1103,6 +1456,13 @@
 
         // The others, stacked above the current one: the next one nearest, and so on up
         const contact = link.parentElement;
+        items.forEach(([text, , icon]) => {
+          const sizer = document.createElement('span');
+          sizer.className = 'contact-sizer';
+          sizer.setAttribute('aria-hidden', 'true');
+          sizer.innerHTML = icon ? `${icon} ${text}` : text;
+          contact.append(sizer);
+        });
         const more = document.createElement('div');
         more.className = 'contact-more';
         const others = items.slice(1).map((_, k) => {
@@ -1114,24 +1474,52 @@
           return el;
         });
         contact.append(more);
+        // Phones: a round button shows the logos in turn and reels up every detail
+        const MAIL = '<svg class="contact-logo" viewBox="2 4 20 16" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Zm.6 3L12 11.5 18.4 7l1 1.4L12 13.6 4.6 8.4Z"/></svg>';
+        const toggle = document.createElement('button');
+        toggle.className = 'contact-toggle';
+        toggle.type = 'button';
+        toggle.setAttribute('aria-label', 'Contact');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-controls', 'contact-sheet');
+        const icon = document.createElement('span');
+        icon.className = 'contact-icon';
+        toggle.append(icon);
+        const sheet = document.createElement('div');
+        sheet.className = 'contact-sheet';
+        sheet.id = 'contact-sheet';
+        items.forEach((_, i) => {
+          const el = document.createElement('a');
+          el.style.setProperty('--i', items.length - 1 - i); // reel-out order, from the bottom
+          el.style.setProperty('--r', i);                    // reel-in order, from the top
+          render(el, i);
+          sheet.append(el);
+        });
+        contact.append(toggle, sheet);
+        sheets.add('contact', toggle);
+        const showIcon = (i) => { icon.innerHTML = items[i][2] || MAIL; };
+        showIcon(index);
         let open = false;
         const fill = () => others.forEach((el, k) => render(el, (index + 1 + k) % items.length));
 
         const show = (i) => {
           render(link, i);
+          showIcon(i);
           if (open) fill();
         };
 
         const next = () => {
-          // Wait while the others are out (pointer or keyboard focus on the contact)
-          if (paused) return setTimeout(next, 300);
+          // Wait while the others are out (pointer or keyboard focus on the contact, or the sheet)
+          if (paused || sheets.isOpen('contact')) return setTimeout(next, 300);
           link.classList.add('is-out');
+          icon.classList.add('is-out');
           others.forEach((el) => el.classList.add('is-out'));
           setTimeout(() => {
             index = (index + 1) % items.length;
             show(index);
             setTimeout(() => {
               link.classList.remove('is-out');
+              icon.classList.remove('is-out');
               others.forEach((el) => el.classList.remove('is-out'));
               setTimeout(next, IN + HOLD);
             }, GAP);
@@ -1152,7 +1540,7 @@
         contact.addEventListener('pointerleave', (e) => {
           if (e.pointerType !== 'touch') closing = setTimeout(() => setOpen(false), 150);
         });
-        contact.addEventListener('focusin', () => setOpen(true));
+        contact.addEventListener('focusin', () => { if (!narrow.matches) setOpen(true); });
         contact.addEventListener('focusout', (e) => { if (!contact.contains(e.relatedTarget)) setOpen(false); });
         setTimeout(next, HOLD);
       })();
