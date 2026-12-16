@@ -155,6 +155,9 @@
     const IN = tokens.ms('--time-in');     // fade in while the blur clears
     let index = 0;
     let paused = false;
+    // When the current detail started coming in, and the next step of the cycle
+    let shownAt = Date.now() - IN;
+    let timer = 0;
 
     // Put contact detail i into a link
     const render = (el, i) => {
@@ -238,24 +241,57 @@
       if (open) fill();
     };
 
+    // The cycle carries on from page to page: each page saves the detail it shows and when it
+    // came in, and the next page picks up from there, as if it had been showing all along
+    const STORE = 'contact-cycle';
+    const save = () => {
+      try { sessionStorage.setItem(STORE, JSON.stringify({ index, shownAt })); } catch {}
+    };
+    const swapping = (on) => [link, icon, toggle, ...others].forEach((el) => el.classList.toggle('is-out', on));
+
     const next = () => {
-      // Wait while the others are out (pointer or keyboard focus on the contact, or the sheet)
-      if (paused || sheets.isOpen('contact')) return setTimeout(next, 300);
-      link.classList.add('is-out');
-      icon.classList.add('is-out');
-      toggle.classList.add('is-out');
-      others.forEach((el) => el.classList.add('is-out'));
-      setTimeout(() => {
+      // Wait while the others are out (pointer or keyboard focus on the contact, or the sheet).
+      // A page opened meanwhile shows the same detail, a moment before it moves on
+      if (paused || sheets.isOpen('contact')) {
+        shownAt = Date.now() - HOLD;
+        save();
+        timer = setTimeout(next, 300);
+        return;
+      }
+      swapping(true);
+      timer = setTimeout(() => {
         index = (index + 1) % items.length;
         show(index);
-        setTimeout(() => {
-          link.classList.remove('is-out');
-          icon.classList.remove('is-out');
-          toggle.classList.remove('is-out');
-          others.forEach((el) => el.classList.remove('is-out'));
-          setTimeout(next, IN + HOLD);
+        timer = setTimeout(() => {
+          shownAt = Date.now();
+          save();
+          swapping(false);
+          timer = setTimeout(next, IN + HOLD);
         }, GAP);
       }, OUT);
+    };
+
+    // Start, or catch up, from what the last page saved: the details that would have come and
+    // gone since are skipped, and one caught leaving is replaced by the next at once
+    const resume = () => {
+      clearTimeout(timer);
+      swapping(false);
+      let saved = null;
+      try { saved = JSON.parse(sessionStorage.getItem(STORE)); } catch {}
+      if (saved && Number.isInteger(saved.index) && saved.index >= 0 && Number.isFinite(saved.shownAt)) {
+        const elapsed = Math.max(0, Date.now() - saved.shownAt);
+        const period = OUT + GAP + IN + HOLD;
+        let phase = elapsed % period;
+        index = (saved.index + Math.floor(elapsed / period)) % items.length;
+        if (phase >= IN + HOLD) {
+          index = (index + 1) % items.length;
+          phase = 0;
+        }
+        shownAt = Date.now() - phase;
+      }
+      show(index);
+      save();
+      timer = setTimeout(next, Math.max(0, shownAt + IN + HOLD - Date.now()));
     };
 
     // Open on mouse hover or keyboard focus; the cycle waits while open
@@ -274,7 +310,9 @@
     });
     contact.addEventListener('focusin', () => { if (!narrow.matches) setOpen(true); });
     contact.addEventListener('focusout', (e) => { if (!contact.contains(e.relatedTarget)) setOpen(false); });
-    setTimeout(next, HOLD);
+    resume();
+    // Coming back to a page kept in memory (the back button), catch up again
+    addEventListener('pageshow', (e) => { if (e.persisted) resume(); });
   })();
 
   // Pills show only while something passes behind them; on the plain page there's nothing for
