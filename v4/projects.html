@@ -966,6 +966,12 @@
         --side: 8px;
       }
 
+      /* The footer's text sits as far from the bottom as the name sits from the top; the buttons'
+         pills reach into that space, as the name's pill does at the top */
+      .page {
+        padding-bottom: calc(var(--edge) - 0.32 * var(--font-size-body) + env(safe-area-inset-bottom, 0px));
+      }
+
       .header {
         flex-direction: column;
         gap: 24px;
