@@ -1201,12 +1201,13 @@
     }
 
     @media (max-width: 767px) {
-      /* The title on its own line; the repo, stars and forks under it */
-      .project-title {
+      /* The title, the repo, and the stars and forks, each on its own line */
+      .project-title,
+      .project-stats {
         display: block;
       }
 
-      .project-title + .sep {
+      .entries-list .sep {
         display: none;
       }
 
