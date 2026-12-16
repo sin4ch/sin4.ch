@@ -436,10 +436,18 @@
 
     /* The menu opens above the pill, so the arrow points up while it's closed and turns down
        while it's open */
+    /* While the pill eases to a new label's width, the label gives way (cut off at the side, not
+       pushing the caret out), and the caret keeps to the pill's right edge, sliding along */
+    .filter-label {
+      min-width: 0;
+      overflow-x: clip;
+    }
+
     .filter-chevron {
       width: 0.6em;
       height: auto;
       flex-shrink: 0;
+      margin-left: auto;
       transform: rotate(180deg);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -1878,11 +1886,17 @@
           return { left: r.left + n(s.left), right: r.right - n(s.right), top: r.top + n(s.top), bottom: r.bottom - n(s.bottom) };
         };
 
+        // The gray starts a little before anything reaches a pill and stays until it's a little
+        // past, so it's already there when the text or photo arrives, even if this runs a few
+        // frames behind the scrolling. It also carries the gray across the gaps between lines
+        const AHEAD = 40; // px above and below
+        const SIDE = 4;   // px to each side, for letters that reach past their box
         const check = () => {
           const y = scroller ? scroller.scrollTop : 0;
           for (const el of document.querySelectorAll(PILLS)) {
             const p = pillOf(el);
-            const over = !!p && boxes.some((b) => b.l < p.right && b.r > p.left && b.t - y < p.bottom && b.b - y > p.top);
+            const over = !!p && boxes.some((b) =>
+              b.l < p.right + SIDE && b.r > p.left - SIDE && b.t - y < p.bottom + AHEAD && b.b - y > p.top - AHEAD);
             el.classList.toggle('is-over', over);
           }
         };
