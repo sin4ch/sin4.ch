@@ -58,6 +58,9 @@
   --font: 'Allo';
   --font-trim: 'Allo Trim', sans-serif;
   --font-weight: 500;
+  /* The font's own alternates: a single-story "a", open 4, 6 and 9, and figures that are all
+     the same width, so numbers line up */
+  --font-features: "ss01", "ss03", "tnum";
   --font-size-body: 1.5rem;
   --font-size-badge: 0.8rem;
   --line-height-pill: 1.3;
@@ -165,6 +168,11 @@
   color: var(--bg);
 }
 
+/* Buttons don't take the page's font settings unless told to */
+button {
+  font-feature-settings: inherit;
+}
+
 html,
 body {
   height: 100%;
@@ -175,6 +183,7 @@ body {
 body {
   font-family: var(--font);
   font-weight: var(--font-weight);
+  font-feature-settings: var(--font-features);
   color: var(--text);
   line-height: 1.6;
   -webkit-font-smoothing: subpixel-antialiased;
