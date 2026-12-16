@@ -362,10 +362,14 @@
 
   // Haptics: a light tick on every button and link as it's pressed. Android phones vibrate;
   // iPhones (iOS 18 and later) don't allow that, but tick when a switch is flipped, so a hidden
-  // switch is flipped instead
+  // switch is flipped instead.
+  // A browser stops a page's vibration as soon as the page goes away or out of sight, and the
+  // next page is ready ahead of time (see the preloading above), so a link leaves only once its
+  // tick is done: about 20ms, too short to notice
   (() => {
-    const TICK = 10; // ms
+    const TICK = tokens.ms('--time-haptic');
     let flip = null;
+    let ticked = false;
     if (!('vibrate' in navigator) && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0) {
       const label = document.createElement('label');
       label.className = 'haptic';
@@ -379,10 +383,32 @@
       flip = () => label.click();
     }
     document.addEventListener('click', (e) => {
+      ticked = false;
       if (!(e.target instanceof Element) || !e.target.closest('button, a[href], [role="button"]')) return;
-      if (flip) flip();
-      else if ('vibrate' in navigator) navigator.vibrate(TICK);
+      if (flip) {
+        flip();
+        ticked = true;
+      } else if ('vibrate' in navigator) {
+        ticked = navigator.vibrate(TICK);
+      }
     }, true);
+
+    // Once every other handler has had its say: a plain press on a link that ticked leaves the
+    // page (or opens a tab, or the mail app) once the tick is done
+    addEventListener('click', (e) => {
+      if (!ticked || e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target instanceof Element && e.target.closest('a[href]');
+      if (!link || link.hasAttribute('download')) return;
+      const target = link.target.toLowerCase();
+      if (target && target !== '_self' && target !== '_blank') return;
+      e.preventDefault();
+      const href = link.href;
+      setTimeout(() => {
+        if (target === '_blank') window.open(href, '_blank', /noopener|noreferrer/.test(link.rel) ? 'noopener' : '');
+        else location.assign(href);
+      }, TICK);
+    });
   })();
 
   // Pills show only while something passes behind them; on the plain page there's nothing for

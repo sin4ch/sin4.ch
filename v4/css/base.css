@@ -144,6 +144,9 @@
   /* The open photo growing out of the grid and shrinking back */
   --time-photo-open: 0.45s;
   --time-photo-close: 0.4s;
+  /* The tick a phone gives when something is pressed: long enough for its motor to be felt.
+     A link waits for it before leaving the page, because leaving stops it */
+  --time-haptic: 20ms;
   color-scheme: light;
 }
 
