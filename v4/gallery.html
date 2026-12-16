@@ -467,7 +467,7 @@
       -webkit-backdrop-filter: var(--pill-blur);
       backdrop-filter: var(--pill-blur);
       pointer-events: none;
-      transition: opacity 0.3s ease, background-color 0.15s ease;
+      transition: opacity 0.3s ease, background-color 0.6s ease-out;
     }
 
     /* The roles' pills, one for each line (see the script) */
@@ -479,11 +479,12 @@
       -webkit-backdrop-filter: var(--pill-blur);
       backdrop-filter: var(--pill-blur);
       pointer-events: none;
-      transition: opacity 0.3s ease, background-color 0.15s ease;
+      transition: opacity 0.3s ease, background-color 0.6s ease-out;
     }
 
-    /* While something passes behind a pill, its gray comes in quickly and goes soon after it's
-       clear. The blur stays on all the time: over the plain page it changes nothing */
+    /* While something passes behind a pill, its gray comes in quickly; once clear, it starts
+       leaving at once and eases out slowly, so a gap between lines passing under it only
+       dims it. The blur stays on all the time: over the plain page it changes nothing */
     .is-over::before,
     .roles-pill.is-over {
       background: color-mix(in srgb, var(--pill-gray) 85%, transparent);
@@ -653,7 +654,7 @@
     }
 
     .contact-link::before {
-      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.6s ease-out;
     }
 
     /* The other contact details reel out above the current one on hover: same text, no box.
@@ -706,7 +707,7 @@
 
     .contact-item::before {
       opacity: 0;
-      transition: opacity 0.25s ease-in calc(var(--r) * 30ms), background-color 0.15s ease;
+      transition: opacity 0.25s ease-in calc(var(--r) * 30ms), background-color 0.6s ease-out;
     }
 
     .contact.is-open .contact-item {
@@ -727,7 +728,7 @@
 
     .contact.is-open .contact-item::before {
       opacity: 1;
-      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms), background-color 0.15s ease;
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms), background-color 0.6s ease-out;
     }
 
     /* Swapping along with the cycle while open: blur and fade out */
@@ -741,7 +742,7 @@
 
     .contact.is-open .contact-item.is-out::before {
       opacity: 0;
-      transition: opacity 0.25s ease-in, background-color 0.15s ease;
+      transition: opacity 0.25s ease-in, background-color 0.6s ease-out;
     }
 
     .contact-item:hover {
@@ -770,7 +771,7 @@
 
     .contact-link.is-out::before {
       opacity: 0;
-      transition: opacity 0.25s ease-in, background-color 0.15s ease;
+      transition: opacity 0.25s ease-in, background-color 0.6s ease-out;
     }
 
     /* Exact trim where supported: boxes start at the top of "P" and end at the baseline */
@@ -900,13 +901,13 @@
       .contact-toggle::before {
         inset: -0.32em -0.45em;
         border-radius: calc(0.5cap + 0.32em);
-        transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+        transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.6s ease-out;
       }
 
       /* Going out: the text blurs and fades out, and its pill fades with it */
       .contact-toggle.is-out::before {
         opacity: 0;
-        transition: opacity 0.25s ease-in, background-color 0.15s ease;
+        transition: opacity 0.25s ease-in, background-color 0.6s ease-out;
       }
 
       .contact-toggle::after {
@@ -1774,28 +1775,13 @@
           return { left: r.left + n(s.left), right: r.right - n(s.right), top: r.top + n(s.top), bottom: r.bottom - n(s.bottom) };
         };
 
-        // A pill shows as soon as something is behind it, and goes only once it has been clear for
-        // a moment, so the gaps between lines passing under it don't make it blink
-        const HOLD = 150;
-        const clearSince = new WeakMap();
-        let recheck = 0;
         const check = () => {
           const y = scroller ? scroller.scrollTop : 0;
-          const now = performance.now();
-          let waiting = false;
           for (const el of document.querySelectorAll(PILLS)) {
             const p = pillOf(el);
             const over = !!p && boxes.some((b) => b.l < p.right && b.r > p.left && b.t - y < p.bottom && b.b - y > p.top);
-            // The wait starts when a showing pill first has nothing behind it
-            if (over) clearSince.delete(el);
-            else if (el.classList.contains('is-over') && !clearSince.has(el)) clearSince.set(el, now);
-            const held = !over && clearSince.has(el) && now - clearSince.get(el) < HOLD;
-            if (held) waiting = true;
-            el.classList.toggle('is-over', over || held);
+            el.classList.toggle('is-over', over);
           }
-          // Look again the moment the wait ends, so the gray leaves on time
-          clearTimeout(recheck);
-          if (waiting) recheck = setTimeout(check, HOLD);
         };
 
         let frame = 0;
