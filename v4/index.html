@@ -62,10 +62,14 @@
       --muted-alpha: 0.4;
       --text-muted: rgba(var(--text-rgb), var(--muted-alpha));
       --line-color: rgba(var(--text-rgb), 0.2);
-      /* Light gray for the filter pill, the photo placeholders and the lightbox */
+      /* Light gray for the filter pill and the photo placeholders */
       --surface: #f0f0f0;
       --surface-hover: #e8e8e8;
       --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.08);
+      /* Frosted glass behind every panel (the menus, the contact, the open photo): the page's
+         color, mostly solid, over the page blurred heavily with its colors lifted */
+      --frost: color-mix(in srgb, var(--bg) 80%, transparent);
+      --frost-blur: blur(40px) saturate(180%);
       --edge: 16px;
       /* Side margins */
       /* Side margin; it also clears the notch when a phone is on its side */
@@ -695,8 +699,9 @@
         flex-direction: column;
         gap: var(--name-gap);
         /* The pills reach 0.45em past the text; this keeps them off the screen's edges, as far in
-           as the round buttons below */
+           as the round buttons below. The same space above, so the name isn't pressed to the top */
         padding-inline: calc(0.45 * var(--font-size-body));
+        padding-top: calc(0.45 * var(--font-size-body));
       }
 
       .roles {
@@ -765,7 +770,9 @@
         /* The text sits 0.64em from the edge all round, as in the filter's menu */
         padding: 0.32em;
         border-radius: calc(0.5cap + 0.64em);
-        background: var(--surface);
+        background: var(--frost);
+        -webkit-backdrop-filter: var(--frost-blur);
+        backdrop-filter: var(--frost-blur);
         box-shadow: var(--surface-shadow);
         transform-origin: 0 100%;
         /* Closed: blur and fade out */
@@ -906,9 +913,9 @@
         position: fixed;
         inset: 0;
         z-index: 1;
-        background: color-mix(in srgb, var(--bg) 80%, transparent);
-        -webkit-backdrop-filter: blur(40px) saturate(180%);
-        backdrop-filter: blur(40px) saturate(180%);
+        background: var(--frost);
+        -webkit-backdrop-filter: var(--frost-blur);
+        backdrop-filter: var(--frost-blur);
         opacity: 0;
         visibility: hidden;
         transition: opacity 0.4s ease, visibility 0s linear 0.4s;
@@ -1054,7 +1061,7 @@
 <body>
   <div class="page">
     <header class="header">
-      <h1 class="name"><a href="index.html">Osinachi Okpara.</a></h1>
+      <h1 class="name"><a href="index.html">Osinachi Okpara</a></h1>
       <p class="roles"><span class="roles-text">Software Engineer. Developer Advocate. <a href="https://builder.aws.com/community/community-builders" target="_blank" rel="noopener">2x AWS Community Builder</a>.</span></p>
     </header>
 
