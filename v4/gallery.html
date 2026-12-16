@@ -820,6 +820,13 @@
         --side: calc(8px + var(--notch));
       }
 
+      /* At most three photos in a row. Four of the narrowest photos (9:16) are exactly as wide as
+         three 3:4 ones, so at this height three 3:4 photos fit, with half a gap to spare, but no
+         four photos ever do */
+      .gallery {
+        --row: calc((100% - 2.5 * var(--gap)) / 2.25);
+      }
+
       /* The footer's text sits as far from the bottom as the name sits from the top; the buttons'
          pills reach into that space, as the name's pill does at the top */
       .page {
