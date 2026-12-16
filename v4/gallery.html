@@ -1369,6 +1369,8 @@
           const r = stage.getBoundingClientRect();
           const inset = r.height * 0.125;
           list.style.paddingTop = `${r.top + inset}px`;
+          // The years stick where the first line starts
+          list.style.setProperty('--list-top', `${r.top + inset}px`);
           list.style.paddingBottom = `${window.innerHeight - r.bottom + inset}px`;
         };
 
@@ -1755,10 +1757,11 @@
       // text or photo overlaps its pill
       (() => {
         const scroller = document.querySelector('.scroller');
-        const PILLS = '.name, .roles-pill, .nav a, .theme-toggle, .contact-link, .contact-item, .menu-toggle, .contact-toggle, .filter-button';
+        const PILLS = '.name, .roles-pill, .nav a, .theme-toggle, .contact-link, .contact-item, .menu-toggle, .contact-toggle, .filter-button, .entries-year';
         let boxes = [];
 
-        // Every line of text and every photo, placed as if the list weren't scrolled
+        // Every line of text and every photo, placed as if the list weren't scrolled. The years
+        // stick in place, so they're measured where they are on each check instead
         const measure = () => {
           const y = scroller ? scroller.scrollTop : 0;
           const range = document.createRange();
@@ -1766,7 +1769,7 @@
           const add = (r) => {
             if (r.width && r.height) boxes.push({ l: r.left, r: r.right, t: r.top + y, b: r.bottom + y });
           };
-          document.querySelectorAll('.entries li, .entries-year, .entries img, .stage img').forEach((el) => {
+          document.querySelectorAll('.entries li, .entries img, .stage img').forEach((el) => {
             if (el.tagName === 'IMG') return add(el.getBoundingClientRect());
             range.selectNodeContents(el);
             for (const r of range.getClientRects()) add(r);
@@ -1789,12 +1792,22 @@
         // frames behind the scrolling. It also carries the gray across the gaps between lines
         const AHEAD = 40; // px above and below
         const SIDE = 4;   // px to each side, for letters that reach past their box
+        // A year is stuck once the list has scrolled past where it starts
+        const stuck = (el, y) => y + parseFloat(getComputedStyle(el).top) > el.parentElement.offsetTop + 0.5;
         const check = () => {
           const y = scroller ? scroller.scrollTop : 0;
+          const years = [...document.querySelectorAll('.entries-year')].map((el) => {
+            const r = el.getBoundingClientRect();
+            return { l: r.left, r: r.right, t: r.top + y, b: r.bottom + y };
+          }).filter((b) => b.r > b.l);
           for (const el of document.querySelectorAll(PILLS)) {
             const p = pillOf(el);
-            const over = !!p && boxes.some((b) =>
-              b.l < p.right + SIDE && b.r > p.left - SIDE && b.t - y < p.bottom + AHEAD && b.b - y > p.top - AHEAD);
+            const year = el.classList.contains('entries-year');
+            // Until a year sticks, its entries move along with it, so it only counts what touches it
+            const ahead = year && !stuck(el, y) ? 0 : AHEAD;
+            const near = (b) =>
+              b.l < p.right + SIDE && b.r > p.left - SIDE && b.t - y < p.bottom + ahead && b.b - y > p.top - ahead;
+            const over = !!p && (boxes.some(near) || (!year && years.some(near)));
             el.classList.toggle('is-over', over);
           }
         };
