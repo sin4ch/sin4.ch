@@ -2,7 +2,7 @@
   margin-top: var(--group-gap);
 }
 
-/* Wider spaces between logo, role, company, dot and duration; normal spaces inside each */
+/* Wider spaces between role, company, dot and duration; normal spaces inside each */
 .entries-list li {
   word-spacing: 0.25em;
 }
@@ -13,10 +13,11 @@
   word-spacing: normal;
 }
 
-/* Company logo: as tall as a capital letter, sitting on the baseline */
+/* Company logo, right before the company: as tall as a capital letter, sitting on the baseline */
 .experience-logo {
   width: 1cap;
   height: 1cap;
+  margin-right: 0.25em;
   vertical-align: baseline;
   border-radius: calc(1cap / 6);
   object-fit: contain;
@@ -25,11 +26,6 @@
 .experience-role {
   font-weight: var(--font-weight);
   color: var(--text);
-}
-
-/* A second copy of the logo, next to the company, for phones */
-.experience-logo-org {
-  display: none;
 }
 
 @media (max-width: 767px) {
@@ -41,15 +37,6 @@
 
   .entries-list .sep {
     display: none;
-  }
-
-  .experience-logo {
-    display: none;
-  }
-
-  .experience-logo-org {
-    display: inline-block;
-    margin-right: 0.25em;
   }
 
   /* The list lines up with the name */
