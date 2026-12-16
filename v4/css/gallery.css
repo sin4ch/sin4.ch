@@ -10,24 +10,28 @@
   color: var(--text-muted);
 }
 
-/* Photos in rows that fill the width. Each photo keeps its shape: it grows in step with
-   its width-to-height ratio, so every photo in a row ends up the same height */
+/* Photos in rows that each fill the width exactly (see js/gallery.js, which picks where each row
+   ends). In a row, each photo takes a share of the width in step with its width-to-height ratio,
+   so every photo in the row ends up the same height and keeps its shape */
 .gallery {
-  --row: clamp(110px, 18vw, 260px);
-  --gap: var(--gap-photo);
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap);
+  flex-direction: column;
+  gap: var(--gap-photo);
 }
 
-/* The last row keeps the normal height instead of stretching */
-.gallery::after {
-  content: "";
-  flex-grow: 1e4;
+/* Hidden until the script has put the photos into rows */
+.gallery:not(.is-laid-out) {
+  visibility: hidden;
+}
+
+.gallery-row {
+  display: flex;
+  gap: var(--gap-photo);
 }
 
 .gallery a {
-  flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+  flex: var(--ratio) 1 0;
+  min-width: 0;
   border-radius: var(--radius-photo);
   overflow: hidden;
   background: var(--surface);
@@ -85,15 +89,6 @@
   transform-origin: 0 0;
   border-radius: var(--radius-photo);
   object-fit: contain;
-}
-
-@media (max-width: 767px) {
-  /* At most three photos in a row. Four of the narrowest photos (9:16) are exactly as wide as
-     three 3:4 ones, so at this height three 3:4 photos fit, with half a gap to spare, but no
-     four photos ever do */
-  .gallery {
-    --row: calc((100% - 2.5 * var(--gap)) / 2.25);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

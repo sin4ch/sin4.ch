@@ -1,6 +1,8 @@
 // Gallery: the photos' order and the lightbox
 (() => {
-  // A new order on every visit
+  // A new order on every visit, then rows that each fill the width exactly. Row heights follow
+  // from the photos in them, so the breaks are chosen to keep every row near one height: a photo
+  // is never left alone with space beside it; it shares a row with photos that fill it out
   (() => {
     const gallery = document.querySelector('.gallery');
     const photos = [...gallery.children];
@@ -8,7 +10,59 @@
       const j = Math.floor(Math.random() * (i + 1));
       [photos[i], photos[j]] = [photos[j], photos[i]];
     }
-    gallery.append(...photos);
+    const ratios = photos.map((a) => parseFloat(a.style.getPropertyValue('--ratio')));
+
+    // The row height to aim for, and the most photos a row can hold. On phones, three: four of
+    // the narrowest photos (9:16) are as wide as three 3:4 ones, so the aim lets three 3:4 photos
+    // fit with half a gap to spare
+    const aim = (width, gap) => tokens.phone.matches
+      ? { height: (width - 2.5 * gap) / 2.25, most: 3 }
+      : { height: Math.min(Math.max(110, 0.18 * window.innerWidth), 260), most: 8 };
+
+    // The breaks that keep the rows' heights closest to the aim, all rows counted alike
+    const breaks = (width) => {
+      const gap = tokens.number('--gap-photo');
+      const { height, most } = aim(width, gap);
+      const cost = [0];
+      const from = [0];
+      for (let end = 1; end <= ratios.length; end++) {
+        cost[end] = Infinity;
+        let sum = 0;
+        for (let start = end - 1; start >= Math.max(0, end - most); start--) {
+          sum += ratios[start];
+          const rowHeight = (width - (end - start - 1) * gap) / sum;
+          const miss = Math.log(rowHeight / height);
+          const total = cost[start] + miss * miss;
+          if (total < cost[end]) {
+            cost[end] = total;
+            from[end] = start;
+          }
+        }
+      }
+      const ends = [];
+      for (let end = ratios.length; end > 0; end = from[end]) ends.unshift(end);
+      return ends;
+    };
+
+    let laidWidth = 0;
+    const layout = () => {
+      const width = gallery.clientWidth;
+      if (!width || width === laidWidth) return;
+      laidWidth = width;
+      const rows = [];
+      let start = 0;
+      for (const end of breaks(width)) {
+        const row = document.createElement('div');
+        row.className = 'gallery-row';
+        row.append(...photos.slice(start, end));
+        rows.push(row);
+        start = end;
+      }
+      gallery.replaceChildren(...rows);
+      gallery.classList.add('is-laid-out');
+    };
+    layout();
+    new ResizeObserver(layout).observe(gallery);
   })();
 
   // Lightbox: the photo grows from its place in the grid to the middle of the screen,
