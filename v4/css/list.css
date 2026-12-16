@@ -52,6 +52,11 @@
   margin-top: var(--entry-gap);
 }
 
+/* Where the roles would move below the name, they hide instead (see js/list.js) */
+.roles.is-crowded {
+  display: none;
+}
+
 @media (max-width: 767px) {
   /* Lists and photos pass under the name here, so its pill shows. The name moves in by the
      pill's reach (0.45em), so the pill stays off the screen's edge, as far in as the buttons,
