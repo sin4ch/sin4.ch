@@ -4,6 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
+  <script>
+    // Theme: the saved choice, or else the device's setting. Set before the page is drawn,
+    // so it never shows the wrong colors first
+    (() => {
+      let theme = null;
+      try { theme = localStorage.getItem('theme'); } catch {}
+      if (theme !== 'dark' && theme !== 'light') {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#000000' : '#ffffff';
+    })();
+  </script>
   <meta name="robots" content="noindex">
   <title>Gallery · Osinachi Okpara</title>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
@@ -56,13 +69,30 @@
     :root {
       --bg: #ffffff;
       --text: #000000;
+      /* The text color as numbers, for see-through versions of it */
+      --text-rgb: 0, 0, 0;
       --muted-alpha: 0.4;
-      --text-muted: rgba(0, 0, 0, var(--muted-alpha));
-      --line-color: rgba(0, 0, 0, 0.2);
+      --text-muted: rgba(var(--text-rgb), var(--muted-alpha));
+      --line-color: rgba(var(--text-rgb), 0.2);
+      /* Light gray for the filter pill, the photo placeholders and the lightbox */
+      --surface: #f0f0f0;
+      --surface-hover: #e8e8e8;
+      --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.08);
       --edge: 16px;
       --font-size-body: 1.5rem;
       --font-size-badge: 0.8rem;
       color-scheme: light;
+    }
+
+    /* Dark mode: the same black and white, swapped */
+    :root[data-theme="dark"] {
+      --bg: #000000;
+      --text: #ffffff;
+      --text-rgb: 255, 255, 255;
+      --surface: #141414;
+      --surface-hover: #1f1f1f;
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.6);
+      color-scheme: dark;
     }
 
     ::selection {
@@ -189,6 +219,64 @@
     .nav a:hover,
     .nav a[aria-current="page"] {
       color: var(--text);
+    }
+
+    /* Theme switch: the nav's last item, plain text like the links. It names the other theme */
+    .theme-toggle {
+      padding: 0;
+      border: 0;
+      background: none;
+      font-family: 'Allo Trim', sans-serif;
+      font-size: var(--font-size-body);
+      font-weight: 500;
+      line-height: normal;
+      color: var(--text-muted);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      /* The footer lets clicks pass through to the list; this still takes them */
+      pointer-events: auto;
+    }
+
+    .theme-toggle:hover {
+      color: var(--text);
+    }
+
+    .theme-toggle span {
+      display: block;
+    }
+
+    .theme-toggle:focus-visible {
+      outline: none;
+      color: var(--text);
+    }
+
+    .theme-toggle:focus-visible span {
+      text-decoration: underline 0.102em;
+      text-underline-offset: 0.124em;
+    }
+
+    :root[data-theme="dark"] .theme-to-dark,
+    :root:not([data-theme="dark"]) .theme-to-light {
+      display: none;
+    }
+
+    /* Switching theme: the old colors fade into the new ones */
+    html.theme-changing::view-transition-old(root) {
+      animation: theme-out 0.4s ease both;
+    }
+
+    html.theme-changing::view-transition-new(root) {
+      animation: theme-in 0.4s ease both;
+    }
+
+    @keyframes theme-out {
+      to { opacity: 0; }
+    }
+
+    @keyframes theme-in {
+      from { opacity: 0; }
     }
 
     /* Gallery. The middle row stays empty to keep the layout; the list scrolls
@@ -335,7 +423,7 @@
       flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
       border-radius: 12px;
       overflow: hidden;
-      background: #f0f0f0;
+      background: var(--surface);
       cursor: zoom-in;
     }
 
@@ -366,7 +454,7 @@
       border: 0;
       /* Frosted glass: a mostly solid light grey (the filter pill's grey) over the page,
          which shows through heavily blurred, with its colors lifted */
-      background: rgba(240, 240, 240, 0.8);
+      background: color-mix(in srgb, var(--surface) 80%, transparent);
       -webkit-backdrop-filter: blur(40px) saturate(180%);
       backdrop-filter: blur(40px) saturate(180%);
       opacity: 0;
@@ -397,6 +485,7 @@
     .name,
     .roles,
     .nav a,
+    .theme-toggle,
     .contact-link,
     .contact-item {
       position: relative;
@@ -405,6 +494,7 @@
     .name::before,
     .roles::before,
     .nav a::before,
+    .theme-toggle::before,
     .contact-link::before,
     .contact-item::before {
       content: "";
@@ -413,7 +503,7 @@
       z-index: -1;
       /* Half the height of a one-line pill, so one line is fully round and more lines stay neat */
       border-radius: calc(0.5cap + 0.32em);
-      background: rgba(255, 255, 255, 0.6);
+      background: color-mix(in srgb, var(--bg) 60%, transparent);
       -webkit-backdrop-filter: blur(16px) saturate(160%);
       backdrop-filter: blur(16px) saturate(160%);
       pointer-events: none;
@@ -424,6 +514,7 @@
     .bars-held .name::before,
     .bars-held .roles::before,
     .bars-held .nav a::before,
+    .bars-held .theme-toggle::before,
     .bars-held .contact-link::before,
     .bars-held .contact-item::before {
       opacity: 0;
@@ -559,6 +650,7 @@
     /* Exact trim where supported: boxes start at the top of "P" and end at the baseline */
     @supports (text-box: trim-both cap alphabetic) {
       .nav a,
+      .theme-toggle span,
       .name,
       .roles,
       .contact-item,
@@ -767,6 +859,7 @@
         <a href="speaking.html">Speaking &amp; Hosting</a>
         <a href="gallery.html" aria-current="page">Gallery</a>
         <a href="experience.html">Experience</a>
+        <button class="theme-toggle" type="button"><span class="theme-to-dark">Dark</span><span class="theme-to-light">Light</span></button>
       </nav>
       <div class="contact">
         <a class="contact-link" id="contact" href="mailto:okparaosi17@gmail.com">okparaosi17@gmail.com</a>
@@ -894,6 +987,36 @@
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
         window.addEventListener('resize', () => {
           if (tile) setBox(middle(tile.querySelector('img')));
+        });
+      })();
+
+      // Theme switch: swap black and white, remember the choice, and fade between them
+      (() => {
+        const button = document.querySelector('.theme-toggle');
+        if (!button) return;
+        const root = document.documentElement;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        const apply = (theme) => {
+          root.dataset.theme = theme;
+          meta.content = theme === 'dark' ? '#000000' : '#ffffff';
+        };
+        const saved = () => {
+          try { return localStorage.getItem('theme'); } catch { return null; }
+        };
+
+        button.addEventListener('click', () => {
+          const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          try { localStorage.setItem('theme', theme); } catch {}
+          if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return apply(theme);
+          }
+          root.classList.add('theme-changing');
+          document.startViewTransition(() => apply(theme)).finished.finally(() => root.classList.remove('theme-changing'));
+        });
+
+        // With no saved choice, follow the device when its setting changes
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+          if (!saved()) apply(e.matches ? 'dark' : 'light');
         });
       })();
 
