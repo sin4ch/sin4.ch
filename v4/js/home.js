@@ -17,10 +17,10 @@
   // Photos: one at a time, each leaving with a blur and fade, like the contact details
   const order = shuffle(photos);
   const photo = document.getElementById('photo');
-  const PHOTO_HOLD = 2600; // time fully shown
-  const PHOTO_OUT = 250;   // blur and fade out
-  const PHOTO_GAP = 250;   // empty pause before the next one
-  const PHOTO_IN = 400;    // fade in while the blur clears
+  const PHOTO_HOLD = tokens.ms('--time-hold'); // time fully shown
+  const PHOTO_OUT = tokens.ms('--time-out');   // blur and fade out
+  const PHOTO_GAP = tokens.ms('--time-gap');   // empty pause before the next one
+  const PHOTO_IN = tokens.ms('--time-in');     // fade in while the blur clears
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   // Download a photo and get it ready to draw; null if it fails

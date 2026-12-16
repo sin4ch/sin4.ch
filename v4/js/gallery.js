@@ -19,8 +19,9 @@
     const shade = document.querySelector('.lightbox-shade');
     const big = document.querySelector('.lightbox-photo');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const EDGE = 16;
-    const RADIUS = 12;
+    const EDGE = tokens.number('--edge');
+    const RADIUS = tokens.number('--radius-photo');
+    const FRAME = tokens.number('--photo-frame');
     let tile = null;      // the open photo's link
     let returning = null; // the photo that is shrinking back into the grid
     let motion = null;
@@ -32,10 +33,10 @@
       else img.addEventListener('load', show, { once: true });
     }
 
-    // At most 75% of the screen's height (and inside the page edges), centered
+    // At most as much of the screen's height as the home page's photo frame (and inside the page edges), centered
     const middle = (img) => {
       const ratio = img.width / img.height;
-      const width = Math.min(window.innerWidth - EDGE * 2, window.innerHeight * 0.75 * ratio);
+      const width = Math.min(window.innerWidth - EDGE * 2, window.innerHeight * FRAME * ratio);
       const height = width / ratio;
       return { left: (window.innerWidth - width) / 2, top: (window.innerHeight - height) / 2, width, height };
     };
@@ -43,7 +44,7 @@
       left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`,
     });
     // The look of the big photo when shrunk onto a grid photo: moved, scaled, and with
-    // corners that stay 12px on screen
+    // corners that stay the same size on screen
     const onto = (img) => {
       const r = img.getBoundingClientRect();
       const b = { left: parseFloat(big.style.left), top: parseFloat(big.style.top), width: parseFloat(big.style.width), height: parseFloat(big.style.height) };
@@ -77,7 +78,7 @@
       page.inert = true;
       shade.focus({ preventScroll: true });
       if (reduceMotion.matches) return;
-      motion = big.animate([onto(img), flat], { duration: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      motion = big.animate([onto(img), flat], { duration: tokens.ms('--time-photo-open'), easing: tokens.raw('--ease-arrive') });
     };
 
     const close = () => {
@@ -94,7 +95,7 @@
       const style = getComputedStyle(big);
       const now = { transform: style.transform, borderRadius: style.borderRadius };
       motion?.cancel();
-      motion = big.animate([now, onto(img)], { duration: 400, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' });
+      motion = big.animate([now, onto(img)], { duration: tokens.ms('--time-photo-close'), easing: tokens.raw('--ease-return'), fill: 'forwards' });
       motion.onfinish = settle;
     };
 

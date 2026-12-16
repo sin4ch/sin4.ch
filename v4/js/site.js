@@ -39,6 +39,9 @@
     const draw = () => {
       roles.querySelectorAll('.roles-pill').forEach((el) => el.remove());
       const em = parseFloat(getComputedStyle(roles).fontSize);
+      const x = tokens.number('--pill-x-ratio');
+      const y = tokens.number('--pill-y-ratio');
+      const tail = tokens.number('--tail-ratio');
       const box = roles.getBoundingClientRect();
       const range = document.createRange();
       range.selectNodeContents(text);
@@ -54,16 +57,16 @@
           lines.push({ top: r.top, bottom: r.bottom, left: r.left, right: r.right });
         }
       }
-      // As far around the text as the other pills: 0.32em above the capitals and below the
-      // baseline, 0.45em at the sides
+      // As far around the text as the other pills: a pill's reach above the capitals and below the
+      // baseline, and at the sides
       for (const l of lines) {
         const pill = document.createElement('span');
         pill.className = 'roles-pill';
         pill.setAttribute('aria-hidden', 'true');
-        pill.style.left = `${l.left - box.left - 0.45 * em}px`;
-        pill.style.top = `${l.top - box.top - 0.32 * em}px`;
-        pill.style.width = `${l.right - l.left + 0.9 * em}px`;
-        pill.style.height = `${l.bottom - l.top + (0.64 - 0.198) * em}px`;
+        pill.style.left = `${l.left - box.left - x * em}px`;
+        pill.style.top = `${l.top - box.top - y * em}px`;
+        pill.style.width = `${l.right - l.left + 2 * x * em}px`;
+        pill.style.height = `${l.bottom - l.top + (2 * y - tail) * em}px`;
         roles.prepend(pill);
       }
     };
@@ -77,7 +80,7 @@
   (() => {
     const nav = document.querySelector('.nav');
     if (!nav) return;
-    const phone = window.matchMedia('(max-width: 767px)');
+    const phone = tokens.phone;
     const fit = () => {
       nav.style.width = '';
       // On phones the nav is the menu's list, as wide as its longest link
@@ -93,7 +96,7 @@
   // Phones: the menu button and the contact pill each open a sheet above the footer.
   // The contact's shade frosts the page; the menu's is see-through. Pressing the button again,
   // the shade or Escape closes it
-  const narrow = window.matchMedia('(max-width: 767px)');
+  const narrow = tokens.phone;
   const sheets = (() => {
     const root = document.documentElement;
     const shade = document.createElement('div');
@@ -146,10 +149,10 @@
       // Hidden for now; remove the // to show it again
       // ['Resume', 'https://drive.google.com/file/d/1L5ceYqwEsZa2TuNwEsT65-IAWpmQLh8Y/view']
     ];
-    const HOLD = 2600; // time fully shown
-    const OUT = 250;   // blur and fade out
-    const GAP = 250;   // empty pause before the next one
-    const IN = 400;    // fade in while the blur clears
+    const HOLD = tokens.ms('--time-hold'); // time fully shown
+    const OUT = tokens.ms('--time-out');   // blur and fade out
+    const GAP = tokens.ms('--time-gap');   // empty pause before the next one
+    const IN = tokens.ms('--time-in');     // fade in while the blur clears
     let index = 0;
     let paused = false;
 
@@ -215,7 +218,7 @@
     // The email shows in full where it fits beside the theme switch, else as "Email"
     const theme = document.querySelector('.theme-toggle');
     const fits = () => {
-      const reach = 0.45 * parseFloat(getComputedStyle(toggle).fontSize);
+      const reach = tokens.number('--pill-x-ratio') * parseFloat(getComputedStyle(toggle).fontSize);
       return toggle.getBoundingClientRect().left - reach - 8 >= theme.getBoundingClientRect().right + reach;
     };
     const showIcon = (i) => {

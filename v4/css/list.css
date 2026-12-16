@@ -1,7 +1,7 @@
 .scroller {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: var(--z-list);
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -15,7 +15,7 @@
 .header,
 .footer {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-chrome);
   /* Let scrolling pass through to the list; links still work */
   pointer-events: none;
 }
@@ -28,11 +28,11 @@
 .entries {
   /* Top and bottom space is set by js/list.js */
   padding-inline: var(--side);
-  font-family: 'Allo Trim', sans-serif;
+  font-family: var(--font-trim);
   /* Entries are the same size and weight as the words in the pills */
   font-size: var(--font-size-body);
-  font-weight: 500;
-  line-height: 1.3;
+  font-weight: var(--font-weight);
+  line-height: var(--line-height-pill);
   text-align: left;
   color: var(--text-muted);
 }
@@ -49,7 +49,7 @@
 }
 
 .entries-list li:not([hidden]) ~ li:not([hidden]) {
-  margin-top: 1em;
+  margin-top: var(--entry-gap);
 }
 
 @media (max-width: 767px) {
@@ -57,7 +57,7 @@
      pill's reach (0.45em), so the pill stays off the screen's edge, as far in as the buttons,
      as on the home page */
   .name {
-    margin-left: calc(0.45 * var(--font-size-body));
+    margin-left: calc(var(--pill-x-body));
   }
 
   /* The roles show on the home page only */

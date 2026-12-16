@@ -8,18 +8,18 @@
 
 .photo {
   display: block;
-  /* Each photo keeps its own shape, at most three quarters of the height of this area */
+  /* Each photo keeps its own shape, at most the frame's share of the height of this area */
   width: auto;
   height: auto;
   max-width: 100cqw;
-  max-height: 75cqh;
-  border-radius: 12px;
+  max-height: calc(var(--photo-frame) * 100cqh);
+  border-radius: var(--radius-photo);
   /* Going out: blur and fade out */
   opacity: 0;
-  filter: blur(6px);
+  filter: var(--blur-out);
   transition:
-    opacity 0.25s ease-in,
-    filter 0.25s ease-in;
+    opacity var(--time-out) ease-in,
+    filter var(--time-out) ease-in;
 }
 
 /* Coming in: fade in while the blur clears */
@@ -27,8 +27,8 @@
   opacity: 1;
   filter: blur(0px);
   transition:
-    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity var(--time-in) var(--ease-arrive),
+    filter var(--time-in) var(--ease-arrive);
 }
 
 @media (max-width: 767px) {
@@ -41,15 +41,15 @@
      (0.45em), so the pills stay off the screen's edges, as far in as the buttons */
   .name,
   .roles {
-    margin-left: calc(0.45 * var(--font-size-body));
+    margin-left: calc(var(--pill-x-body));
   }
 
   .roles {
-    margin-right: calc(0.45 * var(--font-size-body));
+    margin-right: calc(var(--pill-x-body));
   }
 
   .stage {
-    padding-inline: calc(0.45 * var(--font-size-body));
+    padding-inline: calc(var(--pill-x-body));
   }
 }
 

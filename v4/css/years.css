@@ -7,15 +7,15 @@
 .entries-year {
   position: sticky;
   top: var(--year-top, 0px);
-  z-index: 1;
+  z-index: var(--z-chrome);
   width: fit-content;
   font: inherit;
-  font-weight: 500;
+  font-weight: var(--font-weight);
   /* Muted while it scrolls with the list; full color once it stops under the name */
   color: var(--text-muted);
-  transition: color 0.2s ease;
+  transition: color var(--time-hover) ease;
   /* Twice a pill's reach above and below its words, so two years' pills meet exactly */
-  margin-bottom: 0.64em;
+  margin-bottom: calc(2 * var(--pill-y));
 }
 
 .entries-year.is-stuck {
@@ -26,7 +26,7 @@
    1em, plus the 0.22em of line height between lines, plus the pill's reach. It takes the
    place of the year's own bottom margin (the two don't add up) */
 .entries-year + .entries-list {
-  margin-top: calc(1em + 0.22em + 0.32em);
+  margin-top: calc(var(--entry-gap) + 0.22em + var(--pill-y));
 }
 
 @supports (text-box: trim-both cap alphabetic) {
@@ -38,12 +38,12 @@
 /* The space between years sits inside each group, so a year stays until the next one
    reaches it */
 .entries-group:has(~ .entries-group:not([hidden])) > .entries-list {
-  margin-bottom: 2.5em;
+  margin-bottom: var(--group-gap);
 }
 
 @media (max-width: 767px) {
   /* The list lines up with the name, and the years' pills stay inside the screen */
   .entries {
-    padding-inline: calc(var(--side) + 0.45 * var(--font-size-body));
+    padding-inline: calc(var(--side) + var(--pill-x-body));
   }
 }

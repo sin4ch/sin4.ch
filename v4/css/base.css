@@ -32,6 +32,7 @@
 }
 
 :root {
+  /* Colors */
   --bg: #ffffff;
   --text: #000000;
   /* The text color as numbers, for see-through versions of it */
@@ -45,20 +46,104 @@
      blurred. The gray shows only while something passes behind them (see js/site.js); the
      blur is always on, and over the plain page it changes nothing */
   --pill-gray: #e8e8e8;
+  --pill-fill-over: 85%;
   --pill-blur: blur(16px) grayscale(1);
   /* Frosted glass behind the contact and the open photo: the page's
      color, mostly solid, over the page blurred heavily with its colors lifted */
   --frost: color-mix(in srgb, var(--bg) 80%, transparent);
   --frost-blur: blur(40px) saturate(180%);
+
+  /* Type: one font in one weight. "Allo Trim" is the same font with a line box that runs from
+     the top of "P" to the bottom of "j" */
+  --font: 'Allo';
+  --font-trim: 'Allo Trim', sans-serif;
+  --font-weight: 500;
+  --font-size-body: 1.5rem;
+  --font-size-badge: 0.8rem;
+  --line-height-pill: 1.3;
+  /* Room kept under the baseline for tails like "j" */
+  --tail-ratio: 0.198;
+  --tail: calc(var(--tail-ratio) * 1em);
+  /* Link underlines: their thickness, and how far under the baseline they sit */
+  --underline-thickness: 0.102em;
+  --underline-offset: 0.124em;
+
+  /* Pills: how far they reach past their words above and below (y) and at the sides (x), as
+     parts of the text size. The -body versions are at the body text size, for things that line
+     up with a pill from outside it */
+  --pill-y-ratio: 0.32;
+  --pill-x-ratio: 0.45;
+  --pill-y: calc(var(--pill-y-ratio) * 1em);
+  --pill-x: calc(var(--pill-x-ratio) * 1em);
+  --pill-y-body: calc(var(--pill-y-ratio) * var(--font-size-body));
+  --pill-x-body: calc(var(--pill-x-ratio) * var(--font-size-body));
+  --pill-height: calc(1cap + 2 * var(--pill-y));
+  /* Half the height of a one-line pill, so one line is fully round and more lines stay neat */
+  --pill-radius: calc(0.5cap + var(--pill-y));
+  /* Menus hold their options' pills a pill's reach in, so their corners follow at that distance */
+  --menu-radius: calc(0.5cap + 2 * var(--pill-y));
+  /* How far a menu opens from its button */
+  --menu-offset: 0.5em;
+  /* Buttons that join as a pair: the gap between them and their corners where they meet */
+  --join-gap: 3px;
+  --join-corner: 4px;
+  /* Thin lines: the menu button's bars and focus rings */
+  --stroke: 0.09em;
+  --radius-photo: 12px;
+  /* The home page's photo frame: this much of the middle row's height. Lists start and end where
+     it does, and an open Gallery photo is at most this much of the screen's height */
+  --photo-frame: 0.75;
+
+  /* Spacing */
   --edge: 16px;
-  /* Side margins */
+  /* The space between the Gallery's photos, also the side margin on phones */
+  --gap-photo: 8px;
   /* Side margin; it also clears the notch when a phone is on its side */
   --notch: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --side: calc(var(--edge) + var(--notch));
-  --font-size-body: 1.5rem;
-  /* The pills reach 0.32em past the text, and the name keeps 0.198em under it for tails */
-  --name-gap: calc((0.64 - 0.198) * var(--font-size-body) + 3px);
-  --font-size-badge: 0.8rem;
+  /* Between a list's entries, and between its years */
+  --entry-gap: 1em;
+  --group-gap: 2.5em;
+  /* Below the name, the roles' pills sit as far under the name's pill as the joined buttons
+     sit apart. The pills reach a pill's height past the text, less the name's room for tails */
+  --name-gap: calc((2 * var(--pill-y-ratio) - var(--tail-ratio)) * var(--font-size-body) + var(--join-gap));
+
+  /* Layers */
+  --z-behind: -1;
+  --z-list: 0;
+  --z-chrome: 1;
+  --z-lightbox: 10;
+
+  /* Motion. Things leave by blurring and fading out, pause, then arrive by fading in while the
+     blur clears. The scripts read these too (see js/tokens.js) */
+  --ease-arrive: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-return: cubic-bezier(0.4, 0, 0.2, 1);
+  --blur-out: blur(6px);
+  --time-out: 0.25s;
+  --time-gap: 0.25s;
+  --time-in: 0.4s;
+  /* How long a contact detail or home photo stays fully shown */
+  --time-hold: 2.6s;
+  /* Lists that reel out one after another, and back in */
+  --stagger-in: 50ms;
+  --stagger-out: 30ms;
+  --time-reel-in: 0.45s;
+  /* Menus */
+  --time-menu-in: 0.25s;
+  --time-menu-out: 0.15s;
+  /* Hovers and underlines */
+  --time-hover: 0.2s;
+  --time-underline: 0.15s;
+  /* Pills: their gray comes in quickly and leaves slowly; whole pills fade */
+  --time-pill-gray-in: 0.15s;
+  --time-pill-gray-out: 0.6s;
+  --time-pill-fade: 0.3s;
+  /* Shades behind sheets and the open photo, and switching theme */
+  --time-shade: 0.4s;
+  --time-theme: 0.4s;
+  /* The open photo growing out of the grid and shrinking back */
+  --time-photo-open: 0.45s;
+  --time-photo-close: 0.4s;
   color-scheme: light;
 }
 
@@ -85,8 +170,8 @@ body {
 }
 
 body {
-  font-family: 'Allo';
-  font-weight: 500;
+  font-family: var(--font);
+  font-weight: var(--font-weight);
   color: var(--text);
   line-height: 1.6;
   -webkit-font-smoothing: subpixel-antialiased;
@@ -104,11 +189,11 @@ a {
    0.175em below the baseline, with gaps around letter tails like "g" and "y" */
 a {
   text-decoration-line: underline;
-  text-decoration-thickness: 0.102em;
-  text-underline-offset: 0.124em;
+  text-decoration-thickness: var(--underline-thickness);
+  text-underline-offset: var(--underline-offset);
   text-decoration-skip-ink: auto;
   text-decoration-color: transparent;
-  transition: text-decoration-color 0.15s ease;
+  transition: text-decoration-color var(--time-underline) ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -149,12 +234,12 @@ a:focus-visible {
 
 .name,
 .roles {
-  font-family: 'Allo Trim', sans-serif;
+  font-family: var(--font-trim);
   font-size: var(--font-size-body);
-  font-weight: 500;
-  line-height: 1.3;
+  font-weight: var(--font-weight);
+  line-height: var(--line-height-pill);
   /* Remove the extra line spacing above the first line and below the last */
-  margin-block: calc((1cap + 0.198em - 1lh) / 2);
+  margin-block: calc((1cap + var(--tail) - 1lh) / 2);
 }
 
 .name {
@@ -165,7 +250,7 @@ a:focus-visible {
 /* The name has no underline; it fades a little on hover instead */
 .name a {
   text-decoration: none;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--time-hover) ease;
 }
 
 .name a:hover {
@@ -187,7 +272,7 @@ a:focus-visible {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
-  font-family: 'Allo Trim', sans-serif;
+  font-family: var(--font-trim);
   font-size: var(--font-size-body);
   column-gap: 28px;
   row-gap: 1em;
@@ -195,14 +280,14 @@ a:focus-visible {
 
 /* Words in pills and menus are medium weight */
 .nav a {
-  font-family: 'Allo Trim', sans-serif;
+  font-family: var(--font-trim);
   font-size: var(--font-size-body);
-  font-weight: 500;
+  font-weight: var(--font-weight);
   line-height: normal;
   color: var(--text-muted);
   white-space: nowrap;
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color var(--time-hover) ease;
 }
 
 .nav a:hover,
@@ -217,14 +302,14 @@ a:focus-visible {
   padding: 0;
   border: 0;
   background: none;
-  font-family: 'Allo Trim', sans-serif;
+  font-family: var(--font-trim);
   font-size: var(--font-size-body);
-  font-weight: 500;
+  font-weight: var(--font-weight);
   line-height: normal;
   color: var(--text);
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.2s ease;
+  transition: color var(--time-hover) ease;
   -webkit-tap-highlight-color: transparent;
   /* The footer lets clicks pass through to the list; this still takes them */
   pointer-events: auto;
@@ -240,8 +325,8 @@ a:focus-visible {
 }
 
 .theme-toggle:focus-visible span {
-  text-decoration: underline 0.102em;
-  text-underline-offset: 0.124em;
+  text-decoration: underline var(--underline-thickness);
+  text-underline-offset: var(--underline-offset);
 }
 
 :root[data-theme="dark"] .theme-to-dark,
@@ -251,11 +336,11 @@ a:focus-visible {
 
 /* Switching theme: the old colors fade into the new ones */
 html.theme-changing::view-transition-old(root) {
-  animation: theme-out 0.4s ease both;
+  animation: theme-out var(--time-theme) ease both;
 }
 
 html.theme-changing::view-transition-new(root) {
-  animation: theme-in 0.4s ease both;
+  animation: theme-in var(--time-theme) ease both;
 }
 
 @keyframes theme-out {
@@ -295,27 +380,27 @@ html.theme-changing::view-transition-new(root) {
 .entries-year::before {
   content: "";
   position: absolute;
-  inset: -0.32em -0.45em;
-  z-index: -1;
+  inset: calc(-1 * var(--pill-y)) calc(-1 * var(--pill-x));
+  z-index: var(--z-behind);
   /* Half the height of a one-line pill, so one line is fully round and more lines stay neat */
-  border-radius: calc(0.5cap + 0.32em);
+  border-radius: var(--pill-radius);
   background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
   -webkit-backdrop-filter: var(--pill-blur);
   backdrop-filter: var(--pill-blur);
   pointer-events: none;
-  transition: opacity 0.3s ease, --pill-fill 0.6s ease-out;
+  transition: opacity var(--time-pill-fade) ease, --pill-fill var(--time-pill-gray-out) ease-out;
 }
 
 /* The roles' pills, one for each line (see js/site.js) */
 .roles-pill {
   position: absolute;
-  z-index: -1;
-  border-radius: calc(0.5cap + 0.32em);
+  z-index: var(--z-behind);
+  border-radius: var(--pill-radius);
   background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
   -webkit-backdrop-filter: var(--pill-blur);
   backdrop-filter: var(--pill-blur);
   pointer-events: none;
-  transition: opacity 0.3s ease, --pill-fill 0.6s ease-out;
+  transition: opacity var(--time-pill-fade) ease, --pill-fill var(--time-pill-gray-out) ease-out;
 }
 
 /* While something passes behind a pill, its gray comes in quickly; once clear, it starts
@@ -323,8 +408,8 @@ html.theme-changing::view-transition-new(root) {
    dims it. The blur stays on all the time: over the plain page it changes nothing */
 .is-over::before,
 .roles-pill.is-over {
-  --pill-fill: 85%;
-  transition-duration: 0.15s;
+  --pill-fill: var(--pill-fill-over);
+  transition-duration: var(--time-pill-gray-in);
 }
 
 /* Phones only (see the end): the menu button and the contact pill. The menu button's pill is
@@ -333,20 +418,20 @@ html.theme-changing::view-transition-new(root) {
 .contact-toggle {
   display: none;
   place-items: center;
-  width: calc(1cap + 0.64em);
-  height: calc(1cap + 0.64em);
+  width: var(--pill-height);
+  height: var(--pill-height);
   padding: 0;
   border: 0;
   background: none;
-  font-family: 'Allo Trim', sans-serif;
+  font-family: var(--font-trim);
   font-size: var(--font-size-body);
-  font-weight: 500;
+  font-weight: var(--font-weight);
   /* Full color, like the theme switch beside them */
   color: var(--text);
   cursor: pointer;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.2s ease;
+  transition: color var(--time-hover) ease;
 }
 
 .menu-toggle::before,
@@ -372,7 +457,7 @@ html.theme-changing::view-transition-new(root) {
 
 .menu-toggle:focus-visible,
 .contact-toggle:focus-visible {
-  outline: 0.09em solid currentColor;
+  outline: var(--stroke) solid currentColor;
   outline-offset: 2px;
   border-radius: 50%;
 }
@@ -390,8 +475,8 @@ html.theme-changing::view-transition-new(root) {
   position: absolute;
   left: 0;
   right: 0;
-  height: 0.09em;
-  border-radius: 0.09em;
+  height: var(--stroke);
+  border-radius: var(--stroke);
   background: currentColor;
 }
 
@@ -407,8 +492,8 @@ html.theme-changing::view-transition-new(root) {
 .contact-icon {
   display: grid;
   transition:
-    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity var(--time-in) var(--ease-arrive),
+    filter var(--time-in) var(--ease-arrive);
 }
 
 .contact-icon .contact-logo {
@@ -417,10 +502,10 @@ html.theme-changing::view-transition-new(root) {
 
 .contact-icon.is-out {
   opacity: 0;
-  filter: blur(6px);
+  filter: var(--blur-out);
   transition:
-    opacity 0.25s ease-in,
-    filter 0.25s ease-in;
+    opacity var(--time-out) ease-in,
+    filter var(--time-out) ease-in;
 }
 
 /* Every contact detail, reeled up above the contact pill on phones */
@@ -431,7 +516,7 @@ html.theme-changing::view-transition-new(root) {
 .contact-sheet a {
   display: block;
   color: var(--text-muted);
-  margin-block: calc((1cap + 0.198em - 1lh) / 2);
+  margin-block: calc((1cap + var(--tail) - 1lh) / 2);
 }
 
 .contact-sheet a:hover {
@@ -447,7 +532,7 @@ html.theme-changing::view-transition-new(root) {
 .header,
 .footer {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-chrome);
 }
 
 .footer {
@@ -467,37 +552,37 @@ html.theme-changing::view-transition-new(root) {
 .contact {
   display: grid;
   flex-shrink: 0;
-  font-family: 'Allo Trim', sans-serif;
+  font-family: var(--font-trim);
   font-size: var(--font-size-body);
   /* In pills, so medium weight */
-  font-weight: 500;
-  line-height: 1.3;
+  font-weight: var(--font-weight);
+  line-height: var(--line-height-pill);
   white-space: nowrap;
 }
 
 .contact > * {
   grid-area: 1 / 1;
   justify-self: end;
-  margin-block: calc((1cap + 0.198em - 1lh) / 2);
+  margin-block: calc((1cap + var(--tail) - 1lh) / 2);
 }
 
 .contact-link {
   color: var(--text-muted);
   transition:
-    color 0.2s ease,
-    text-decoration-color 0.15s ease;
+    color var(--time-hover) ease,
+    text-decoration-color var(--time-underline) ease;
 }
 
 /* Only the text blurs; its pill just fades. A blur or fade on the whole link would
    stop the pill frosting the photos until it ended. Coming in: fade in while the blur clears */
 .contact-text {
   transition:
-    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity var(--time-in) var(--ease-arrive),
+    filter var(--time-in) var(--ease-arrive);
 }
 
 .contact-link::before {
-  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), --pill-fill 0.6s ease-out;
+  transition: opacity var(--time-in) var(--ease-arrive), --pill-fill var(--time-pill-gray-out) ease-out;
 }
 
 /* The other contact details reel out above the current one on hover: same text, no box.
@@ -519,7 +604,7 @@ html.theme-changing::view-transition-new(root) {
   text-box: normal;
   visibility: hidden;
   pointer-events: none;
-  transition: visibility 0s linear 0.45s;
+  transition: visibility 0s linear var(--time-reel-in);
 }
 
 .contact.is-open .contact-more {
@@ -531,61 +616,61 @@ html.theme-changing::view-transition-new(root) {
 .contact-item {
   display: block;
   color: var(--text-muted);
-  margin-block: calc((1cap + 0.198em - 1lh) / 2);
+  margin-block: calc((1cap + var(--tail) - 1lh) / 2);
   transform: translateY(0.35em);
   transition:
-    color 0.2s ease,
-    text-decoration-color 0.15s ease,
-    transform 0.25s ease-in calc(var(--r) * 30ms);
+    color var(--time-hover) ease,
+    text-decoration-color var(--time-underline) ease,
+    transform var(--time-out) ease-in calc(var(--r) * var(--stagger-out));
 }
 
 /* As with the current one, the text blurs and the pill only fades */
 .contact-item .contact-text {
   opacity: 0;
-  filter: blur(6px);
+  filter: var(--blur-out);
   transition:
-    opacity 0.25s ease-in calc(var(--r) * 30ms),
-    filter 0.25s ease-in calc(var(--r) * 30ms);
+    opacity var(--time-out) ease-in calc(var(--r) * var(--stagger-out)),
+    filter var(--time-out) ease-in calc(var(--r) * var(--stagger-out));
 }
 
 .contact-item::before {
   opacity: 0;
-  transition: opacity 0.25s ease-in calc(var(--r) * 30ms), --pill-fill 0.6s ease-out;
+  transition: opacity var(--time-out) ease-in calc(var(--r) * var(--stagger-out)), --pill-fill var(--time-pill-gray-out) ease-out;
 }
 
 .contact.is-open .contact-item {
   transform: none;
   transition:
-    color 0.2s ease,
-    text-decoration-color 0.15s ease,
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
+    color var(--time-hover) ease,
+    text-decoration-color var(--time-underline) ease,
+    transform var(--time-in) var(--ease-arrive) calc(var(--i) * var(--stagger-in));
 }
 
 .contact.is-open .contact-item .contact-text {
   opacity: 1;
   filter: none;
   transition:
-    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
-    filter 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
+    opacity var(--time-in) var(--ease-arrive) calc(var(--i) * var(--stagger-in)),
+    filter var(--time-in) var(--ease-arrive) calc(var(--i) * var(--stagger-in));
 }
 
 .contact.is-open .contact-item::before {
   opacity: 1;
-  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms), --pill-fill 0.6s ease-out;
+  transition: opacity var(--time-in) var(--ease-arrive) calc(var(--i) * var(--stagger-in)), --pill-fill var(--time-pill-gray-out) ease-out;
 }
 
 /* Swapping along with the cycle while open: blur and fade out */
 .contact.is-open .contact-item.is-out .contact-text {
   opacity: 0;
-  filter: blur(6px);
+  filter: var(--blur-out);
   transition:
-    opacity 0.25s ease-in,
-    filter 0.25s ease-in;
+    opacity var(--time-out) ease-in,
+    filter var(--time-out) ease-in;
 }
 
 .contact.is-open .contact-item.is-out::before {
   opacity: 0;
-  transition: opacity 0.25s ease-in, --pill-fill 0.6s ease-out;
+  transition: opacity var(--time-out) ease-in, --pill-fill var(--time-pill-gray-out) ease-out;
 }
 
 .contact-item:hover {
@@ -606,15 +691,15 @@ html.theme-changing::view-transition-new(root) {
 /* Going out: the text blurs and fades out, and its pill fades with it */
 .contact-link.is-out .contact-text {
   opacity: 0;
-  filter: blur(6px);
+  filter: var(--blur-out);
   transition:
-    opacity 0.25s ease-in,
-    filter 0.25s ease-in;
+    opacity var(--time-out) ease-in,
+    filter var(--time-out) ease-in;
 }
 
 .contact-link.is-out::before {
   opacity: 0;
-  transition: opacity 0.25s ease-in, --pill-fill 0.6s ease-out;
+  transition: opacity var(--time-out) ease-in, --pill-fill var(--time-pill-gray-out) ease-out;
 }
 
 /* Exact trim where supported: boxes start at the top of "P" and end at the baseline */
@@ -631,7 +716,7 @@ html.theme-changing::view-transition-new(root) {
   .name,
   .roles,
   .contact > * {
-    margin-block: 0 0.198em;
+    margin-block: 0 var(--tail);
   }
 
   .contact-item {
@@ -640,7 +725,7 @@ html.theme-changing::view-transition-new(root) {
 
   /* Room for the "j" tails under the last nav row */
   .nav {
-    padding-bottom: calc(var(--font-size-body) * 0.198);
+    padding-bottom: calc(var(--tail-ratio) * var(--font-size-body));
   }
 
   .contact-sheet a {
@@ -652,7 +737,7 @@ html.theme-changing::view-transition-new(root) {
 @media (max-width: 767px) {
   /* The same side margins as the gap between the Gallery's photos */
   :root {
-    --side: calc(8px + var(--notch));
+    --side: calc(var(--gap-photo) + var(--notch));
   }
 
   /* The name's text sits as far from the top as it does from the left: the side margin plus
@@ -660,8 +745,8 @@ html.theme-changing::view-transition-new(root) {
      The footer's text sits 16px from the bottom; the buttons' pills reach into that space,
      so they sit about as far from the bottom as from the sides */
   .page {
-    padding-top: calc(8px + 0.45 * var(--font-size-body) + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(var(--edge) - 0.32 * var(--font-size-body) + env(safe-area-inset-bottom, 0px));
+    padding-top: calc(var(--gap-photo) + var(--pill-x-body) + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(var(--edge) - var(--pill-y-body) + env(safe-area-inset-bottom, 0px));
   }
 
   .header {
@@ -683,16 +768,14 @@ html.theme-changing::view-transition-new(root) {
      where they meet, with a thin gap between. Each keeps its own size */
   .footer {
     column-gap: 0;
-    --join-gap: 3px;
-    --join-corner: 4px;
   }
 
   .menu-toggle::before {
-    border-radius: calc(0.5cap + 0.32em) var(--join-corner) var(--join-corner) calc(0.5cap + 0.32em);
+    border-radius: var(--pill-radius) var(--join-corner) var(--join-corner) var(--pill-radius);
   }
 
   .menu-toggle:focus-visible {
-    border-radius: calc(0.5cap + 0.32em) var(--join-corner) var(--join-corner) calc(0.5cap + 0.32em);
+    border-radius: var(--pill-radius) var(--join-corner) var(--join-corner) var(--pill-radius);
   }
 
   /* The menu button's tap area stops halfway across the gap */
@@ -701,20 +784,20 @@ html.theme-changing::view-transition-new(root) {
   }
 
   .theme-toggle {
-    margin-left: calc(0.45em + var(--join-gap));
+    margin-left: calc(var(--pill-x) + var(--join-gap));
     margin-right: auto;
   }
 
   .theme-toggle::before {
-    border-radius: var(--join-corner) calc(0.5cap + 0.32em) calc(0.5cap + 0.32em) var(--join-corner);
+    border-radius: var(--join-corner) var(--pill-radius) var(--pill-radius) var(--join-corner);
   }
 
   /* The whole pill takes taps, up to halfway across the gap */
   .theme-toggle::after {
     content: "";
     position: absolute;
-    inset: -0.32em -0.45em;
-    left: calc(-0.45em - var(--join-gap) / 2);
+    inset: calc(-1 * var(--pill-y)) calc(-1 * var(--pill-x));
+    left: calc(-1 * var(--pill-x) - var(--join-gap) / 2);
   }
 
   /* The contact: a text pill at the right that shows each detail in turn, its logo and text,
@@ -729,23 +812,23 @@ html.theme-changing::view-transition-new(root) {
   /* The pill reaches 0.45em past the text, so the contact moves in by that much: the pill sits
      as far from the edge as the menu button's, and the details above line up with its text */
   .contact {
-    margin-right: calc(0.45 * var(--font-size-body));
+    margin-right: calc(var(--pill-x-body));
   }
 
   .contact-toggle::before {
-    inset: -0.32em -0.45em;
-    border-radius: calc(0.5cap + 0.32em);
-    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), --pill-fill 0.6s ease-out;
+    inset: calc(-1 * var(--pill-y)) calc(-1 * var(--pill-x));
+    border-radius: var(--pill-radius);
+    transition: opacity var(--time-in) var(--ease-arrive), --pill-fill var(--time-pill-gray-out) ease-out;
   }
 
   /* Going out: the text blurs and fades out, and its pill fades with it */
   .contact-toggle.is-out::before {
     opacity: 0;
-    transition: opacity 0.25s ease-in, --pill-fill 0.6s ease-out;
+    transition: opacity var(--time-out) ease-in, --pill-fill var(--time-pill-gray-out) ease-out;
   }
 
   .contact-toggle::after {
-    inset: -0.32em -0.45em;
+    inset: calc(-1 * var(--pill-y)) calc(-1 * var(--pill-x));
   }
 
   .contact-toggle:focus-visible {
@@ -754,15 +837,15 @@ html.theme-changing::view-transition-new(root) {
   }
 
   .contact-toggle:focus-visible .contact-icon {
-    text-decoration: underline 0.102em;
-    text-underline-offset: 0.124em;
+    text-decoration: underline var(--underline-thickness);
+    text-underline-offset: var(--underline-offset);
   }
 
   .contact-icon {
     display: block;
-    line-height: 1.3;
+    line-height: var(--line-height-pill);
     white-space: nowrap;
-    margin-block: calc((1cap + 0.198em - 1lh) / 2);
+    margin-block: calc((1cap + var(--tail) - 1lh) / 2);
   }
 
   @supports (text-box: trim-both cap alphabetic) {
@@ -781,29 +864,29 @@ html.theme-changing::view-transition-new(root) {
   .nav {
     position: absolute;
     left: 0;
-    bottom: calc(100% + 0.5em);
+    bottom: calc(100% + var(--menu-offset));
     display: grid;
     /* The same size as the theme switch and the contact */
     font-size: var(--font-size-body);
     gap: 0;
     /* The text sits 0.64em from the edge all round, as in the filter's menu */
-    padding: 0.32em;
-    border-radius: calc(0.5cap + 0.64em);
+    padding: var(--pill-y);
+    border-radius: var(--menu-radius);
     /* The same gray as the pills */
-    background: color-mix(in srgb, var(--pill-gray) 85%, transparent);
+    background: color-mix(in srgb, var(--pill-gray) var(--pill-fill-over), transparent);
     -webkit-backdrop-filter: var(--pill-blur);
     backdrop-filter: var(--pill-blur);
     transform-origin: 0 100%;
     /* Closed: blur and fade out */
     opacity: 0;
-    filter: blur(6px);
+    filter: var(--blur-out);
     transform: scale(0.96);
     visibility: hidden;
     transition:
-      opacity 0.15s ease-in,
-      filter 0.15s ease-in,
-      transform 0.15s ease-in,
-      visibility 0s 0.15s;
+      opacity var(--time-menu-out) ease-in,
+      filter var(--time-menu-out) ease-in,
+      transform var(--time-menu-out) ease-in,
+      visibility 0s var(--time-menu-out);
   }
 
   /* Open: fade in while the blur clears */
@@ -813,9 +896,9 @@ html.theme-changing::view-transition-new(root) {
     transform: scale(1);
     visibility: visible;
     transition:
-      opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-      filter 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity var(--time-menu-in) var(--ease-arrive),
+      filter var(--time-menu-in) var(--ease-arrive),
+      transform var(--time-menu-in) var(--ease-arrive),
       visibility 0s;
   }
 
@@ -823,9 +906,9 @@ html.theme-changing::view-transition-new(root) {
     display: flex;
     align-items: center;
     font-size: inherit;
-    line-height: 1.3;
-    padding: 0.32em;
-    border-radius: calc(0.5cap + 0.32em);
+    line-height: var(--line-height-pill);
+    padding: var(--pill-y);
+    border-radius: var(--pill-radius);
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -836,7 +919,7 @@ html.theme-changing::view-transition-new(root) {
 
   .nav-text {
     display: block;
-    margin-block: calc((1cap + 0.198em - 1lh) / 2);
+    margin-block: calc((1cap + var(--tail) - 1lh) / 2);
   }
 
   @supports (text-box: trim-both cap alphabetic) {
@@ -884,7 +967,7 @@ html.theme-changing::view-transition-new(root) {
     padding-bottom: 1em;
     text-box: normal;
     visibility: hidden;
-    transition: visibility 0s linear 0.45s;
+    transition: visibility 0s linear var(--time-reel-in);
   }
 
   [data-sheet="contact"] .contact-sheet {
@@ -894,14 +977,14 @@ html.theme-changing::view-transition-new(root) {
 
   .contact-sheet a {
     opacity: 0;
-    filter: blur(6px);
+    filter: var(--blur-out);
     transform: translateY(0.35em);
     transition:
-      color 0.2s ease,
-      text-decoration-color 0.15s ease,
-      opacity 0.25s ease-in calc(var(--r) * 30ms),
-      filter 0.25s ease-in calc(var(--r) * 30ms),
-      transform 0.25s ease-in calc(var(--r) * 30ms);
+      color var(--time-hover) ease,
+      text-decoration-color var(--time-underline) ease,
+      opacity var(--time-out) ease-in calc(var(--r) * var(--stagger-out)),
+      filter var(--time-out) ease-in calc(var(--r) * var(--stagger-out)),
+      transform var(--time-out) ease-in calc(var(--r) * var(--stagger-out));
   }
 
   [data-sheet="contact"] .contact-sheet a {
@@ -909,11 +992,11 @@ html.theme-changing::view-transition-new(root) {
     filter: none;
     transform: none;
     transition:
-      color 0.2s ease,
-      text-decoration-color 0.15s ease,
-      opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
-      filter 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms),
-      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 50ms);
+      color var(--time-hover) ease,
+      text-decoration-color var(--time-underline) ease,
+      opacity var(--time-in) var(--ease-arrive) calc(var(--i) * var(--stagger-in)),
+      filter var(--time-in) var(--ease-arrive) calc(var(--i) * var(--stagger-in)),
+      transform var(--time-in) var(--ease-arrive) calc(var(--i) * var(--stagger-in));
   }
 
   /* The shade: the page frosted over, under the header and footer. Pressing it closes the sheet */
@@ -921,20 +1004,20 @@ html.theme-changing::view-transition-new(root) {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 1;
+    z-index: var(--z-chrome);
     background: var(--frost);
     -webkit-backdrop-filter: var(--frost-blur);
     backdrop-filter: var(--frost-blur);
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+    transition: opacity var(--time-shade) ease, visibility 0s linear var(--time-shade);
     -webkit-tap-highlight-color: transparent;
   }
 
   [data-sheet] .sheet-shade {
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.4s ease, visibility 0s;
+    transition: opacity var(--time-shade) ease, visibility 0s;
   }
 
   /* The menu leaves the page clear: its shade is see-through, there only to close it */
@@ -944,7 +1027,7 @@ html.theme-changing::view-transition-new(root) {
 
   /* The filter pill steps aside while a sheet is open */
   .filter {
-    transition: opacity 0.25s ease, visibility 0.25s;
+    transition: opacity var(--time-out) ease, visibility var(--time-out);
   }
 
   [data-sheet] .filter {
@@ -1020,24 +1103,24 @@ html.theme-changing::view-transition-new(root) {
 
 /* Switching theme: the words fade along with the rest */
 html.theme-changing::view-transition-group(*) {
-  animation-duration: 0.4s;
+  animation-duration: var(--time-theme);
 }
 
 ::view-transition-old(root) {
-  animation: page-out 0.25s ease-in both;
+  animation: page-out var(--time-out) ease-in both;
 }
 
 /* Starts after the old page is gone (0.25s) and the pause (0.25s) */
 ::view-transition-new(root) {
-  animation: page-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+  animation: page-in var(--time-in) var(--ease-arrive) calc(var(--time-out) + var(--time-gap)) both;
 }
 
 @keyframes page-out {
-  to { opacity: 0; filter: blur(6px); }
+  to { opacity: 0; filter: var(--blur-out); }
 }
 
 @keyframes page-in {
-  from { opacity: 0; filter: blur(6px); }
+  from { opacity: 0; filter: var(--blur-out); }
 }
 
 @keyframes page-out-plain {

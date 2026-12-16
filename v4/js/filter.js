@@ -64,9 +64,9 @@
       entries.dispatchEvent(new Event('entries-change'));
     };
 
-    const OUT = 250; // blur and fade out
+    const OUT = tokens.ms('--time-out'); // blur and fade out
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const GAP = 250; // empty pause before the new list
+    const GAP = tokens.ms('--time-gap'); // empty pause before the new list
     let current = 0;
     let timer = 0;
     const mark = () => {
@@ -101,7 +101,7 @@
         label.textContent = FILTERS[current].label;
         const to = button.offsetWidth;
         if (from !== to && !reduceMotion.matches) {
-          button.animate({ width: [`${from}px`, `${to}px`] }, { duration: 400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+          button.animate({ width: [`${from}px`, `${to}px`] }, { duration: tokens.ms('--time-in'), easing: tokens.raw('--ease-arrive') });
         }
         timer = setTimeout(() => {
           apply(FILTERS[current]);

@@ -1,5 +1,5 @@
 .entries-group + .entries-group {
-  margin-top: 2.5em;
+  margin-top: var(--group-gap);
 }
 
 /* Wider spaces between logo, role, company, dot and duration; normal spaces inside each */
@@ -23,7 +23,7 @@
 }
 
 .experience-role {
-  font-weight: 500;
+  font-weight: var(--font-weight);
   color: var(--text);
 }
 
@@ -54,6 +54,6 @@
 
   /* The list lines up with the name */
   .entries {
-    padding-inline: calc(var(--side) + 0.45 * var(--font-size-body));
+    padding-inline: calc(var(--side) + var(--pill-x-body));
   }
 }

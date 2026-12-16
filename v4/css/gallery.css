@@ -1,11 +1,11 @@
 .entries {
   /* Top and bottom space is set by js/list.js */
   padding-inline: var(--side);
-  font-family: 'Allo Trim', sans-serif;
+  font-family: var(--font-trim);
   /* Years and entries share one size and weight */
   font-size: 1.125rem;
-  font-weight: 500;
-  line-height: 1.3;
+  font-weight: var(--font-weight);
+  line-height: var(--line-height-pill);
   text-align: center;
   color: var(--text-muted);
 }
@@ -14,7 +14,7 @@
    its width-to-height ratio, so every photo in a row ends up the same height */
 .gallery {
   --row: clamp(110px, 18vw, 260px);
-  --gap: 8px;
+  --gap: var(--gap-photo);
   display: flex;
   flex-wrap: wrap;
   gap: var(--gap);
@@ -28,7 +28,7 @@
 
 .gallery a {
   flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
-  border-radius: 12px;
+  border-radius: var(--radius-photo);
   overflow: hidden;
   background: var(--surface);
   cursor: zoom-in;
@@ -43,10 +43,10 @@
   object-fit: contain;
   /* Each photo fades in while the blur clears, once it has loaded */
   opacity: 0;
-  filter: blur(6px);
+  filter: var(--blur-out);
   transition:
-    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity var(--time-in) var(--ease-arrive),
+    filter var(--time-in) var(--ease-arrive);
 }
 
 .gallery img.is-in {
@@ -58,7 +58,7 @@
 .lightbox-shade {
   position: fixed;
   inset: 0;
-  z-index: 10;
+  z-index: var(--z-lightbox);
   border: 0;
   /* The same frosted glass as the contact sheet */
   background: var(--frost);
@@ -66,7 +66,7 @@
   backdrop-filter: var(--frost-blur);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.4s ease;
+  transition: opacity var(--time-shade) ease;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -81,9 +81,9 @@
 
 .lightbox-photo {
   position: fixed;
-  z-index: 11;
+  z-index: calc(var(--z-lightbox) + 1);
   transform-origin: 0 0;
-  border-radius: 12px;
+  border-radius: var(--radius-photo);
   object-fit: contain;
 }
 
