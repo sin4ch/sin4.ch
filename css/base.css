@@ -2,7 +2,7 @@
   font-family: 'Allo';
   font-weight: 100 900;
   font-display: block;
-  src: url('../fonts/allo-round.woff2') format('woff2');
+  src: url('../fonts/allo-round.294765afaf.woff2') format('woff2');
 }
 
 /* Same font; its line box runs from the top of "P" to the bottom of "j" */
@@ -10,7 +10,7 @@
   font-family: 'Allo Trim';
   font-weight: 100 900;
   font-display: block;
-  src: url('../fonts/allo-round.woff2') format('woff2');
+  src: url('../fonts/allo-round.294765afaf.woff2') format('woff2');
   ascent-override: 72.754%;
   descent-override: 19.8%;
   line-gap-override: 0%;

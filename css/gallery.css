@@ -87,6 +87,10 @@
   transform-origin: 0 0;
   border-radius: var(--radius-photo);
   object-fit: contain;
+  /* The grid's copy, behind the full photo until it has loaded (see js/gallery.js). The box has
+     the photo's shape, so the copy fills it exactly */
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -60,13 +60,60 @@
       }
       gallery.replaceChildren(...rows);
       gallery.classList.add('is-laid-out');
+      // Each photo's width on screen, so the browser loads the smallest copy that is sharp there
+      for (const img of gallery.querySelectorAll('img')) {
+        img.sizes = `${Math.ceil(img.getBoundingClientRect().width)}px`;
+      }
     };
     layout();
     new ResizeObserver(layout).observe(gallery);
   })();
 
+  // Loading: the photos on screen first, then those within a screen below, a few at a time, so on
+  // a slow connection the photos in view aren't held up by ones further down. Each loads the
+  // copy that is sharp at its size on screen (set above)
+  (() => {
+    const scroller = document.querySelector('.scroller');
+    const waiting = new Set(document.querySelectorAll('.gallery img[data-srcset]'));
+    const onScreen = new Set();
+    const near = new Set();
+    const AT_ONCE = 4;
+    let loading = 0;
+    const start = (img) => {
+      waiting.delete(img);
+      loading += 1;
+      const done = () => { loading -= 1; next(); };
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+      img.srcset = img.dataset.srcset;
+      img.src = img.dataset.src;
+    };
+    const next = () => {
+      while (loading < AT_ONCE) {
+        const pick = (set) => { for (const img of set) if (waiting.has(img)) return img; return null; };
+        const img = pick(onScreen) || pick(near);
+        if (!img) return;
+        start(img);
+      }
+    };
+    const watch = (set, margin) => new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) set.add(e.target);
+        else set.delete(e.target);
+      }
+      next();
+    }, { root: scroller, rootMargin: margin });
+    const screen = watch(onScreen, '0px');
+    const below = watch(near, '0px 0px 100% 0px');
+    for (const img of waiting) {
+      screen.observe(img);
+      below.observe(img);
+    }
+  })();
+
   // Lightbox: the photo grows from its place in the grid to the middle of the screen,
   // and shrinks back when the grey is clicked. It moves by scaling, so it stays smooth.
+  // The grid's copy shows at once; the full photo takes its place once it has loaded in full
   (() => {
     const page = document.querySelector('.page');
     const gallery = document.querySelector('.gallery');
@@ -79,6 +126,23 @@
     let tile = null;      // the open photo's link
     let returning = null; // the photo that is shrinking back into the grid
     let motion = null;
+
+    // Full photos, loaded and ready to draw. Loading starts as soon as a photo is pressed, or
+    // pointed at with a mouse, so it is often ready by the time the photo opens
+    const full = new Map();
+    const fetchFull = (link) => {
+      if (!full.has(link.href)) {
+        const image = new Image();
+        image.src = link.href;
+        full.set(link.href, image.decode().then(() => image, () => null));
+      }
+      return full.get(link.href);
+    };
+    gallery.addEventListener('pointerdown', (e) => { const link = e.target.closest('a'); if (link) fetchFull(link); });
+    gallery.addEventListener('pointerover', (e) => {
+      const link = e.target.closest('a');
+      if (link && e.pointerType === 'mouse') fetchFull(link);
+    });
 
     // Photos fade in as they load
     for (const img of gallery.querySelectorAll('img')) {
@@ -118,14 +182,23 @@
       if (returning) returning.style.visibility = '';
       returning = null;
       big.hidden = true;
+      big.removeAttribute('src');
+      big.style.backgroundImage = '';
     };
 
     const open = (link) => {
       settle();
       const img = link.querySelector('img');
       tile = link;
-      big.src = img.currentSrc || img.src;
+      // The grid's copy, already loaded, stays underneath, so nothing blank ever shows
+      // (A photo opened before its copy has loaded shows the full photo as it arrives)
+      const small = img.complete && img.naturalWidth ? img.currentSrc : '';
+      big.src = small || link.href;
+      big.style.backgroundImage = small ? `url("${small}")` : '';
       big.hidden = false;
+      fetchFull(link).then((image) => {
+        if (image && tile === link) big.src = image.src;
+      });
       setBox(middle(img));
       img.style.visibility = 'hidden';
       shade.classList.add('is-open');
