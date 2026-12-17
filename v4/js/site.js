@@ -161,7 +161,9 @@
     const root = document.documentElement;
     const shade = document.createElement('div');
     shade.className = 'sheet-shade';
-    document.body.prepend(shade);
+    // Inside the page, which is pinned to the screen and so stacks as one layer: from there the
+    // shade can sit under the header and footer, between them and the list
+    document.querySelector('.page').prepend(shade);
     const buttons = new Map();
     let current = '';
     const set = (name) => {
