@@ -839,6 +839,30 @@ html.theme-changing::view-transition-new(root) {
     border-radius: var(--join-corner) var(--pill-radius) var(--pill-radius) var(--join-corner);
   }
 
+  /* Their stand-ins while the page changes take the same shapes */
+  /* The menu button's pill is the button itself, so its stand-in doesn't grow */
+  html::view-transition-group(menu-toggle) {
+    margin: 0;
+    border-width: 0;
+    border-radius: var(--pill-radius) var(--join-corner) var(--join-corner) var(--pill-radius);
+  }
+
+  html::view-transition-group(theme-toggle) {
+    border-radius: var(--join-corner) var(--pill-radius) var(--pill-radius) var(--join-corner);
+  }
+
+  /* The menu's links have no pills of their own here: the menu is one panel, and it's
+     usually closed */
+  html::view-transition-group(nav-1),
+  html::view-transition-group(nav-2),
+  html::view-transition-group(nav-3),
+  html::view-transition-group(nav-4),
+  html::view-transition-group(nav-5),
+  html::view-transition-group(nav-6) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
   /* The whole pill takes taps, up to halfway across the gap */
   .theme-toggle::after {
     content: "";
@@ -1142,6 +1166,30 @@ html.is-changing #contact {
 
 html.is-changing .contact-toggle {
   view-transition-name: contact-toggle;
+}
+
+/* A named pill can't blur what's behind it, so while the page changes, the stand-in the
+   browser draws for each one does the blurring instead: grown to the pill's size and shape */
+::view-transition-group(nav-1),
+::view-transition-group(nav-2),
+::view-transition-group(nav-3),
+::view-transition-group(nav-4),
+::view-transition-group(nav-5),
+::view-transition-group(nav-6),
+::view-transition-group(menu-toggle),
+::view-transition-group(theme-toggle),
+::view-transition-group(contact),
+::view-transition-group(contact-toggle) {
+  /* The pill's sizes are measured in the bottom row's letters */
+  font-family: var(--font);
+  font-weight: var(--font-weight);
+  font-size: var(--font-size-body);
+  margin: calc(-1 * var(--pill-y)) calc(-1 * var(--pill-x));
+  border: solid transparent;
+  border-width: var(--pill-y) var(--pill-x);
+  border-radius: var(--pill-radius);
+  -webkit-backdrop-filter: var(--pill-blur);
+  backdrop-filter: var(--pill-blur);
 }
 
 /* Each theme label has its own name, so switching theme fades one out and the other in,
