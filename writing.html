@@ -20,6 +20,35 @@
       document.documentElement.dataset.theme = theme;
       document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#000000' : '#ffffff';
     })();
+    // Arriving without a page change (a reload, a typed address, a link from another site): the
+    // page stays hidden until its scripts have placed everything, then arrives the way it does
+    // after a page change. A page change already hides the new page while it settles
+    (() => {
+      const root = document.documentElement;
+      let ready = false;
+      let waiting = false;
+      const show = () => {
+        if (!waiting) return;
+        waiting = false;
+        root.classList.replace('is-waiting', 'is-arriving');
+      };
+      document.addEventListener('DOMContentLoaded', () => { ready = true; show(); });
+      root.addEventListener('animationend', (e) => {
+        if (e.target === document.body) root.classList.remove('is-arriving');
+      });
+      const arrive = () => {
+        waiting = true;
+        root.classList.add('is-waiting');
+        if (ready) show();
+        // Never left blank if a script is slow or fails
+        setTimeout(show, 1000);
+      };
+      if ('onpagereveal' in window) {
+        addEventListener('pagereveal', (e) => { if (!e.viewTransition) arrive(); }, { once: true });
+      } else {
+        arrive();
+      }
+    })();
   </script>
   <title>Writing · Osinachi Okpara</title>
   <meta name="description" content="Articles by Osinachi Okpara on AI, cloud infrastructure, DevOps, developer tools, and technology systems.">

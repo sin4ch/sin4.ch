@@ -1167,6 +1167,18 @@ html.theme-changing::view-transition-group(*) {
   from { opacity: 0; filter: var(--blur-out); }
 }
 
+/* Arriving without a page change (see the script at the top of each page): hidden until the
+   scripts have placed everything, then the page arrives as it does after a page change, without
+   waiting for an old page to leave. The body fades, not the whole page: a hidden page shows the
+   browser's own gray instead of the page's background */
+html.is-waiting body {
+  opacity: 0;
+}
+
+html.is-arriving body {
+  animation: page-in var(--time-in) var(--ease-arrive) both;
+}
+
 @keyframes page-out-plain {
   to { opacity: 0; }
 }
@@ -1181,6 +1193,10 @@ html.theme-changing::view-transition-group(*) {
   }
 
   ::view-transition-new(root) {
+    animation-name: page-in-plain;
+  }
+
+  html.is-arriving body {
     animation-name: page-in-plain;
   }
 
