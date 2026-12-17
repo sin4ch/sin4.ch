@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="Osinachi">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#ffffff">
+  <!-- Moving between pages animates (see css/base.css). This comes first, before the script
+       below and the style files, so Chrome sees it before it decides whether to animate -->
+  <style>@view-transition { navigation: auto; }</style>
   <script>
     // Theme: the saved choice, or else the device's setting. Set before the page is drawn,
     // so it never shows the wrong colors first

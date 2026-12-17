@@ -1082,10 +1082,9 @@ html.theme-changing::view-transition-new(root) {
 
 /* Moving between pages: the page leaves and arrives like the contact details do
    (blur and fade out, a short pause, then fade in while the blur clears).
-   The words in the header and footer are the same on every page, so they stay put. */
-@view-transition {
-  navigation: auto;
-}
+   The words in the header and footer are the same on every page, so they stay put.
+   The rule that turns this on is at the top of each page, not here: Chrome can decide before
+   this file has loaded, and then it skips the animation */
 
 /* The words in the header and footer stay still while the page changes; everything else,
    their pills included, leaves and arrives with the page. The names go on the words, not on
