@@ -24,25 +24,42 @@
       document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#000000' : '#ffffff';
     })();
     // Arriving without a page change (a reload, a typed address, a link from another site): the
-    // page stays hidden until its scripts have placed everything, then arrives the way it does
-    // after a page change. A page change already hides the new page while it settles
+    // page plays the second half of a page change. At first only the words in the header and
+    // footer show, as they do once the old page has gone; after the same pause, and once the
+    // scripts have placed everything, the rest arrives with the page change animation itself
     (() => {
       const root = document.documentElement;
       let ready = false;
-      let waiting = false;
-      const show = () => {
-        if (!waiting) return;
-        waiting = false;
-        root.classList.replace('is-waiting', 'is-arriving');
-      };
-      document.addEventListener('DOMContentLoaded', () => { ready = true; show(); });
+      let start = null;
+      document.addEventListener('DOMContentLoaded', () => {
+        ready = true;
+        if (start) start();
+      });
       root.addEventListener('animationend', (e) => {
-        if (e.target === document.body) root.classList.remove('is-arriving');
+        if (e.target === document.body) root.classList.remove('is-fading');
       });
       const arrive = () => {
-        waiting = true;
-        root.classList.add('is-waiting');
-        if (ready) show();
+        const shown = performance.now();
+        let done = false;
+        const show = () => {
+          if (done) return;
+          done = true;
+          if (!document.startViewTransition) {
+            // Browsers without it: the page fades in instead, two frames on, so that it has
+            // been drawn and the fade's first frames show
+            requestAnimationFrame(() => requestAnimationFrame(() => root.classList.replace('is-hidden', 'is-fading')));
+            return;
+          }
+          root.classList.add('is-arriving');
+          document.startViewTransition(() => root.classList.remove('is-waiting'))
+            .finished.finally(() => root.classList.remove('is-arriving'));
+        };
+        start = () => {
+          const pause = parseFloat(getComputedStyle(root).getPropertyValue('--time-gap')) * 1000 || 0;
+          setTimeout(show, Math.max(0, shown + pause - performance.now()));
+        };
+        root.classList.add(document.startViewTransition ? 'is-waiting' : 'is-hidden');
+        if (ready) start();
         // Never left blank if a script is slow or fails
         setTimeout(show, 1000);
       };

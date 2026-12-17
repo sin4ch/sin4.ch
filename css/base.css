@@ -1166,15 +1166,34 @@ html.theme-changing::view-transition-group(*) {
   from { opacity: 0; filter: var(--blur-out); }
 }
 
-/* Arriving without a page change (see the script at the top of each page): hidden until the
-   scripts have placed everything, then the page arrives as it does after a page change, without
-   waiting for an old page to leave. The body fades, not the whole page: a hidden page shows the
-   browser's own gray instead of the page's background */
+/* Arriving without a page change (see the script at the top of each page): the second half of
+   a page change. While it waits, only the words that stay still during a page change show */
 html.is-waiting body {
+  visibility: hidden;
+}
+
+html.is-waiting :is(.name a, .roles-text, .nav-text, .theme-to-dark, .theme-to-light, #contact .contact-text, .menu-bars, .contact-icon) {
+  visibility: visible;
+}
+
+/* The filter fades its visibility on phones; while waiting it hides at once */
+html.is-waiting .filter {
+  transition: none;
+}
+
+/* There's no old page to leave, so the page arrives as soon as the script starts it */
+html.is-arriving::view-transition-new(root) {
+  animation-delay: 0s;
+}
+
+/* Browsers without view transitions: the page stays hidden, then fades in while the blur
+   clears. The body fades, not the whole page: a hidden page shows the browser's own gray
+   instead of the page's background */
+html.is-hidden body {
   opacity: 0;
 }
 
-html.is-arriving body {
+html.is-fading body {
   animation: page-in var(--time-in) var(--ease-arrive) both;
 }
 
@@ -1195,7 +1214,7 @@ html.is-arriving body {
     animation-name: page-in-plain;
   }
 
-  html.is-arriving body {
+  html.is-fading body {
     animation-name: page-in-plain;
   }
 
