@@ -1,25 +1,26 @@
 // Pages with a filter: Projects, Speaking & Hosting and Writing
 (() => {
-  // The choices in each page's filter, named by the page's <body data-page>
+  // The choices in each page's filter, named by the page's <body data-page>. A choice other than
+  // the first shows in the address as ?sort=<value>, the same names as the first version of the site
   const FILTERS = {
     projects: [
-      { label: 'Date' },
-      { label: 'Stars', sort: (a, b) => b.dataset.stars - a.dataset.stars },
-      { label: 'Forks', sort: (a, b) => b.dataset.forks - a.dataset.forks },
+      { label: 'Date', value: 'date' },
+      { label: 'Stars', value: 'stars', sort: (a, b) => b.dataset.stars - a.dataset.stars },
+      { label: 'Forks', value: 'forks', sort: (a, b) => b.dataset.forks - a.dataset.forks },
     ],
     speaking: [
-      { label: 'All' },
-      { label: 'Favourites', match: (li) => 'favourite' in li.dataset, sort: (a, b) => a.dataset.favourite - b.dataset.favourite },
-      { label: 'Speaker', match: (li) => li.dataset.role === 'speaker' },
-      { label: 'Host', match: (li) => li.dataset.role === 'host' },
+      { label: 'All', value: 'all' },
+      { label: 'Favourites', value: 'favourite', match: (li) => 'favourite' in li.dataset, sort: (a, b) => a.dataset.favourite - b.dataset.favourite },
+      { label: 'Speaker', value: 'speaker', match: (li) => li.dataset.role === 'speaker' },
+      { label: 'Host', value: 'host', match: (li) => li.dataset.role === 'host' },
     ],
     writing: [
-      { label: 'All' },
-      { label: 'Opinion', match: (li) => li.dataset.tag === 'opinion' },
-      { label: 'Walkthrough', match: (li) => li.dataset.tag === 'walkthrough' },
-      { label: 'Explainer', match: (li) => li.dataset.tag === 'explainer' },
-      { label: 'Documentation', match: (li) => li.dataset.tag === 'documentation' },
-      { label: 'X post', match: (li) => li.dataset.tag === 'x-post' },
+      { label: 'All', value: 'all' },
+      { label: 'Opinion', value: 'opinion', match: (li) => li.dataset.tag === 'opinion' },
+      { label: 'Walkthrough', value: 'walkthrough', match: (li) => li.dataset.tag === 'walkthrough' },
+      { label: 'Explainer', value: 'explainer', match: (li) => li.dataset.tag === 'explainer' },
+      { label: 'Documentation', value: 'documentation', match: (li) => li.dataset.tag === 'documentation' },
+      { label: 'X post', value: 'x-post', match: (li) => li.dataset.tag === 'x-post' },
     ],
   }[document.body.dataset.page];
   if (!FILTERS) return;
@@ -87,10 +88,24 @@
       if (refocus) button.focus();
     };
 
-    const select = (i) => {
-      close(true);
+    // The choice in the address: none for the first choice, and an unknown one counts as none
+    const fromAddress = () => {
+      const value = (new URLSearchParams(location.search).get('sort') || '').toLowerCase();
+      return Math.max(0, FILTERS.findIndex((f) => f.value === value));
+    };
+    const address = (i) => {
+      const url = new URL(location.href);
+      if (i) url.searchParams.set('sort', FILTERS[i].value);
+      else url.searchParams.delete('sort');
+      return url;
+    };
+
+    // Each choice is a step in the browser's history, so Back returns to the one before
+    const select = (i, fromHistory = false) => {
+      close(!fromHistory);
       if (i === current) return;
       current = i;
+      if (!fromHistory) history.pushState(null, '', address(i));
       options.forEach((o, k) => o.setAttribute('aria-checked', String(k === i)));
       entries.classList.add('is-out');
       label.classList.add('is-out');
@@ -147,7 +162,12 @@
     const watch = new ResizeObserver(align);
     [theme, nav, footer].forEach((el) => el && watch.observe(el));
 
+    addEventListener('popstate', () => select(fromAddress(), true));
+
+    // Open on the choice in the address, at once, and tidy the address if it named none
+    current = fromAddress();
+    if (address(current).href !== location.href) history.replaceState(history.state, '', address(current));
     mark();
-    apply(FILTERS[0]);
+    apply(FILTERS[current]);
   })();
 })();
