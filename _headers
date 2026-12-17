@@ -7,6 +7,3 @@
 
 /fonts/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
-
-https://:worker.:subdomain.workers.dev/*
-  X-Robots-Tag: noindex
