@@ -221,13 +221,15 @@ a:focus-visible {
   text-decoration-color: currentColor;
 }
 
+/* Pinned to the screen rather than sized to it: when Chrome on Android scrolls its address bar
+   away, the screen grows and the footer follows its bottom edge, as the list behind it does */
 .page {
+  position: fixed;
+  inset: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   row-gap: calc(var(--edge) * 3);
-  height: 100vh;
-  height: 100svh;
   padding: var(--edge);
   padding-top: calc(var(--edge) + env(safe-area-inset-top, 0px));
   padding-bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px));
