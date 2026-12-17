@@ -280,16 +280,18 @@
     });
     contact.append(toggle, sheet);
     sheets.add('contact', toggle);
-    // The email shows in full where it fits beside the theme switch, else as "Email"
+    // Each detail shows in full where it fits beside the theme switch, else by its name: the email
+    // as "Email", LinkedIn as its logo and "LinkedIn". A name longer than the detail isn't used
     const theme = document.querySelector('.theme-toggle');
     const fits = () => {
       const reach = tokens.number('--pill-x-ratio') * parseFloat(getComputedStyle(toggle).fontSize);
       return toggle.getBoundingClientRect().left - reach - 8 >= theme.getBoundingClientRect().right + reach;
     };
     const showIcon = (i) => {
-      const [text, , logo] = items[i];
-      icon.innerHTML = logo ? `${logo} ${text}` : text;
-      if (!logo && narrow.matches && theme && !fits()) icon.textContent = 'Email';
+      const [text, , logo, name = 'Email'] = items[i];
+      const label = (t) => (logo ? `${logo} ${t}` : t);
+      icon.innerHTML = label(text);
+      if (name.length < text.length && narrow.matches && theme && !fits()) icon.innerHTML = label(name);
     };
     showIcon(index);
     document.fonts.ready.then(() => showIcon(index));
