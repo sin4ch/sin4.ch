@@ -543,6 +543,11 @@
     }
     // Pills that move on their own (the contact's details, the menus) are caught here
     setInterval(check, 250);
+    // The first checks set the gray at once instead of fading it in, so after a reload the
+    // pills keep the gray they had instead of going clear for a moment (see css/base.css)
+    const root = document.documentElement;
+    root.classList.add('is-settling');
     measure();
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-settling')));
   })();
 })();

@@ -1190,6 +1190,13 @@ html.is-waiting .filter {
   transition: none;
 }
 
+/* While the page first places its pills' gray (see js/site.js), the gray is set at once, not
+   faded in: a reloaded page keeps the gray the page before it showed */
+html.is-settling *::before,
+html.is-settling .roles-pill {
+  transition: none;
+}
+
 /* There's no old page to leave, so the page arrives as soon as the script starts it */
 html.is-arriving::view-transition-new(root) {
   animation-delay: 0s;
