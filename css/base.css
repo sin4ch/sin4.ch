@@ -227,15 +227,18 @@ a:focus-visible {
   inset: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* The last row is the footer's place: the footer itself is pinned apart (see .footer) */
+  grid-template-rows: auto minmax(0, 1fr) var(--footer-height, auto);
   row-gap: calc(var(--edge) * 3);
   padding: var(--edge);
   padding-top: calc(var(--edge) + env(safe-area-inset-top, 0px));
-  padding-bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px));
+  --page-bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: var(--page-bottom);
   padding-inline: var(--side);
   /* After a reload on Android, reaches down to where the usable window ended before, if the
      first frames cut it short (see js/site.js). Otherwise this is 0 */
-  bottom: min(0px, 100dvh - env(safe-area-inset-bottom, 0px) - var(--hold, 0px));
+  --page-reach: min(0px, 100dvh - env(safe-area-inset-bottom, 0px) - var(--hold, 0px));
+  bottom: var(--page-reach);
 }
 
 /* Header */
@@ -584,6 +587,18 @@ html.theme-changing::view-transition-new(root) {
   gap: calc(var(--edge) * 2);
 }
 
+/* The footer is pinned to the screen by its bottom edge, apart from the rest of the page. When
+   Chrome on Android slides its address bar away or back, it moves the page along with the bar
+   until the window has finished resizing, but it keeps whatever is pinned by its bottom edge
+   still. The footer sits where it would in the page, whose last row keeps its height (see
+   js/site.js) */
+.footer {
+  position: fixed;
+  left: var(--side);
+  right: var(--side);
+  bottom: calc(var(--page-bottom) + var(--page-reach));
+}
+
 /* Contact details, shown one at a time */
 /* Hidden copies of every detail, so the contact is always as wide as the longest one
    and the theme switch beside it stays still as they change */
@@ -788,7 +803,7 @@ html.theme-changing::view-transition-new(root) {
      so they sit about as far from the bottom as from the sides */
   .page {
     padding-top: calc(var(--gap-photo) + var(--pill-x-body) + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(var(--edge) - var(--pill-y-body) + env(safe-area-inset-bottom, 0px));
+    --page-bottom: calc(var(--edge) - var(--pill-y-body) + env(safe-area-inset-bottom, 0px));
   }
 
   .header {

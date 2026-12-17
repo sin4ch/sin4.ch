@@ -413,6 +413,17 @@
     });
   })();
 
+  // The footer is pinned to the screen apart from the page (see .footer in css/base.css), so the
+  // page's last row is kept as tall as the footer, and everything else stays where it was
+  (() => {
+    const page = document.querySelector('.page');
+    const footer = page && page.querySelector(':scope > .footer');
+    if (!footer) return;
+    const keep = () => page.style.setProperty('--footer-height', `${footer.getBoundingClientRect().height}px`);
+    keep();
+    new ResizeObserver(keep).observe(footer);
+  })();
+
   // Preloading: every other page is made ready in the background once this one has loaded, so
   // moving between pages is seamless. Browsers that can prerender a page draw it in full ahead
   // of time; others fetch it, so it's ready to draw

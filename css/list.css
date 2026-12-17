@@ -14,7 +14,6 @@
    words' pills frost it as it passes */
 .header,
 .footer {
-  position: relative;
   z-index: var(--z-chrome);
   /* Let scrolling pass through to the list; links still work */
   pointer-events: none;
