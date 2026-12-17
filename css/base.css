@@ -234,6 +234,9 @@ a:focus-visible {
   padding-top: calc(var(--edge) + env(safe-area-inset-top, 0px));
   padding-bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px));
   padding-inline: var(--side);
+  /* After a reload on Android, reaches down to where the usable window ended before, if the
+     first frames cut it short (see js/site.js). Otherwise this is 0 */
+  bottom: min(0px, 100dvh - env(safe-area-inset-bottom, 0px) - var(--hold, 0px));
 }
 
 /* Header */

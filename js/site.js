@@ -386,6 +386,33 @@
     addEventListener('pageshow', (e) => { if (e.persisted) resume(); });
   })();
 
+  // Chrome on Android draws the first frame of a reloaded page with the window cut short at the
+  // bottom, but still leaves room for the gesture bar there, so the bottom row sits too high
+  // until the window grows a frame later. The page remembers where the usable window ended
+  // (above the gesture bar) and, in a window of the same size, holds the page down to there
+  // for its first second (see .page in css/base.css)
+  (() => {
+    if (!document.querySelector('.page')) return;
+    const root = document.documentElement;
+    const STORE = 'window-end';
+    const size = () => `${innerWidth}x${outerHeight}`;
+    let was = null;
+    try { was = JSON.parse(sessionStorage.getItem(STORE)); } catch {}
+    if (was && was.size === size()) {
+      root.style.setProperty('--hold', `${was.end}px`);
+      setTimeout(() => root.style.removeProperty('--hold'), 1000);
+    }
+    addEventListener('pagehide', () => {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;height:100dvh;padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden';
+      root.append(probe);
+      const s = getComputedStyle(probe);
+      const end = parseFloat(s.height) - parseFloat(s.paddingBottom);
+      probe.remove();
+      try { sessionStorage.setItem(STORE, JSON.stringify({ size: size(), end })); } catch {}
+    });
+  })();
+
   // Preloading: every other page is made ready in the background once this one has loaded, so
   // moving between pages is seamless. Browsers that can prerender a page draw it in full ahead
   // of time; others fetch it, so it's ready to draw
