@@ -1172,8 +1172,17 @@ html.is-waiting body {
   visibility: hidden;
 }
 
-html.is-waiting :is(.name a, .roles-text, .nav-text, .theme-to-dark, .theme-to-light, #contact .contact-text, .menu-bars, .contact-icon) {
+html.is-waiting :is(.name a, .roles-text, .theme-to-dark, .theme-to-light, #contact .contact-text, .menu-bars, .contact-icon) {
   visibility: visible;
+}
+
+/* The menu's words show where they sit in the footer. On phones they're in the closed menu,
+   which hides them only by fading it out, and the arrival's snapshot of each word leaves
+   that fade out: so there they stay hidden */
+@media (min-width: 768px) {
+  html.is-waiting .nav-text {
+    visibility: visible;
+  }
 }
 
 /* The filter fades its visibility on phones; while waiting it hides at once */
