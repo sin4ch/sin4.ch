@@ -7,10 +7,7 @@
   <script>
     const route = location.pathname.toLowerCase().replace(/(.)\/$/, '$1');
     if (route !== location.pathname) location.replace(route + location.search);
-    else {
-      try { sessionStorage.setItem('not-found', '1'); } catch {}
-      location.replace('/');
-    }
+    else location.replace('/');
   </script>
 </head>
 <body>

@@ -21,22 +21,34 @@
       document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#000000' : '#ffffff';
     })();
   </script>
-  <meta name="robots" content="noindex">
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5ZPPHJKRHE"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-5ZPPHJKRHE');
+  </script>
   <title>Experience · Osinachi Okpara</title>
+  <meta name="description" content="Professional experience by Osinachi Okpara across software engineering, developer advocacy, technical writing, and community building.">
+  <link rel="canonical" href="https://sin4.ch/experience">
   <!-- Link previews: each page has its own image, 1200 by 630 -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Osinachi Okpara">
   <meta property="og:title" content="Experience · Osinachi Okpara">
-  <meta property="og:url" content="https://v2.sin4.ch/experience">
-  <meta property="og:image" content="https://v2.sin4.ch/assets/og/experience.png">
+  <meta property="og:description" content="Professional experience by Osinachi Okpara across software engineering, developer advocacy, technical writing, and community building.">
+  <meta property="og:url" content="https://sin4.ch/experience">
+  <meta property="og:image" content="https://sin4.ch/assets/og/experience.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Experience · Osinachi Okpara">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@sin4ch">
+  <meta name="twitter:creator" content="@sin4ch">
   <meta name="twitter:title" content="Experience · Osinachi Okpara">
-  <meta name="twitter:image" content="https://v2.sin4.ch/assets/og/experience.png">
+  <meta name="twitter:description" content="Professional experience by Osinachi Okpara across software engineering, developer advocacy, technical writing, and community building.">
+  <meta name="twitter:image" content="https://sin4.ch/assets/og/experience.png">
   <meta name="twitter:image:alt" content="Experience · Osinachi Okpara">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32x32.png">
@@ -51,7 +63,7 @@
 <body data-page="experience">
   <div class="page">
     <header class="header">
-      <h1 class="name"><a href="index.html">Osinachi Okpara</a><span class="name-path"> / <span class="name-page">Experience</span></span></h1>
+      <h1 class="name"><a href="/">Osinachi Okpara</a><span class="name-path"> / <span class="name-page">Experience</span></span></h1>
       <p class="roles"><span class="roles-text">Software Engineer. Developer Advocate. <a href="https://builder.aws.com/community/community-builders" target="_blank" rel="noopener">2x AWS Community Builder</a>.</span></p>
     </header>
 
@@ -75,12 +87,12 @@
     <footer class="footer">
       <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span class="menu-bars"></span></button>
       <nav class="nav" id="nav">
-        <a href="projects.html"><span class="nav-text">Projects</span></a>
-        <a href="opensource.html"><span class="nav-text">Open Source</span></a>
-        <a href="writing.html"><span class="nav-text">Writing</span></a>
-        <a href="speaking.html"><span class="nav-text">Speaking &amp; Hosting</span></a>
-        <a href="gallery.html"><span class="nav-text">Gallery</span></a>
-        <a href="experience.html" aria-current="page"><span class="nav-text">Experience</span></a>
+        <a href="/projects"><span class="nav-text">Projects</span></a>
+        <a href="/opensource"><span class="nav-text">Open Source</span></a>
+        <a href="/writing"><span class="nav-text">Writing</span></a>
+        <a href="/speaking"><span class="nav-text">Speaking &amp; Hosting</span></a>
+        <a href="/gallery"><span class="nav-text">Gallery</span></a>
+        <a href="/experience" aria-current="page"><span class="nav-text">Experience</span></a>
       </nav>
       <button class="theme-toggle" type="button"><span class="theme-to-dark">Dark</span><span class="theme-to-light">Light</span></button>
       <div class="contact">

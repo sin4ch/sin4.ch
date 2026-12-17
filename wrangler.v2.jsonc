@@ -1,12 +1,13 @@
-// The redesigned site (the v4/ folder), served at v2.sin4.ch as its own Worker.
+// A preview of the site, served at v2.sin4.ch as its own Worker.
 // Deploy from this branch with: bunx wrangler deploy -c wrangler.v2.jsonc
 // The main site keeps using wrangler.jsonc.
 {
   "name": "sin4ch-v2",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./v4",
-    "html_handling": "auto-trailing-slash"
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
   },
   "routes": [{ "pattern": "v2.sin4.ch", "custom_domain": true }]
 }

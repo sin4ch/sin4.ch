@@ -1,11 +1,8 @@
 .*
-_src/
-scripts/
 node_modules/
 dist/
 coverage/
 playwright-report/
 test-results/
 AGENTS.md
-wrangler.jsonc
-wrangler.v2.jsonc
+wrangler*.jsonc
