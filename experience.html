@@ -50,9 +50,9 @@
             requestAnimationFrame(() => requestAnimationFrame(() => root.classList.replace('is-hidden', 'is-fading')));
             return;
           }
-          root.classList.add('is-arriving');
+          root.classList.add('is-arriving', 'is-changing');
           document.startViewTransition(() => root.classList.remove('is-waiting'))
-            .finished.finally(() => root.classList.remove('is-arriving'));
+            .finished.finally(() => root.classList.remove('is-arriving', 'is-changing'));
         };
         start = () => {
           const pause = parseFloat(getComputedStyle(root).getPropertyValue('--time-gap')) * 1000 || 0;
@@ -68,6 +68,20 @@
       } else {
         arrive();
       }
+      // While the page changes, the bottom row's pills hold still with their words: they get
+      // their names on the old page just before it's captured, and on the new page until the
+      // change ends (see css/base.css)
+      addEventListener('pageswap', (e) => {
+        if (e.viewTransition) root.classList.add('is-changing');
+      });
+      addEventListener('pageshow', (e) => {
+        if (e.persisted) root.classList.remove('is-changing');
+      });
+      addEventListener('pagereveal', (e) => {
+        if (!e.viewTransition) return;
+        root.classList.add('is-changing');
+        e.viewTransition.finished.finally(() => root.classList.remove('is-changing'));
+      });
     })();
   </script>
   <title>Experience · Osinachi Okpara</title>
@@ -100,6 +114,9 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/list.css">
   <link rel="stylesheet" href="css/experience.css">
+  <script src="js/tokens.js" defer blocking="render"></script>
+  <script src="js/list.js" defer blocking="render"></script>
+  <script src="js/site.js" defer blocking="render"></script>
 </head>
 <body data-page="experience">
   <div class="page">
@@ -141,9 +158,5 @@
       </div>
     </footer>
   </div>
-
-  <script src="js/tokens.js" defer></script>
-  <script src="js/list.js" defer></script>
-  <script src="js/site.js" defer></script>
 </body>
 </html>

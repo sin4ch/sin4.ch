@@ -224,8 +224,13 @@
     // Put contact detail i into a link
     const render = (el, i) => {
       const [text, href, icon, name] = items[i];
-      // The text sits in its own span, so it can blur without its pill (see .contact-text)
-      el.innerHTML = `<span class="contact-text">${icon ? `${icon} ${text}` : text}</span>`;
+      // The text sits in its own span, so it can blur without its pill (see .contact-text). The
+      // span stays and only its words change: replacing it during a page change would end the
+      // change at once
+      const words = icon ? `${icon} ${text}` : text;
+      const span = el.querySelector(':scope > .contact-text');
+      if (span) span.innerHTML = words;
+      else el.innerHTML = `<span class="contact-text">${words}</span>`;
       el.href = href;
       if (name) el.setAttribute('aria-label', `${name}: ${text}`);
       else el.removeAttribute('aria-label');

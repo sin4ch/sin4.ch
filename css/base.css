@@ -1086,9 +1086,9 @@ html.theme-changing::view-transition-new(root) {
    The rule that turns this on is at the top of each page, not here: Chrome can decide before
    this file has loaded, and then it skips the animation */
 
-/* The words in the header and footer stay still while the page changes; everything else,
-   their pills included, leaves and arrives with the page. The names go on the words, not on
-   the pills' own elements, because a name would stop a pill blurring what's behind it */
+/* The words in the header stay still while the page changes; everything else, their pills
+   included, leaves and arrives with the page. The names go on the words, not on the pills' own
+   elements, because a name would stop a pill blurring what's behind it */
 .name a {
   view-transition-name: name;
 }
@@ -1098,50 +1098,57 @@ html.theme-changing::view-transition-new(root) {
   view-transition-name: roles;
 }
 
-.nav a:nth-child(1) .nav-text {
+/* The bottom row stays still, pills and all. Its pills get their names only while the page
+   changes or arrives (see the script at the top of each page), so the rest of the time they
+   blur what passes behind them */
+html.is-changing .nav a:nth-child(1) {
   view-transition-name: nav-1;
 }
 
-.nav a:nth-child(2) .nav-text {
+html.is-changing .nav a:nth-child(2) {
   view-transition-name: nav-2;
 }
 
-.nav a:nth-child(3) .nav-text {
+html.is-changing .nav a:nth-child(3) {
   view-transition-name: nav-3;
 }
 
-.nav a:nth-child(4) .nav-text {
+html.is-changing .nav a:nth-child(4) {
   view-transition-name: nav-4;
 }
 
-.nav a:nth-child(5) .nav-text {
+html.is-changing .nav a:nth-child(5) {
   view-transition-name: nav-5;
 }
 
-.nav a:nth-child(6) .nav-text {
+html.is-changing .nav a:nth-child(6) {
   view-transition-name: nav-6;
 }
 
-/* Each label has its own name, so switching theme fades one out and the other in, instead of
-   stretching one into the other (they're different widths) */
+html.is-changing .menu-toggle {
+  view-transition-name: menu-toggle;
+}
+
+html.is-changing .theme-toggle {
+  view-transition-name: theme-toggle;
+}
+
+html.is-changing #contact {
+  view-transition-name: contact;
+}
+
+html.is-changing .contact-toggle {
+  view-transition-name: contact-toggle;
+}
+
+/* Each theme label has its own name, so switching theme fades one out and the other in,
+   instead of stretching one into the other (they're different widths) */
 .theme-to-dark {
   view-transition-name: theme-to-dark;
 }
 
 .theme-to-light {
   view-transition-name: theme-to-light;
-}
-
-#contact .contact-text {
-  view-transition-name: contact;
-}
-
-.menu-bars {
-  view-transition-name: menu-bars;
-}
-
-.contact-icon {
-  view-transition-name: contact-icon;
 }
 
 /* Switching theme: the words fade along with the rest */
@@ -1167,22 +1174,15 @@ html.theme-changing::view-transition-group(*) {
 }
 
 /* Arriving without a page change (see the script at the top of each page): the second half of
-   a page change. While it waits, only the words that stay still during a page change show */
+   a page change. While it waits, only what stays still during a page change shows: the words
+   in the header and the whole bottom row. Parts hidden on their own, such as the closed menu,
+   stay hidden */
 html.is-waiting body {
   visibility: hidden;
 }
 
-html.is-waiting :is(.name a, .roles-text, .theme-to-dark, .theme-to-light, #contact .contact-text, .menu-bars, .contact-icon) {
+html.is-waiting :is(.name a, .roles-text, .footer) {
   visibility: visible;
-}
-
-/* The menu's words show where they sit in the footer. On phones they're in the closed menu,
-   which hides them only by fading it out, and the arrival's snapshot of each word leaves
-   that fade out: so there they stay hidden */
-@media (min-width: 768px) {
-  html.is-waiting .nav-text {
-    visibility: visible;
-  }
 }
 
 /* The filter fades its visibility on phones; while waiting it hides at once */
