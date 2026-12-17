@@ -119,6 +119,9 @@
     const gallery = document.querySelector('.gallery');
     const shade = document.querySelector('.lightbox-shade');
     const big = document.querySelector('.lightbox-photo');
+    // Everything on the page but the lightbox, kept out of reach while a photo is open
+    const rest = page.querySelectorAll(':scope > .header, :scope > .stage, :scope > .footer');
+    const reach = (on) => rest.forEach((el) => { el.inert = !on; });
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const EDGE = tokens.number('--edge');
     const RADIUS = tokens.number('--radius-photo');
@@ -181,6 +184,7 @@
       motion = null;
       if (returning) returning.style.visibility = '';
       returning = null;
+      page.classList.remove('is-photo');
       big.hidden = true;
       big.removeAttribute('src');
       big.style.backgroundImage = '';
@@ -202,7 +206,9 @@
       setBox(middle(img));
       img.style.visibility = 'hidden';
       shade.classList.add('is-open');
-      page.inert = true;
+      // The header and footer fade out (see css/gallery.css)
+      page.classList.add('is-photo', 'is-viewing');
+      reach(false);
       shade.focus({ preventScroll: true });
       if (reduceMotion.matches) return;
       motion = big.animate([onto(img), flat], { duration: tokens.ms('--time-photo-open'), easing: tokens.raw('--ease-arrive') });
@@ -214,7 +220,8 @@
       const img = link.querySelector('img');
       tile = null;
       shade.classList.remove('is-open');
-      page.inert = false;
+      page.classList.remove('is-viewing');
+      reach(true);
       link.focus({ preventScroll: true });
       returning = img;
       if (reduceMotion.matches) return settle();

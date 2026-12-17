@@ -117,7 +117,6 @@
   --z-behind: -1;
   --z-list: 0;
   --z-chrome: 1;
-  --z-lightbox: 10;
 
   /* Motion. Things leave by blurring and fading out, pause, then arrive by fading in while the
      blur clears. The scripts read these too (see js/tokens.js) */

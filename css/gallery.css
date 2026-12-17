@@ -56,11 +56,12 @@
   filter: blur(0);
 }
 
-/* Lightbox: the page frosts over behind the open photo; clicking it closes it */
+/* Lightbox: the page frosts over behind the open photo; clicking it closes it. The shade and the
+   photo sit under the header and footer, so the photo grows out from under their pills */
 .lightbox-shade {
   position: fixed;
   inset: 0;
-  z-index: var(--z-lightbox);
+  z-index: var(--z-chrome);
   border: 0;
   /* The same frosted glass as the contact sheet */
   background: var(--frost);
@@ -83,7 +84,7 @@
 
 .lightbox-photo {
   position: fixed;
-  z-index: calc(var(--z-lightbox) + 1);
+  z-index: var(--z-chrome);
   transform-origin: 0 0;
   border-radius: var(--radius-photo);
   object-fit: contain;
@@ -91,6 +92,25 @@
      the photo's shape, so the copy fills it exactly */
   background-size: 100% 100%;
   background-repeat: no-repeat;
+}
+
+/* While a photo is open, the header and footer fade out as it grows, and fade back in as it
+   shrinks back into place. While they fade, their pills can't blur what's behind them, so
+   until the photo is back in place, the gray of each pill with something behind it is solid */
+.header,
+.footer {
+  transition: opacity var(--time-photo-close) var(--ease-return);
+}
+
+.page.is-viewing > .header,
+.page.is-viewing > .footer {
+  opacity: 0;
+  transition: opacity calc(var(--time-photo-open) - var(--time-pill-gray-in)) ease var(--time-pill-gray-in);
+}
+
+.page.is-photo .is-over::before,
+.page.is-photo .roles-pill.is-over {
+  --pill-fill: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
