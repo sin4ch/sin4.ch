@@ -15,10 +15,22 @@
       roles.classList.remove('is-crowded');
       roles.classList.toggle('is-crowded', roles.getBoundingClientRect().top >= name.getBoundingClientRect().bottom);
     };
+    // On Android, Chrome's address bar slides away as the list scrolls, and the window grows to
+    // fill its place. The space is measured as if the bar were showing, so the list doesn't shift
+    // each time the bar comes or goes
+    const probe = (height) => {
+      const el = document.createElement('div');
+      el.style.cssText = `position:fixed;top:0;width:0;height:${height};visibility:hidden;pointer-events:none`;
+      document.body.append(el);
+      return el;
+    };
+    const small = probe('100svh');
+    const now = probe('100dvh');
     const place = () => {
       fit();
       const r = stage.getBoundingClientRect();
-      const inset = r.height * (1 - tokens.number('--photo-frame')) / 2;
+      const grown = Math.max(0, now.getBoundingClientRect().height - small.getBoundingClientRect().height);
+      const inset = (r.height - grown) * (1 - tokens.number('--photo-frame')) / 2;
       list.style.paddingTop = `${r.top + inset}px`;
       list.style.paddingBottom = `${window.innerHeight - r.bottom + inset}px`;
       // The years stop under the name: their pills sit as far below the name's pill as the menu
