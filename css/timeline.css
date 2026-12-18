@@ -1,0 +1,332 @@
+.scroller {
+  scroll-timeline: --travel block;
+}
+
+.timeline {
+  --rail-x: 52px;
+  --lane-gap: 11px;
+  --curve: 30px;
+  --photo-height: 240px;
+}
+
+.timeline-lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  transition: opacity var(--time-in) var(--ease-arrive);
+}
+
+.timeline-lines:has(~ .is-out) {
+  opacity: 0;
+  transition: opacity var(--time-out) ease-in;
+}
+
+.timeline-rail,
+.timeline-branch {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
+
+.timeline-dot {
+  r: 5px;
+  fill: var(--text);
+  stroke: var(--bg);
+  stroke-width: 3px;
+  transition: r var(--time-menu-in) var(--ease-arrive);
+}
+
+.timeline-dot.is-role {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-width: 2px;
+}
+
+.timeline-dot.is-pointed-at {
+  r: 8px;
+}
+
+.timeline-dot.is-now {
+  r: 5px;
+  animation: timeline-now 2.4s var(--ease-arrive) infinite;
+}
+
+@keyframes timeline-now {
+  from { stroke: rgba(var(--text-rgb), 0.35); stroke-width: 0; }
+  to { stroke: rgba(var(--text-rgb), 0); stroke-width: 26px; }
+}
+
+.timeline-veil {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 60px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.timeline-veil::before,
+.timeline-veil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.timeline-veil::before {
+  --veil: color-mix(in srgb, var(--bg) 78%, transparent);
+  display: none;
+  background: linear-gradient(to bottom, transparent, var(--veil) 160px);
+}
+
+.timeline-veil::after {
+  background: linear-gradient(to bottom, transparent, var(--bg) 160px);
+  inset-block: -160px 0;
+  animation: timeline-draw-down 1.6s var(--ease-return) calc(var(--time-out) + var(--time-gap)) both;
+}
+
+html.is-waiting .timeline-veil::after {
+  animation: none;
+}
+
+@keyframes timeline-draw-down {
+  to { transform: translateY(100%); }
+}
+
+@keyframes timeline-travel-down {
+  from { transform: translateY(30%); }
+  to { transform: translateY(100%); }
+}
+
+.timeline li {
+  word-spacing: normal;
+}
+
+.timeline .sep {
+  margin-inline: 0.1em;
+}
+
+.timeline-title,
+.timeline-org {
+  color: var(--text);
+}
+
+.timeline-before-org {
+  display: none;
+}
+
+.timeline-title {
+  display: block;
+  text-wrap-style: pretty;
+}
+
+.timeline-logo {
+  width: 1cap;
+  height: 1cap;
+  margin-right: 0.3em;
+  vertical-align: baseline;
+  border-radius: calc(1cap / 6);
+  object-fit: contain;
+}
+
+.timeline-photo {
+  display: block;
+  width: min(100%, var(--photo-height) * var(--photo-ratio));
+  height: auto;
+  margin-top: 0.6em;
+  border-radius: var(--radius-photo);
+}
+
+@supports (animation-timeline: view()) {
+  .timeline-veil::before {
+    display: block;
+    animation: timeline-travel-down linear both;
+    animation-timeline: --travel;
+  }
+
+  .timeline li {
+    animation: page-in linear both;
+    animation-timeline: view(block);
+    animation-range: entry 0% cover 18%;
+  }
+}
+
+@media (max-width: 767px) {
+  .timeline {
+    padding-left: 76px;
+  }
+
+  .timeline-role .sep {
+    display: none;
+  }
+
+  .timeline-duration {
+    display: block;
+  }
+}
+
+@media (min-width: 768px) {
+  .scroller {
+    overflow: auto hidden;
+    scroll-timeline-axis: inline;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .scroller.is-too-tall {
+    overflow-y: auto;
+  }
+
+  .scroller.is-dragged {
+    cursor: grabbing;
+  }
+
+  .scroller.is-dragged a {
+    pointer-events: none;
+  }
+
+  .timeline {
+    --lane-gap: 50px;
+    --curve: 56px;
+    --lanes-gap: 0px;
+    --rail-gap: 26px;
+    --years-height: 52px;
+    --column-min: 260px;
+    --column-max: 330px;
+    --column-gap: 32px;
+    --empty-month: 72px;
+    --empty-first-month: 104px;
+    --role-month: 120px;
+    --empty-year: 120px;
+    --dot-gap: 17px;
+    --photo-height: 170px;
+    position: relative;
+    height: 100%;
+    padding: 0 !important;
+    text-box: normal;
+  }
+
+  .timeline .entries-group {
+    position: absolute;
+    margin: 0;
+  }
+
+  .timeline .entries-group:not([hidden]) {
+    display: block;
+  }
+
+  .timeline .entries-list {
+    margin: 0;
+  }
+
+  .timeline .entries-year {
+    left: var(--side);
+    top: 0;
+    margin: 0;
+  }
+
+  .timeline-month {
+    position: absolute;
+    top: 0;
+    white-space: nowrap;
+  }
+
+  .timeline .entries-list li {
+    position: absolute;
+    margin: 0 !important;
+  }
+
+  .timeline .entries-list li[data-kind="experience"] {
+    white-space: nowrap;
+    animation: none;
+  }
+
+  .timeline-role {
+    position: sticky;
+    left: calc(var(--side) - 6px);
+    width: max-content;
+    margin-left: -6px;
+    padding-inline: 6px;
+    background: var(--bg);
+    transform: translateY(calc(-100% - 8px));
+  }
+
+  .timeline-role .timeline-title {
+    display: inline;
+  }
+
+  .timeline-role .timeline-before-org {
+    display: inline;
+  }
+
+  .timeline .has-photo-beside {
+    min-height: var(--photo-height);
+    padding-left: var(--photo-room);
+  }
+
+  .has-photo-beside .timeline-photo {
+    position: absolute;
+    left: 0;
+    top: 0.3em;
+    margin: 0;
+  }
+
+  .timeline-veil {
+    inset: 0 0 auto 0;
+    width: auto;
+  }
+
+  .timeline-veil::before {
+    background: linear-gradient(to left, transparent, var(--veil) 320px);
+    animation-name: timeline-travel-left;
+  }
+
+  .timeline-veil::after {
+    background: linear-gradient(to left, transparent, var(--bg) 320px);
+    inset: 0 -320px 0 0;
+    animation-name: timeline-draw-left;
+  }
+
+  @keyframes timeline-draw-left {
+    to { transform: translateX(-100%); }
+  }
+
+  @keyframes timeline-travel-left {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(-30%); }
+  }
+
+  @supports (animation-timeline: view()) {
+    .timeline li {
+      animation-name: timeline-pass-by;
+      animation-timeline: view(inline);
+      animation-range: cover;
+    }
+  }
+}
+
+@media (min-width: 768px) and (min-height: 760px) {
+  .timeline {
+    --lanes-gap: 20px;
+  }
+}
+
+@keyframes timeline-pass-by {
+  0%, 100% { opacity: 0; filter: var(--blur-out); }
+  16%, 86% { opacity: 1; filter: blur(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline li,
+  .timeline-dot.is-now,
+  .timeline-veil::after {
+    animation: none;
+  }
+
+  .timeline-veil::after {
+    display: none;
+  }
+}

@@ -1,3 +1,4 @@
+- After changing a list on any page, run `bun scripts/timeline.js`.
 - After changing a page, run `bun scripts/sitemap.js`.
 - After adding gallery photos, run `uv run --with pillow python scripts/gallery_thumbs.py`.
 - Every push to `master` goes live.

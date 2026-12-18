@@ -1,7 +1,7 @@
 window.pages = (() => {
   const SLOWEST_SWAP_MS = 1500;
   const MAX_KEPT_VISITS = 12;
-  const SCROLL_POSITIONS_STORE = 'list-tops';
+  const SCROLL_POSITIONS_STORE = 'scroll-positions';
   const PARTS_ON_EVERY_PAGE = '.header, .footer, .sheet-shade';
   const HEAD_TAGS_OF_A_PAGE = 'meta[name="description"], meta[property], meta[name^="twitter:"], link[rel="canonical"]';
 
@@ -135,13 +135,17 @@ window.pages = (() => {
   try { scrollPositions = JSON.parse(sessionStorage.getItem(SCROLL_POSITIONS_STORE)) || {}; } catch {}
 
   const saveScrollPosition = () => {
-    scrollPositions[current.key] = scroller()?.scrollTop || 0;
+    const list = scroller();
+    scrollPositions[current.key] = { top: list?.scrollTop || 0, left: list?.scrollLeft || 0 };
     try { sessionStorage.setItem(SCROLL_POSITIONS_STORE, JSON.stringify(scrollPositions)); } catch {}
   };
 
   const restoreScrollPosition = () => {
     const list = scroller();
-    if (list) list.scrollTop = scrollPositions[current.key] || 0;
+    if (!list) return;
+    const saved = scrollPositions[current.key];
+    list.scrollTop = saved?.top || 0;
+    if (saved) list.scrollLeft = saved.left;
   };
 
   const addTitleAnnouncer = () => {

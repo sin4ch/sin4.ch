@@ -252,6 +252,43 @@ a:focus-visible {
   color: var(--text);
 }
 
+.nav-timeline {
+  position: relative;
+}
+
+.nav-timeline .nav-text::after {
+  content: "";
+  position: absolute;
+  background: var(--line-color);
+}
+
+.nav-icon {
+  height: 1cap;
+  width: auto;
+  margin-right: 0.35em;
+}
+
+@media (min-width: 768px) {
+  .nav-timeline {
+    margin-left: 20px;
+  }
+
+  .nav-timeline .nav-text::after {
+    left: -24px;
+    top: 0;
+    bottom: calc(var(--tail-ratio) * -1em);
+    width: 1px;
+  }
+
+  .nav-timeline.starts-a-line {
+    margin-left: 0;
+  }
+
+  .nav-timeline.starts-a-line .nav-text::after {
+    display: none;
+  }
+}
+
 .theme-toggle {
   padding: 0;
   border: 0;
@@ -830,6 +867,15 @@ html.theme-changing::view-transition-new(root) {
     -webkit-tap-highlight-color: transparent;
   }
 
+  .nav-timeline {
+    margin-top: calc(2 * var(--pill-y) + 1px);
+  }
+
+  .nav-timeline .nav-text::after {
+    inset: calc(-1 * var(--pill-y) - 1px) var(--pill-y) auto;
+    height: 1px;
+  }
+
   .nav a:focus-visible {
     outline: none;
     background: rgba(var(--text-rgb), 0.06);
@@ -985,6 +1031,11 @@ html:is(.is-changing, .is-arriving) .nav a:nth-child(5) {
 html:is(.is-changing, .is-arriving) .nav a:nth-child(6) {
   --words: nav-6;
   --pill: nav-pill-6;
+}
+
+html:is(.is-changing, .is-arriving) .nav a:nth-child(7) {
+  --words: nav-7;
+  --pill: nav-pill-7;
 }
 
 @media (min-width: 768px) {

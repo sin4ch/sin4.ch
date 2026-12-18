@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Osinachi">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#ffffff">
+  <script>
+    (function setThemeBeforeFirstDraw() {
+      let theme = null;
+      try { theme = localStorage.getItem('theme'); } catch {}
+      if (theme !== 'dark' && theme !== 'light') {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#000000' : '#ffffff';
+    })();
+    (function playArrival() {
+      const LONGEST_WAIT_MS = 1000;
+      const root = document.documentElement;
+      const canTransition = !!document.startViewTransition;
+      let scriptsAreDone = false;
+      let showAfterPause = null;
+      document.addEventListener('DOMContentLoaded', () => {
+        scriptsAreDone = true;
+        showAfterPause?.();
+      });
+      root.addEventListener('animationend', (e) => {
+        if (e.target === document.body) root.classList.remove('is-fading');
+      });
+
+      const fadeInOnceDrawnHidden = () =>
+        requestAnimationFrame(() => requestAnimationFrame(() => root.classList.replace('is-hidden', 'is-fading')));
+      const transitionIn = () => {
+        const anotherPageWasOpened = !root.classList.contains('is-waiting');
+        if (anotherPageWasOpened) return;
+        root.classList.add('is-arriving');
+        document.startViewTransition(() => root.classList.remove('is-waiting'))
+          .finished.finally(() => root.classList.remove('is-arriving'));
+      };
+
+      const arrive = () => {
+        const arrivedAt = performance.now();
+        let shown = false;
+        const show = () => {
+          if (shown) return;
+          shown = true;
+          if (canTransition) transitionIn();
+          else fadeInOnceDrawnHidden();
+        };
+        showAfterPause = () => {
+          const pause = parseFloat(getComputedStyle(root).getPropertyValue('--time-gap')) * 1000 || 0;
+          setTimeout(show, Math.max(0, arrivedAt + pause - performance.now()));
+        };
+        root.classList.add(canTransition ? 'is-waiting' : 'is-hidden');
+        if (scriptsAreDone) showAfterPause();
+        setTimeout(show, LONGEST_WAIT_MS);
+      };
+      if ('onpagereveal' in window) addEventListener('pagereveal', arrive, { once: true });
+      else arrive();
+    })();
+  </script>
+  <title>Timeline · Osinachi Okpara</title>
+  <meta name="description" content="Every job, talk, article, project and open-source contribution by Osinachi Okpara, on one timeline.">
+  <link rel="canonical" href="https://sin4.ch/timeline">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Osinachi Okpara">
+  <meta property="og:title" content="Timeline · Osinachi Okpara">
+  <meta property="og:description" content="Every job, talk, article, project and open-source contribution by Osinachi Okpara, on one timeline.">
+  <meta property="og:url" content="https://sin4.ch/timeline">
+  <meta property="og:image" content="https://sin4.ch/assets/og/timeline.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Timeline · Osinachi Okpara">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@sin4ch">
+  <meta name="twitter:creator" content="@sin4ch">
+  <meta name="twitter:title" content="Timeline · Osinachi Okpara">
+  <meta name="twitter:description" content="Every job, talk, article, project and open-source contribution by Osinachi Okpara, on one timeline.">
+  <meta name="twitter:image" content="https://sin4.ch/assets/og/timeline.png">
+  <meta name="twitter:image:alt" content="Timeline · Osinachi Okpara">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon-192x192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="fonts/allo-round.294765afaf.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/list.css">
+  <link rel="stylesheet" href="css/years.css">
+  <link rel="stylesheet" href="css/filter.css">
+  <link rel="stylesheet" href="css/timeline.css">
+  <script src="js/tokens.js" defer blocking="render"></script>
+  <script src="js/pages.js" defer blocking="render"></script>
+  <script src="js/filter.js" defer blocking="render"></script>
+  <script src="js/list.js" defer blocking="render"></script>
+  <script src="js/timeline.js" defer blocking="render"></script>
+  <script src="js/site.js" defer blocking="render"></script>
+</head>
+<body data-page="timeline">
+  <div class="page">
+    <header class="header">
+      <h1 class="name"><a href="/">Osinachi Okpara</a><span class="name-path"> / <span class="name-page">Timeline</span></span></h1>
+      <p class="roles"><span class="roles-text">Software Engineer. Developer Advocate. <a href="https://builder.aws.com/community/community-builders" target="_blank" rel="noopener">2x AWS Community Builder</a>.</span></p>
+    </header>
+
+    <main class="stage">
+      <div class="scroller" tabindex="-1">
+      <div class="entries timeline">
+        <section class="entries-group">
+          <h2 class="entries-year">2026</h2>
+          <ul class="entries-list">
+            <li data-kind="milestone" data-date="2026-12-17"><a class="timeline-title" href="https://github.com/sin4ch/sin4.ch" target="_blank" rel="noopener">sin4.ch, redesigned</a> <span class="timeline-detail"><time datetime="2026-12-17">Dec 17</time> <span class="sep">·</span> Website</span></li>
+            <li data-kind="writing" data-date="2026-11-30"><a class="timeline-title" href="https://x.com/sin4ch/status/2127478821498569086?s=20" target="_blank" rel="noopener">Steering Engineering: The Evolution of Prompt Engineering</a> <span class="timeline-detail"><time datetime="2026-11-30">Nov 30</time> <span class="sep">·</span> Opinion</span></li>
+            <li data-kind="projects" data-date="2026-08-26"><a class="timeline-title" href="https://github.com/sin4ch/MetaEdit" target="_blank" rel="noopener">MetaEdit</a> <span class="timeline-detail"><time datetime="2026-08-26">Aug 26</time> <span class="sep">·</span> Project</span></li>
+            <li data-kind="projects" data-date="2026-08-23"><a class="timeline-title" href="https://github.com/sin4ch/odyssey_landing_page" target="_blank" rel="noopener">Odyssey Hero Recreation</a> <span class="timeline-detail"><time datetime="2026-08-23">Aug 23</time> <span class="sep">·</span> Project</span></li>
+            <li data-kind="projects" data-date="2026-07-24"><a class="timeline-title" href="https://github.com/sin4ch/visitors-now-design" target="_blank" rel="noopener">Visitors.now Hero Recreation</a> <span class="timeline-detail"><time datetime="2026-07-24">Jul 24</time> <span class="sep">·</span> Project</span></li>
+            <li data-kind="projects" data-date="2026-07-18"><a class="timeline-title" href="https://github.com/sin4ch/clothing-app" target="_blank" rel="noopener">Clothing App</a> <span class="timeline-detail"><time datetime="2026-07-18">Jul 18</time> <span class="sep">·</span> Project</span></li>
+            <li data-kind="speaking" data-date="2026-07"><span class="timeline-title">General Panel Session</span> <span class="timeline-detail"><time datetime="2026-07">Jul</time> <span class="sep">·</span> Host <span class="sep">·</span> APIConf Lagos 2026</span></li>
+            <li data-kind="milestone" data-date="2026-06-11"><span class="timeline-title">One With AI 2026</span> <span class="timeline-detail"><time datetime="2026-06-11">Jun 11</time> <span class="sep">·</span> Event <span class="sep">·</span> Arthurite x AWS</span><img class="timeline-photo" src="gallery/05097f36f2-480.webp" alt="" width="1920" height="1282" style="--photo-ratio: 1.498" loading="lazy" decoding="async"></li>
+            <li data-kind="milestone" data-date="2026-04-25"><a class="timeline-title" href="https://luma.com/ngp1drm0" target="_blank" rel="noopener">Café Cursor Lagos</a> <span class="timeline-detail"><time datetime="2026-04-25">Apr 25</time> <span class="sep">·</span> Event</span><img class="timeline-photo" src="gallery/46d5492497-480.webp" alt="" width="1440" height="1920" style="--photo-ratio: 0.750" loading="lazy" decoding="async"></li>
+            <li data-kind="speaking" data-date="2026-04-17"><a class="timeline-title" href="https://3mttedostate.substack.com/i/196139996/community-highlights" target="_blank" rel="noopener">The Audacity to Win in Tech</a> <span class="timeline-detail"><time datetime="2026-04-17">Apr 17</time> <span class="sep">·</span> Speaker <span class="sep">·</span> 3MTT Edo State Community</span></li>
+            <li data-kind="writing" data-date="2026-03-26"><a class="timeline-title" href="https://blog.appsignal.com/2026/03/26/monitoring-your-app-without-running-your-own-prometheus-stack.html" target="_blank" rel="noopener">Monitoring Your App Without Running Your Own Prometheus Stack</a> <span class="timeline-detail"><time datetime="2026-03-26">Mar 26</time> <span class="sep">·</span> Explainer</span></li>
+            <li data-kind="experience" data-from="2026-03" data-to=""><div class="timeline-role"><span class="timeline-title">Software Engineer Intern</span> <span class="timeline-detail"><img class="timeline-logo" src="assets/org-icons/stealth.webp" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="timeline-org">Stealth</span> <span class="sep">·</span> <span class="timeline-duration">Mar 2026 – Present</span></span></div></li>
+            <li data-kind="milestone" data-date="2026-03~"><a class="timeline-title" href="https://builder.aws.com/community/@sin4ch" target="_blank" rel="noopener">AWS Community Builder, for a second year</a> <span class="timeline-detail">Milestone</span></li>
+            <li data-kind="writing" data-date="2026-02-28"><a class="timeline-title" href="https://x.com/sin4ch/status/2027780726083449209?s=20" target="_blank" rel="noopener">Here&#x27;s Why Nigeria Doesn&#x27;t Have—or Need—an LLM</a> <span class="timeline-detail"><time datetime="2026-02-28">Feb 28</time> <span class="sep">·</span> Opinion</span></li>
+            <li data-kind="projects" data-date="2026-02-28"><a class="timeline-title" href="https://github.com/sin4ch/multiplayer-terminal-canvas" target="_blank" rel="noopener">Canvas</a> <span class="timeline-detail"><time datetime="2026-02-28">Feb 28</time> <span class="sep">·</span> Project</span></li>
+            <li data-kind="speaking" data-date="2026-02-27"><a class="timeline-title" href="https://www.linkedin.com/posts/fernwoodsystems_speakerannouncement-aiforbusiness-cloudcomputing-ugcPost-7429594344464117761-PFzH" target="_blank" rel="noopener">AI That Works For Your Business: AWS Solutions for SMBs</a> <span class="timeline-detail"><time datetime="2026-02-27">Feb 27</time> <span class="sep">·</span> Speaker <span class="sep">·</span> Fernwood Systems</span></li>
+            <li data-kind="projects" data-date="2026-02-06"><a class="timeline-title" href="https://github.com/sin4ch/flappy-bird-mcp" target="_blank" rel="noopener">Flappy Bird MCP</a> <span class="timeline-detail"><time datetime="2026-02-06">Feb 6</time> <span class="sep">·</span> Project</span></li>
+            <li data-kind="projects" data-date="2026-01-17"><a class="timeline-title" href="https://github.com/sin4ch/nigerian-fintech-llms-txt" target="_blank" rel="noopener">Nigerian Fintech LLMs.txt</a> <span class="timeline-detail"><time datetime="2026-01-17">Jan 17</time> <span class="sep">·</span> Project</span></li>
+            <li data-kind="experience" data-from="2026-01" data-to="2026-03"><div class="timeline-role"><span class="timeline-title">Software Engineer Intern</span> <span class="timeline-detail"><img class="timeline-logo" src="assets/org-icons/textcortex.webp" alt="" width="48" height="48" loading="lazy" decoding="async"><a class="timeline-org" href="https://textcortex.com" target="_blank" rel="noopener">TextCortex AI</a> <span class="sep">·</span> <span class="timeline-duration">Jan 2026 – Mar 2026</span></span></div></li>
+            <li data-kind="writing" data-date="2026-01-15"><a class="timeline-title" href="https://sin4ch.substack.com/p/systemsor-the-lack-therofnot-people" target="_blank" rel="noopener">Systems—or the lack thereof—not people, is Nigeria&#x27;s true problem</a> <span class="timeline-detail"><time datetime="2026-01-15">Jan 15</time> <span class="sep">·</span> Opinion</span></li>
+            <li data-kind="writing" data-date="2026-01-15"><a class="timeline-title" href="https://x.com/sin4ch/status/2011831408046571623?s=20" target="_blank" rel="noopener">I can game on Linux... Goodbye (and good riddance), Windows!</a> <span class="timeline-detail"><time datetime="2026-01-15">Jan 15</time> <span class="sep">·</span> Explainer</span></li>
+            <li data-kind="milestone" data-date="2026-01-03"><span class="timeline-title">The first sin4.ch</span> <span class="timeline-detail"><time datetime="2026-01-03">Jan 3</time> <span class="sep">·</span> Website</span></li>
+            <li data-kind="opensource" data-date="2026-01-03"><a class="timeline-title" href="https://github.com/anomalyco/opencode/issues/6712" target="_blank" rel="noopener">Improve MCP documentation clarity about config file location</a> <span class="timeline-detail"><time datetime="2026-01-03">Jan 3</time> <span class="sep">·</span> Open Source <span class="sep">·</span> anomalyco/<wbr>opencode</span></li>
+            <li data-kind="opensource" data-date="2026-01-03"><a class="timeline-title" href="https://github.com/ChromeDevTools/chrome-devtools-mcp/issues/721" target="_blank" rel="noopener">Add OpenCode MCP configuration to README</a> <span class="timeline-detail"><time datetime="2026-01-03">Jan 3</time> <span class="sep">·</span> Open Source <span class="sep">·</span> ChromeDevTools/<wbr>chrome-devtools-mcp</span></li>
+          </ul>
+        </section>
+        <section class="entries-group">
+          <h2 class="entries-year">2025</h2>
+          <ul class="entries-list">
+            <li data-kind="projects" data-date="2025-12-26"><a class="timeline-title" href="https://github.com/sin4ch/resume-to-latex" target="_blank" rel="noopener">Resume to LaTeX</a> <span class="timeline-detail"><time datetime="2025-12-26">Dec 26</time> <span class="sep">·</span> Project</span></li>
+            <li data-kind="speaking" data-date="2025-11-13"><a class="timeline-title" href="https://gdg.community.dev/events/details/google-gdg-on-campus-university-of-benin-benin-nigeria-presents-building-a-career-from-open-source-contribution-2025-11-13/" target="_blank" rel="noopener">Building a Career from Open Source Contribution</a> <span class="timeline-detail"><time datetime="2025-11-13">Nov 13</time> <span class="sep">·</span> Speaker <span class="sep">·</span> Google Developer Groups on Campus UNIBEN</span></li>
+            <li data-kind="experience" data-from="2025-10" data-to=""><div class="timeline-role"><span class="timeline-title">Technical Writer</span> <span class="timeline-detail"><img class="timeline-logo" src="assets/org-icons/hackmamba.webp" alt="" width="48" height="48" loading="lazy" decoding="async"><a class="timeline-org" href="https://hackmamba.io" target="_blank" rel="noopener">Hackmamba</a> <span class="sep">·</span> <span class="timeline-duration">Oct 2025 – Present</span></span></div></li>
+            <li data-kind="experience" data-from="2025-10" data-to=""><div class="timeline-role"><span class="timeline-title">Technical Writer</span> <span class="timeline-detail"><img class="timeline-logo" src="assets/org-icons/literally.webp" alt="" width="48" height="48" loading="lazy" decoding="async"><a class="timeline-org" href="https://literally.dev" target="_blank" rel="noopener">Literally</a> <span class="sep">·</span> <span class="timeline-duration">Oct 2025 – Present</span></span></div></li>
+            <li data-kind="speaking" data-date="2025-10-11"><a class="timeline-title" href="https://www.linkedin.com/posts/awscloudsecwestafrica_awscommunityday-genai-awscd25-activity-7378412697677107201-ASBh" target="_blank" rel="noopener">AI, Cloud, and the African Hustle: Turning Challenges into Opportunities</a> <span class="timeline-detail"><time datetime="2025-10-11">Oct 11</time> <span class="sep">·</span> Speaker <span class="sep">·</span> AWS Community Day West Africa 2025</span><img class="timeline-photo" src="gallery/284bcbf4de-480.webp" alt="" width="1920" height="1280" style="--photo-ratio: 1.500" loading="lazy" decoding="async"></li>
+            <li data-kind="writing" data-date="2025-10-01"><a class="timeline-title" href="https://sin4ch.substack.com/p/llms-might-not-be-human-level-intelligent" target="_blank" rel="noopener">LLMs might not be human-level intelligent, but they sure are human</a> <span class="timeline-detail"><time datetime="2025-10-01">Oct 1</time> <span class="sep">·</span> Opinion</span></li>
+            <li data-kind="writing" data-date="2025-09-29"><a class="timeline-title" href="https://medium.com/@sin4ch/building-a-simple-exchange-rate-mcp-server-using-fastmcp-c87d7a454545" target="_blank" rel="noopener">Building a Simple Exchange Rate MCP Server using FastMCP</a> <span class="timeline-detail"><time datetime="2025-09-29">Sep 29</time> <span class="sep">·</span> Walkthrough</span></li>
+            <li data-kind="projects" data-date="2025-09-29"><a class="timeline-title" href="https://github.com/sin4ch/exchange-rate-mcp" target="_blank" rel="noopener">Exchange Rate MCP Server</a> <span class="timeline-detail"><time datetime="2025-09-29">Sep 29</time> <span class="sep">·</span> Project</span></li>
+            <li data-kind="opensource" data-date="2025-09-20"><a class="timeline-title" href="https://github.com/anomalyco/opencode/pull/2707" target="_blank" rel="noopener">Enhance theme documentation with links to original sources</a> <span class="timeline-detail"><time datetime="2025-09-20">Sep 20</time> <span class="sep">·</span> Open Source <span class="sep">·</span> anomalyco/<wbr>opencode</span></li>
+            <li data-kind="opensource" data-date="2025-09-16"><a class="timeline-title" href="https://github.com/anomalyco/opencode/issues/2625" target="_blank" rel="noopener">Fix incomplete statement in config documentation</a> <span class="timeline-detail"><time datetime="2025-09-16">Sep 16</time> <span class="sep">·</span> Open Source <span class="sep">·</span> anomalyco/<wbr>opencode</span></li>
+            <li data-kind="milestone" data-date="2025-09"><span class="timeline-title">GITEX Nigeria 2025</span> <span class="timeline-detail"><time datetime="2025-09">Sep</time> <span class="sep">·</span> Event</span><img class="timeline-photo" src="gallery/c46a516447-480.webp" alt="" width="768" height="1024" style="--photo-ratio: 0.750" loading="lazy" decoding="async"></li>
+            <li data-kind="writing" data-date="2025-09-11"><a class="timeline-title" href="https://sin4ch.substack.com/p/the-need-for-compromise-in-innovation" target="_blank" rel="noopener">The need for compromise in innovation communication in the age of AI</a> <span class="timeline-detail"><time datetime="2025-09-11">Sep 11</time> <span class="sep">·</span> Opinion</span></li>
+            <li data-kind="writing" data-date="2025-09-08"><a class="timeline-title" href="https://docs.browser-use.com/open-source/customize/integrations/mcp-server" target="_blank" rel="noopener">Browser Use MCP Server Documentation</a> <span class="timeline-detail"><time datetime="2025-09-08">Sep 8</time> <span class="sep">·</span> Documentation</span></li>
+            <li data-kind="opensource" data-date="2025-09-08"><a class="timeline-title" href="https://github.com/browser-use/browser-use/pull/2998" target="_blank" rel="noopener">Add comprehensive MCP Server documentation</a> <span class="timeline-detail"><time datetime="2025-09-08">Sep 8</time> <span class="sep">·</span> Open Source <span class="sep">·</span> browser-use/<wbr>browser-use</span></li>
+            <li data-kind="opensource" data-date="2025-08-31"><a class="timeline-title" href="https://github.com/truffle-ai/dexto/issues/309" target="_blank" rel="noopener">Create llms.txt and add View as Markdown functionality</a> <span class="timeline-detail"><time datetime="2025-08-31">Aug 31</time> <span class="sep">·</span> Open Source <span class="sep">·</span> truffle-ai/<wbr>dexto</span></li>
+            <li data-kind="writing" data-date="2025-08-27"><a class="timeline-title" href="https://sin4ch.substack.com/p/were-the-ones-holding-our-tech-back" target="_blank" rel="noopener">We might just be the ones holding our tech back</a> <span class="timeline-detail"><time datetime="2025-08-27">Aug 27</time> <span class="sep">·</span> Opinion</span></li>
+            <li data-kind="projects" data-date="2025-08-26"><a class="timeline-title" href="https://github.com/sin4ch/mono-mcp" target="_blank" rel="noopener">Mono Banking MCP Server</a> <span class="timeline-detail"><time datetime="2025-08-26">Aug 26</time> <span class="sep">·</span> Project</span></li>
+            <li data-kind="opensource" data-date="2025-08-26"><a class="timeline-title" href="https://github.com/SINTEF/ci-cd/pull/357" target="_blank" rel="noopener">Fix GitHub environment variables issue across workflow files</a> <span class="timeline-detail"><time datetime="2025-08-26">Aug 26</time> <span class="sep">·</span> Open Source <span class="sep">·</span> SINTEF/<wbr>ci-cd</span></li>
+            <li data-kind="speaking" data-date="2025-08-24"><a class="timeline-title" href="https://x.com/awsfutminna/status/1959010661490389492" target="_blank" rel="noopener">Building Your Cloud Career</a> <span class="timeline-detail"><time datetime="2025-08-24">Aug 24</time> <span class="sep">·</span> Speaker <span class="sep">·</span> AWS Cloud Clubs, FUTMinna</span></li>
+            <li data-kind="speaking" data-date="2025-08-22"><a class="timeline-title" href="https://x.com/sin4ch/status/1958408726601453857" target="_blank" rel="noopener">Arthurite x AWS GenAI 2025</a> <span class="timeline-detail"><time datetime="2025-08-22">Aug 22</time> <span class="sep">·</span> Host <span class="sep">·</span> Arthurite Integrated</span><img class="timeline-photo" src="gallery/36a3de3c40-480.webp" alt="" width="1277" height="1920" style="--photo-ratio: 0.665" loading="lazy" decoding="async"></li>
+            <li data-kind="speaking" data-date="2025-08-09"><a class="timeline-title" href="https://x.com/Geektutor/status/1953746378267509132" target="_blank" rel="noopener">From Local to Global: Real Stories of Landing Global Internships</a> <span class="timeline-detail"><time datetime="2025-08-09">Aug 9</time> <span class="sep">·</span> Host <span class="sep">·</span> X Space</span></li>
+            <li data-kind="writing" data-date="2025-08-06"><a class="timeline-title" href="https://medium.com/@sin4ch/understanding-model-context-protocol-mcp-2f8f0e7e9240" target="_blank" rel="noopener">Understanding Model Context Protocol (MCP)</a> <span class="timeline-detail"><time datetime="2025-08-06">Aug 6</time> <span class="sep">·</span> Explainer</span></li>
+            <li data-kind="writing" data-date="2025-07-24"><a class="timeline-title" href="https://x.com/sin4ch/status/1948458960702287920" target="_blank" rel="noopener">What really is intelligence?</a> <span class="timeline-detail"><time datetime="2025-07-24">Jul 24</time> <span class="sep">·</span> X post</span></li>
+            <li data-kind="projects" data-date="2025-07-23"><a class="timeline-title" href="https://github.com/sin4ch/qgjob" target="_blank" rel="noopener">QualGent Job Orchestrator</a> <span class="timeline-detail"><time datetime="2025-07-23">Jul 23</time> <span class="sep">·</span> Project</span></li>
+            <li data-kind="milestone" data-date="2025-07-19"><a class="timeline-title" href="https://lu.ma/ltp8u2bb" target="_blank" rel="noopener">API Conference Lagos 2025</a> <span class="timeline-detail"><time datetime="2025-07-19">Jul 19</time> <span class="sep">·</span> Event</span><img class="timeline-photo" src="gallery/d3d42e648d-480.webp" alt="" width="1445" height="1920" style="--photo-ratio: 0.753" loading="lazy" decoding="async"></li>
+            <li data-kind="speaking" data-date="2025-07"><a class="timeline-title" href="https://x.com/sin4ch/status/1941218347275673925" target="_blank" rel="noopener">Building an Impactful Tech Career</a> <span class="timeline-detail"><time datetime="2025-07">Jul</time> <span class="sep">·</span> Host <span class="sep">·</span> X Space with Julian Duru</span></li>
+            <li data-kind="opensource" data-date="2025-07-13"><a class="timeline-title" href="https://github.com/aws-solutions/innovation-sandbox-on-aws/issues/19" target="_blank" rel="noopener">Enable automatic programmatic authentication for third-party APIs</a> <span class="timeline-detail"><time datetime="2025-07-13">Jul 13</time> <span class="sep">·</span> Open Source <span class="sep">·</span> aws-solutions/<wbr>innovation-sandbox-on-aws</span></li>
+            <li data-kind="projects" data-date="2025-07-09"><a class="timeline-title" href="https://github.com/sin4ch/aws-innovation-sb-api" target="_blank" rel="noopener">AWS Innovation Sandbox API</a> <span class="timeline-detail"><time datetime="2025-07-09">Jul 9</time> <span class="sep">·</span> Project</span></li>
+            <li data-kind="speaking" data-date="2025-06-20"><a class="timeline-title" href="https://x.com/thedevopsdojo/status/1935989233115648313" target="_blank" rel="noopener">Remote DevOps Work: Real talk &amp; Tips</a> <span class="timeline-detail"><time datetime="2025-06-20">Jun 20</time> <span class="sep">·</span> Host <span class="sep">·</span> DevOps Dojo</span></li>
+            <li data-kind="speaking" data-date="2025-06-14"><a class="timeline-title" href="https://x.com/NexaScaleHQ/status/1933898503735885951" target="_blank" rel="noopener">NexaScale 2nd Anniversary: Level Up or Get Left Behind</a> <span class="timeline-detail"><time datetime="2025-06-14">Jun 14</time> <span class="sep">·</span> Host <span class="sep">·</span> NexaScale</span></li>
+            <li data-kind="speaking" data-date="2025-05~"><span class="timeline-title">Introduction to RESTful APIs with FastAPI</span> <span class="timeline-detail">Speaker <span class="sep">·</span> NexaScale</span></li>
+            <li data-kind="speaking" data-date="2025-05~"><span class="timeline-title">Why Tech Matters</span> <span class="timeline-detail">Speaker <span class="sep">·</span> DheGroup Birthday Event</span></li>
+            <li data-kind="writing" data-date="2025-05-03"><a class="timeline-title" href="https://medium.com/@sin4ch/deploying-a-fastapi-number-classification-api-with-docker-nginx-and-aws-ec2-fe2358ef7835" target="_blank" rel="noopener">Deploying a FastAPI Number Classification API with Docker, Nginx, and AWS EC2</a> <span class="timeline-detail"><time datetime="2025-05-03">May 3</time> <span class="sep">·</span> Walkthrough</span></li>
+            <li data-kind="writing" data-date="2025-04-18"><a class="timeline-title" href="https://medium.com/@sin4ch/why-tech-innovation-seems-slower-these-days-fe79b14d0f99" target="_blank" rel="noopener">Why Tech Innovation Seems Slower These Days</a> <span class="timeline-detail"><time datetime="2025-04-18">Apr 18</time> <span class="sep">·</span> Opinion</span></li>
+            <li data-kind="speaking" data-date="2025-04"><a class="timeline-title" href="https://gdg.community.dev/events/details/google-gdg-on-campus-university-of-ilorin-ilorin-nigeria-presents-build-with-ai-2025/" target="_blank" rel="noopener">Infrastructure is the Future of AI</a> <span class="timeline-detail"><time datetime="2025-04">Apr</time> <span class="sep">·</span> Speaker <span class="sep">·</span> Build with AI 2025, Google Developer Groups on Campus University of Ilorin</span></li>
+            <li data-kind="speaking" data-date="2025-03-18"><a class="timeline-title" href="https://www.youtube.com/live/h-9Ph-J7Bh8" target="_blank" rel="noopener">Ultimate Beginner Guide to Acing the AWS CCP Exam</a> <span class="timeline-detail"><time datetime="2025-03-18">Mar 18</time> <span class="sep">·</span> Speaker <span class="sep">·</span> Cloud with Anne Academy</span></li>
+            <li data-kind="milestone" data-date="2025-03~"><a class="timeline-title" href="https://builder.aws.com/community/@sin4ch" target="_blank" rel="noopener">Became an AWS Community Builder</a> <span class="timeline-detail">Milestone</span></li>
+            <li data-kind="projects" data-date="2025-03-14"><a class="timeline-title" href="https://github.com/sin4ch/quick-face-sort" target="_blank" rel="noopener">Quick Face Sort</a> <span class="timeline-detail"><time datetime="2025-03-14">Mar 14</time> <span class="sep">·</span> Project</span></li>
+            <li data-kind="speaking" data-date="2025-02-28"><a class="timeline-title" href="https://x.com/sin4ch/status/1895475604759449713" target="_blank" rel="noopener">Breaking into Tech (AMA)</a> <span class="timeline-detail"><time datetime="2025-02-28">Feb 28</time> <span class="sep">·</span> Speaker <span class="sep">·</span> TRIIBE Network</span></li>
+            <li data-kind="writing" data-date="2025-02-25"><a class="timeline-title" href="https://www.everythingdevops.dev/blog/understanding-ssh-and-ssh-keys" target="_blank" rel="noopener">Understanding SSH and SSH Keys</a> <span class="timeline-detail"><time datetime="2025-02-25">Feb 25</time> <span class="sep">·</span> Explainer</span></li>
+            <li data-kind="experience" data-from="2025-02" data-to="2025-05"><div class="timeline-role"><span class="timeline-title">Technical Writer</span> <span class="timeline-detail"><img class="timeline-logo" src="assets/org-icons/everythingdevops.webp" alt="" width="48" height="48" loading="lazy" decoding="async"><a class="timeline-org" href="https://everythingdevops.dev" target="_blank" rel="noopener">EverythingDevOps</a> <span class="sep">·</span> <span class="timeline-duration">Feb 2025 – May 2025</span></span></div></li>
+            <li data-kind="writing" data-date="2025-01-31"><a class="timeline-title" href="https://medium.com/@sin4ch/hng-stage-0-serving-a-simple-webpage-through-nginx-on-an-amazon-ec2-instance-c885225c3bd7" target="_blank" rel="noopener">Serving A Simple Webpage Through NGINX On An Amazon EC2 Instance</a> <span class="timeline-detail"><time datetime="2025-01-31">Jan 31</time> <span class="sep">·</span> Walkthrough</span></li>
+            <li data-kind="speaking" data-date="2025-01-26"><a class="timeline-title" href="https://x.com/sin4ch/status/1883135211556475122" target="_blank" rel="noopener">Getting Started in Cloud</a> <span class="timeline-detail"><time datetime="2025-01-26">Jan 26</time> <span class="sep">·</span> Speaker <span class="sep">·</span> AWS Cloud Clubs, FUTO</span></li>
+            <li data-kind="experience" data-from="2025-01" data-to="2025-03"><div class="timeline-role"><span class="timeline-title">Developer Advocate Intern</span> <span class="timeline-detail"><img class="timeline-logo" src="assets/org-icons/learn-to-cloud.webp" alt="" width="48" height="48" loading="lazy" decoding="async"><a class="timeline-org" href="https://learntocloud.guide" target="_blank" rel="noopener">Learn to Cloud</a> <span class="sep">·</span> <span class="timeline-duration">Jan 2025 – Mar 2025</span></span></div></li>
+            <li data-kind="speaking" data-date="2025-01-10"><a class="timeline-title" href="https://x.com/sin4ch/status/1877432769967423878" target="_blank" rel="noopener">Guide to Joining the AWS Community Builder&#x27;s Program</a> <span class="timeline-detail"><time datetime="2025-01-10">Jan 10</time> <span class="sep">·</span> Host <span class="sep">·</span> DevOps Conclave</span></li>
+          </ul>
+        </section>
+        <section class="entries-group">
+          <h2 class="entries-year">2024</h2>
+          <ul class="entries-list">
+            <li data-kind="speaking" data-date="2024-12~"><span class="timeline-title">Tech Vision Board for 2025</span> <span class="timeline-detail">Speaker <span class="sep">·</span> The Virtual Assistant Hub</span></li>
+            <li data-kind="writing" data-date="2024-12-07"><a class="timeline-title" href="https://medium.com/@sin4ch/infrastructure-is-the-future-of-ai-72fd31dd7c03" target="_blank" rel="noopener">Infrastructure is the Future of AI</a> <span class="timeline-detail"><time datetime="2024-12-07">Dec 7</time> <span class="sep">·</span> Opinion</span></li>
+            <li data-kind="speaking" data-date="2024-12-06"><a class="timeline-title" href="https://x.com/sin4ch/status/1865479789089349976" target="_blank" rel="noopener">Infrastructure is the Future of AI</a> <span class="timeline-detail"><time datetime="2024-12-06">Dec 6</time> <span class="sep">·</span> Speaker <span class="sep">·</span> DevFest Benin, Google Developer Groups Benin</span><img class="timeline-photo" src="gallery/a01733956a-480.webp" alt="" width="1920" height="1280" style="--photo-ratio: 1.500" loading="lazy" decoding="async"></li>
+            <li data-kind="speaking" data-date="2024-11-29"><a class="timeline-title" href="https://x.com/sin4ch/status/1862059187137573097" target="_blank" rel="noopener">How to Build a Personal Brand to Stand Out</a> <span class="timeline-detail"><time datetime="2024-11-29">Nov 29</time> <span class="sep">·</span> Speaker <span class="sep">·</span> Assem Lucem, NFCS UNIBEN</span></li>
+            <li data-kind="speaking" data-date="2024-11"><a class="timeline-title" href="https://x.com/sin4ch/status/1856038008257986582" target="_blank" rel="noopener">Navigating Your Career</a> <span class="timeline-detail"><time datetime="2024-11">Nov</time> <span class="sep">·</span> Speaker <span class="sep">·</span> ACES UNIBEN Tech Week</span></li>
+            <li data-kind="speaking" data-date="2024-11~"><span class="timeline-title">ACES Software Developer Club Launch</span> <span class="timeline-detail">Speaker <span class="sep">·</span> ACES, UNIBEN</span></li>
+            <li data-kind="writing" data-date="2024-10-20"><a class="timeline-title" href="https://medium.com/@sin4ch/road-to-my-aws-community-builder-application-in-january-2025-f4626330076d" target="_blank" rel="noopener">Road to My AWS Community Builder Application</a> <span class="timeline-detail"><time datetime="2024-10-20">Oct 20</time> <span class="sep">·</span> Opinion</span></li>
+            <li data-kind="milestone" data-date="2024-10"><a class="timeline-title" href="https://www.linkedin.com/posts/osinachiokpara_october-was-amazing-who-am-i-kidding-activity-7257994792989560832-wO2U" target="_blank" rel="noopener">Moonshot by TechCabal</a> <span class="timeline-detail"><time datetime="2024-10">Oct</time> <span class="sep">·</span> Event</span></li>
+            <li data-kind="speaking" data-date="2024-10"><a class="timeline-title" href="https://www.linkedin.com/posts/osinachiokpara_october-was-amazing-who-am-i-kidding-activity-7257994792989560832-wO2U" target="_blank" rel="noopener">The Young and Thriving Youth Conference (AMA)</a> <span class="timeline-detail"><time datetime="2024-10">Oct</time> <span class="sep">·</span> Speaker <span class="sep">·</span> SCIWA</span></li>
+            <li data-kind="speaking" data-date="2024-10"><a class="timeline-title" href="https://www.linkedin.com/posts/osinachiokpara_october-was-amazing-who-am-i-kidding-activity-7257994792989560832-wO2U" target="_blank" rel="noopener">Maximize Technology to Supercharge YOU</a> <span class="timeline-detail"><time datetime="2024-10">Oct</time> <span class="sep">·</span> Speaker <span class="sep">·</span> UNIBEN Tech Wave 2.0</span></li>
+            <li data-kind="milestone" data-date="2024-09-28"><a class="timeline-title" href="https://www.meetup.com/aws-cloud-security-user-group-west-africa/events/299746477" target="_blank" rel="noopener">AWS Community Day West Africa 2024</a> <span class="timeline-detail"><time datetime="2024-09-28">Sep 28</time> <span class="sep">·</span> Volunteer</span><img class="timeline-photo" src="gallery/d86b904663-480.webp" alt="" width="1920" height="1280" style="--photo-ratio: 1.500" loading="lazy" decoding="async"></li>
+            <li data-kind="speaking" data-date="2024-09"><a class="timeline-title" href="https://x.com/awssecwestafri/status/1837146709333336118" target="_blank" rel="noopener">The Human Side of Cloud Innovation: Everyday Solutions with AWS</a> <span class="timeline-detail"><time datetime="2024-09">Sep</time> <span class="sep">·</span> Host <span class="sep">·</span> AWS Cloud Security User Group West Africa</span></li>
+            <li data-kind="speaking" data-date="2024-09-07"><a class="timeline-title" href="https://x.com/sin4ch/status/1830628464602251310" target="_blank" rel="noopener">Leveraging Global Opportunities to Build your Tech Career</a> <span class="timeline-detail"><time datetime="2024-09-07">Sep 7</time> <span class="sep">·</span> Speaker <span class="sep">·</span> Effjays Tech Hub</span></li>
+            <li data-kind="speaking" data-date="2024-06-29"><a class="timeline-title" href="https://x.com/thecloudcrowdng/status/1805239437082697827" target="_blank" rel="noopener">What, Really, is the Cloud and Why Should I Care?</a> <span class="timeline-detail"><time datetime="2024-06-29">Jun 29</time> <span class="sep">·</span> Host <span class="sep">·</span> The Cloud Crowd</span></li>
+            <li data-kind="experience" data-from="2024-06" data-to="2024-08"><div class="timeline-role"><span class="timeline-title">Software Engineer Intern</span> <span class="timeline-detail"><img class="timeline-logo" src="assets/org-icons/hotels-ng.webp" alt="" width="48" height="48" loading="lazy" decoding="async"><a class="timeline-org" href="https://hng.tech" target="_blank" rel="noopener">HNG Tech</a> <span class="sep">·</span> <span class="timeline-duration">Jun 2024 – Aug 2024</span></span></div></li>
+            <li data-kind="speaking" data-date="2024-05-18"><a class="timeline-title" href="https://www.linkedin.com/posts/osinachiokpara_bfff-activity-7197109513995374592-GkcX" target="_blank" rel="noopener">AMA Session on The Future of Technology</a> <span class="timeline-detail"><time datetime="2024-05-18">May 18</time> <span class="sep">·</span> Speaker <span class="sep">·</span> Blockchain For Financial Freedom, UNIBEN</span></li>
+            <li data-kind="speaking" data-date="2024-04~"><span class="timeline-title">Taking Your Business to the Global Stage</span> <span class="timeline-detail">Speaker <span class="sep">·</span> Path-Finders Christian Assembly</span></li>
+            <li data-kind="speaking" data-date="2024-03-09"><a class="timeline-title" href="https://www.linkedin.com/posts/osinachiokpara_navigating-into-tech-doesnt-have-to-be-hard-activity-7171934520479236096--EWi" target="_blank" rel="noopener">Upskilling: The New Currency in the World of Work</a> <span class="timeline-detail"><time datetime="2024-03-09">Mar 9</time> <span class="sep">·</span> Speaker <span class="sep">·</span> Cenfortech TechSkillUpEdo</span></li>
+            <li data-kind="speaking" data-date="2024-01-26"><a class="timeline-title" href="https://www.linkedin.com/posts/osinachiokpara_yesterday-was-probably-up-there-among-the-activity-7156958483416784896-TIks" target="_blank" rel="noopener">How to Leverage Social Media for Career Growth</a> <span class="timeline-detail"><time datetime="2024-01-26">Jan 26</time> <span class="sep">·</span> Speaker <span class="sep">·</span> LinkedIn Local Benin</span></li>
+            <li data-kind="experience" data-from="2024-01" data-to="2025-12"><div class="timeline-role"><span class="timeline-title">Developer Advocate, Cloud</span> <span class="timeline-detail"><img class="timeline-logo" src="assets/org-icons/nexascale.webp" alt="" width="48" height="48" loading="lazy" decoding="async"><a class="timeline-org" href="https://nexascale.org" target="_blank" rel="noopener">NexaScale</a> <span class="sep">·</span> <span class="timeline-duration">Jan 2024 – Dec 2025</span></span></div></li>
+            <li data-kind="experience" data-from="2024-01" data-to="2024-12"><div class="timeline-role"><span class="timeline-title">Founder &amp; Community Architect</span> <span class="timeline-detail"><span class="timeline-before-org"><span class="sep">·</span> </span><span class="timeline-org">The Cloud Crowd &amp; DevOps Conclave</span> <span class="sep">·</span> <span class="timeline-duration">Jan 2024 – Dec 2024</span></span></div></li>
+          </ul>
+        </section>
+        <section class="entries-group">
+          <h2 class="entries-year">2023</h2>
+          <ul class="entries-list">
+            <li data-kind="milestone" data-date="2023-12-27"><a class="timeline-title" href="https://github.com/sin4ch" target="_blank" rel="noopener">First repository on GitHub</a> <span class="timeline-detail"><time datetime="2023-12-27">Dec 27</time> <span class="sep">·</span> Milestone</span></li>
+            <li data-kind="milestone" data-date="2023-01-28"><a class="timeline-title" href="https://www.linkedin.com/posts/osinachiokpara_yesterday-was-probably-up-there-among-the-activity-7156958483416784896-TIks" target="_blank" rel="noopener">TEDxUniversityofBenin</a> <span class="timeline-detail"><time datetime="2023-01-28">Jan 28</time> <span class="sep">·</span> First event ever</span></li>
+          </ul>
+        </section>
+        <section class="entries-group">
+          <h2 class="entries-year">2022</h2>
+        </section>
+        <section class="entries-group">
+          <h2 class="entries-year">2021</h2>
+        </section>
+        <section class="entries-group">
+          <h2 class="entries-year">2020</h2>
+        </section>
+        <section class="entries-group">
+          <h2 class="entries-year">2019</h2>
+          <ul class="entries-list">
+            <li data-kind="experience" data-from="2019-03" data-to="2024-04"><div class="timeline-role"><span class="timeline-title">Computer Engineering</span> <span class="timeline-detail"><span class="timeline-before-org"><span class="sep">·</span> </span><span class="timeline-org">University of Benin</span> <span class="sep">·</span> <span class="timeline-duration">Mar 2019 – Apr 2024</span></span></div></li>
+          </ul>
+        </section>
+      </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span class="menu-bars"></span></button>
+      <nav class="nav" id="nav">
+        <a href="/projects"><span class="nav-text">Projects</span></a>
+        <a href="/opensource"><span class="nav-text">Open Source</span></a>
+        <a href="/writing"><span class="nav-text">Writing</span></a>
+        <a href="/speaking"><span class="nav-text">Speaking &amp; Hosting</span></a>
+        <a href="/gallery"><span class="nav-text">Gallery</span></a>
+        <a href="/experience"><span class="nav-text">Experience</span></a>
+        <a class="nav-timeline" href="/timeline" aria-current="page"><span class="nav-text"><svg class="nav-icon" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 13h18M5 13c4 0 2-10 6-10h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="5" cy="13" r="3" fill="currentColor"/></svg>Timeline</span></a>
+      </nav>
+      <button class="theme-toggle" type="button"><span class="theme-to-dark">Dark</span><span class="theme-to-light">Light</span></button>
+      <div class="contact">
+        <a class="contact-link" id="contact" href="mailto:okparaosi17@gmail.com"><span class="contact-text">okparaosi17@gmail.com</span></a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

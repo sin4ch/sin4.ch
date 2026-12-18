@@ -11,6 +11,14 @@
       { label: 'Speaker', value: 'speaker', match: (li) => li.dataset.role === 'speaker' },
       { label: 'Host', value: 'host', match: (li) => li.dataset.role === 'host' },
     ],
+    timeline: [
+      { label: 'All', value: 'all' },
+      { label: 'Experience', value: 'experience', match: (li) => li.dataset.kind === 'experience' },
+      { label: 'Speaking & Hosting', value: 'speaking', match: (li) => li.dataset.kind === 'speaking' },
+      { label: 'Writing', value: 'writing', match: (li) => li.dataset.kind === 'writing' },
+      { label: 'Projects', value: 'projects', match: (li) => li.dataset.kind === 'projects' },
+      { label: 'Open Source', value: 'opensource', match: (li) => li.dataset.kind === 'opensource' },
+    ],
     writing: [
       { label: 'All', value: 'all' },
       { label: 'Opinion', value: 'opinion', match: (li) => li.dataset.tag === 'opinion' },
@@ -57,7 +65,8 @@
       });
       if (f.sort) sortedList.append(...items.filter((li) => !li.hidden).sort(f.sort));
       sortedGroup.hidden = !f.sort;
-      for (const group of groups) group.hidden = !!f.sort || !group.querySelector('li:not([hidden])');
+      const isEmptied = (group) => !!f.match && !group.querySelector('li:not([hidden])');
+      for (const group of groups) group.hidden = !!f.sort || isEmptied(group);
       entries.dispatchEvent(new Event('entries-change'));
     };
 

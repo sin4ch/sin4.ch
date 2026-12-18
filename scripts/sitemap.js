@@ -10,6 +10,7 @@ const PAGES = [
   ['speaking.html', '/speaking'],
   ['gallery.html', '/gallery'],
   ['experience.html', '/experience'],
+  ['timeline.html', '/timeline'],
 ];
 
 const git = (...args) => Bun.spawnSync(['git', ...args], { cwd: root }).stdout.toString().trim();

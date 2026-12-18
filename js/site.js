@@ -133,8 +133,12 @@
     if (!nav) return;
     const shrink = () => {
       nav.style.width = '';
+      const timeline = nav.querySelector('.nav-timeline');
+      timeline.classList.remove('starts-a-line');
       const navIsAMenu = tokens.phone.matches;
       if (navIsAMenu) return;
+      const isBelow = timeline.offsetTop > timeline.previousElementSibling.offsetTop + timeline.offsetHeight / 2;
+      timeline.classList.toggle('starts-a-line', isBelow);
       const right = Math.max(...[...nav.children].map((link) => link.getBoundingClientRect().right));
       nav.style.width = `${Math.ceil(right - nav.getBoundingClientRect().left)}px`;
     };
@@ -466,7 +470,8 @@
   pages.setup('.page', function grayPillsWhileSomethingPassesBehind({ signal, leave }) {
     const PILLS = '.name, .roles-pill, .nav a, .theme-toggle, .contact-link, .contact-item, .menu-toggle, .contact-toggle, .filter-button, .entries-year';
     const PILLS_WITH_THEIR_OWN_BOX = '.roles-pill, .filter-button';
-    const CONTENT = '.entries li, .entries img, .stage img';
+    const CONTENT = '.entries li, .entries img, .stage img, .timeline-month, .timeline-lines';
+    const DRAWN_WHOLE = 'img, svg';
     const GRAY_AHEAD_PX = 40;
     const GRAY_BESIDE_PX = 4;
     const RECHECK_MOVING_PILLS_MS = 250;
@@ -474,18 +479,19 @@
     const root = document.documentElement;
     const scroller = document.querySelector('.scroller');
     const list = document.querySelector('.entries');
-    const scrolledBy = () => (scroller ? scroller.scrollTop : 0);
+    const scrolledBy = () => ({ x: scroller?.scrollLeft || 0, y: scroller?.scrollTop || 0 });
+    const goesSideways = () => !!scroller && scroller.scrollWidth > scroller.clientWidth;
     let contentBoxes = [];
 
     const boxInList = (rect, scrolled) => ({
-      left: rect.left,
-      right: rect.right,
-      top: rect.top + scrolled,
-      bottom: rect.bottom + scrolled,
+      left: rect.left + scrolled.x,
+      right: rect.right + scrolled.x,
+      top: rect.top + scrolled.y,
+      bottom: rect.bottom + scrolled.y,
     });
 
     const rectsOf = (el) => {
-      if (el.tagName === 'IMG') return [el.getBoundingClientRect()];
+      if (el.matches(DRAWN_WHOLE)) return [el.getBoundingClientRect()];
       const range = document.createRange();
       range.selectNodeContents(el);
       return [...range.getClientRects()];
@@ -507,8 +513,12 @@
 
     const checkPills = () => {
       const scrolled = scrolledBy();
-      const isStuckToTheTop = (year) =>
-        scrolled + parseFloat(getComputedStyle(year).top) > year.parentElement.offsetTop + 0.5;
+      const ahead = goesSideways() ? { x: GRAY_AHEAD_PX, y: GRAY_BESIDE_PX } : { x: GRAY_BESIDE_PX, y: GRAY_AHEAD_PX };
+      const isHeldInPlace = (year) => {
+        const box = year.getBoundingClientRect();
+        const group = year.parentElement.getBoundingClientRect();
+        return box.top > group.top + 0.5 || box.left > group.left + 0.5;
+      };
       const yearBoxes = [...document.querySelectorAll('.entries-year')]
         .map((year) => boxInList(year.getBoundingClientRect(), scrolled))
         .filter((box) => box.right > box.left);
@@ -516,15 +526,16 @@
       for (const el of document.querySelectorAll(PILLS)) {
         const pill = pillBoxOf(el);
         const isYear = el.classList.contains('entries-year');
-        const isStuck = isYear && isStuckToTheTop(el);
+        const isStuck = isYear && isHeldInPlace(el);
         if (isYear) el.classList.toggle('is-stuck', isStuck);
         const movesWithTheList = isYear && !isStuck;
-        const ahead = movesWithTheList ? 0 : GRAY_AHEAD_PX;
+        const aheadX = movesWithTheList && goesSideways() ? 0 : ahead.x;
+        const aheadY = movesWithTheList ? 0 : ahead.y;
         const isBehindPill = (box) =>
-          box.left < pill.right + GRAY_BESIDE_PX
-          && box.right > pill.left - GRAY_BESIDE_PX
-          && box.top - scrolled < pill.bottom + ahead
-          && box.bottom - scrolled > pill.top - ahead;
+          box.left - scrolled.x < pill.right + aheadX
+          && box.right - scrolled.x > pill.left - aheadX
+          && box.top - scrolled.y < pill.bottom + aheadY
+          && box.bottom - scrolled.y > pill.top - aheadY;
         const isOver = !!pill && (contentBoxes.some(isBehindPill) || (!isYear && yearBoxes.some(isBehindPill)));
         el.classList.toggle('is-over', isOver);
       }
