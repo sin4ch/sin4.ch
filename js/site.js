@@ -174,7 +174,15 @@
     };
     shade.addEventListener('click', () => set(''));
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) set(''); });
-    addEventListener('pageshow', (e) => { if (e.persisted) set(''); });
+    // A page left through its menu is kept for the back button with the menu open: it closes at
+    // once as the page comes back, not with its fade, which would show
+    addEventListener('pageshow', (e) => {
+      if (!e.persisted || !current) return;
+      root.classList.add('is-instant');
+      set('');
+      root.getBoundingClientRect(); // takes the closed look in now, while nothing fades
+      root.classList.remove('is-instant');
+    });
     narrow.addEventListener('change', () => set(''));
     return {
       add(name, button) {
@@ -585,7 +593,9 @@
     const SIDE = 4;   // px to each side, for letters that reach past their box
     // A year is stuck once the list has scrolled past where it starts
     const stuck = (el, y) => y + parseFloat(getComputedStyle(el).top) > el.parentElement.offsetTop + 0.5;
+    let keeping = false; // while the pills keep the last page's gray (see the end)
     const check = () => {
+      if (keeping) return;
       const y = scroller ? scroller.scrollTop : 0;
       const years = [...document.querySelectorAll('.entries-year')].map((el) => {
         const r = el.getBoundingClientRect();
@@ -620,8 +630,32 @@
     // The first checks set the gray at once instead of fading it in, so after a reload the
     // pills keep the gray they had instead of going clear for a moment (see css/base.css)
     const root = document.documentElement;
-    root.classList.add('is-settling');
+    const settle = (then) => {
+      root.classList.add('is-settling');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        root.classList.remove('is-settling');
+        then?.();
+      }));
+    };
+    settle();
     measure();
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-settling')));
+
+    // Arriving without the page change animation (see leave, above), the bottom row's pills start
+    // with the gray they had on the page before, then take this page's, so it fades, not jumps
+    const STORE = 'pills-gray';
+    const ROW = '.theme-toggle, .menu-toggle, .contact-toggle';
+    addEventListener('pagehide', () => {
+      const gray = [...document.querySelectorAll(ROW)].map((el) => el.classList.contains('is-over'));
+      try { sessionStorage.setItem(STORE, JSON.stringify(gray)); } catch {}
+    });
+    addEventListener('pagereveal', (e) => {
+      if (e.viewTransition) return;
+      let gray = null;
+      try { gray = JSON.parse(sessionStorage.getItem(STORE)); } catch {}
+      if (!Array.isArray(gray)) return;
+      keeping = true;
+      settle(() => { keeping = false; check(); });
+      document.querySelectorAll(ROW).forEach((el, i) => el.classList.toggle('is-over', !!gray[i]));
+    });
   })();
 })();

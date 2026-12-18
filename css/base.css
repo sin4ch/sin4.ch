@@ -854,27 +854,12 @@ html.theme-changing::view-transition-new(root) {
   }
 
   /* Their stand-ins while the page changes take the same shapes */
-  /* The menu button's pill is the button itself, so its stand-in doesn't grow */
-  html::view-transition-group(menu-toggle) {
-    margin: 0;
-    border-width: 0;
+  html::view-transition-group(menu-pill) {
     border-radius: var(--pill-radius) var(--join-corner) var(--join-corner) var(--pill-radius);
   }
 
-  html::view-transition-group(theme-toggle) {
+  html::view-transition-group(theme-pill) {
     border-radius: var(--join-corner) var(--pill-radius) var(--pill-radius) var(--join-corner);
-  }
-
-  /* The menu's links have no pills of their own here: the menu is one panel, and it's
-     usually closed */
-  html::view-transition-group(nav-1),
-  html::view-transition-group(nav-2),
-  html::view-transition-group(nav-3),
-  html::view-transition-group(nav-4),
-  html::view-transition-group(nav-5),
-  html::view-transition-group(nav-6) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 
   /* The whole pill takes taps, up to halfway across the gap */
@@ -1139,71 +1124,94 @@ html.theme-changing::view-transition-new(root) {
   view-transition-name: roles;
 }
 
-/* The bottom row stays still, pills and all. Its pills get their names only while the page
-   changes or arrives (see the script at the top of each page), so the rest of the time they
-   blur what passes behind them */
+/* The bottom row stays still, pills and all. They get their names only while the page changes
+   or arrives (see the script at the top of each page). Each pill is named apart from its words:
+   a name on the two together would stop the pill blurring from the moment it's given, and what's
+   behind would show through sharp until the change starts */
 html.is-changing .nav a:nth-child(1) {
-  view-transition-name: nav-1;
+  --words: nav-1;
+  --pill: nav-pill-1;
 }
 
 html.is-changing .nav a:nth-child(2) {
-  view-transition-name: nav-2;
+  --words: nav-2;
+  --pill: nav-pill-2;
 }
 
 html.is-changing .nav a:nth-child(3) {
-  view-transition-name: nav-3;
+  --words: nav-3;
+  --pill: nav-pill-3;
 }
 
 html.is-changing .nav a:nth-child(4) {
-  view-transition-name: nav-4;
+  --words: nav-4;
+  --pill: nav-pill-4;
 }
 
 html.is-changing .nav a:nth-child(5) {
-  view-transition-name: nav-5;
+  --words: nav-5;
+  --pill: nav-pill-5;
 }
 
 html.is-changing .nav a:nth-child(6) {
-  view-transition-name: nav-6;
+  --words: nav-6;
+  --pill: nav-pill-6;
 }
 
-html.is-changing .menu-toggle {
-  view-transition-name: menu-toggle;
+/* Not on phones: there the nav is the menu, which leaves with the page as one panel. Named, its
+   words would show on their own over the page, without the menu's fade */
+@media (min-width: 768px) {
+  html.is-changing .nav-text {
+    view-transition-name: var(--words);
+  }
 }
 
-html.is-changing .theme-toggle {
-  view-transition-name: theme-toggle;
+html.is-changing .menu-bars {
+  view-transition-name: menu-bars;
 }
 
-html.is-changing #contact {
-  view-transition-name: contact;
+html.is-changing :is(.contact-link .contact-text, .contact-icon) {
+  view-transition-name: contact-words;
 }
 
-html.is-changing .contact-toggle {
-  view-transition-name: contact-toggle;
+html.is-changing .nav a::before {
+  view-transition-name: var(--pill);
 }
 
-/* A named pill can't blur what's behind it, so while the page changes, the stand-in the
-   browser draws for each one does the blurring instead: grown to the pill's size and shape */
-::view-transition-group(nav-1),
-::view-transition-group(nav-2),
-::view-transition-group(nav-3),
-::view-transition-group(nav-4),
-::view-transition-group(nav-5),
-::view-transition-group(nav-6),
-::view-transition-group(menu-toggle),
-::view-transition-group(theme-toggle),
-::view-transition-group(contact),
-::view-transition-group(contact-toggle) {
-  /* The pill's sizes are measured in the bottom row's letters */
+html.is-changing .menu-toggle::before {
+  view-transition-name: menu-pill;
+}
+
+html.is-changing .theme-toggle::before {
+  view-transition-name: theme-pill;
+}
+
+html.is-changing :is(.contact-link, .contact-toggle)::before {
+  view-transition-name: contact-pill;
+}
+
+html.is-changing :is(.nav a, .menu-toggle, .theme-toggle, .contact-link, .contact-toggle)::before {
+  view-transition-class: pill;
+}
+
+/* While the page changes, the browser draws a stand-in for each pill from a picture of it, which
+   has no blur, so the stand-in does the blurring */
+::view-transition-group(*.pill) {
+  /* The corners are measured in the bottom row's letters */
   font-family: var(--font);
   font-weight: var(--font-weight);
   font-size: var(--font-size-body);
-  margin: calc(-1 * var(--pill-y)) calc(-1 * var(--pill-x));
-  border: solid transparent;
-  border-width: var(--pill-y) var(--pill-x);
   border-radius: var(--pill-radius);
   -webkit-backdrop-filter: var(--pill-blur);
   backdrop-filter: var(--pill-blur);
+}
+
+/* A pill keeps its gray until the old page is gone, and has the new page's gray before that page
+   arrives: it changes in the pause between them, when nothing is behind it */
+::view-transition-old(*.pill),
+::view-transition-new(*.pill) {
+  animation-duration: var(--time-gap);
+  animation-delay: var(--time-out);
 }
 
 /* Each theme label has its own name, so switching theme fades one out and the other in,
@@ -1264,8 +1272,16 @@ html.is-settling .roles-pill {
   transition: none;
 }
 
+/* A page that comes back with the back button has its sheet closed at once (see js/site.js) */
+html.is-instant *,
+html.is-instant *::before {
+  transition: none !important;
+}
+
 /* There's no old page to leave, so the page arrives as soon as the script starts it */
-html.is-arriving::view-transition-new(root) {
+html.is-arriving::view-transition-new(root),
+html.is-arriving::view-transition-old(*.pill),
+html.is-arriving::view-transition-new(*.pill) {
   animation-delay: 0s;
 }
 
