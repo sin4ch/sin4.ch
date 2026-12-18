@@ -215,7 +215,13 @@ a:focus-visible {
   transition: opacity var(--time-hover) ease;
 }
 
-.name a:hover {
+@media (hover: hover) and (pointer: fine) {
+  .name a:hover {
+    opacity: 0.6;
+  }
+}
+
+.name a:active {
   opacity: 0.6;
 }
 
@@ -247,7 +253,13 @@ a:focus-visible {
   transition: color var(--time-hover) ease;
 }
 
-.nav a:hover,
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover {
+    color: var(--text);
+  }
+}
+
+.nav a:active,
 .nav a[aria-current="page"] {
   color: var(--text);
 }
@@ -455,7 +467,13 @@ html.theme-changing::view-transition-new(root) {
   margin-block: var(--trim-to-capitals);
 }
 
-.contact-sheet a:hover {
+@media (hover: hover) and (pointer: fine) {
+  .contact-sheet a:hover {
+    color: var(--text);
+  }
+}
+
+.contact-sheet a:active {
   color: var(--text);
 }
 
@@ -609,7 +627,13 @@ html.theme-changing::view-transition-new(root) {
   transition: opacity var(--time-out) ease-in, --pill-fill var(--time-pill-gray-out) ease-out;
 }
 
-.contact-item:hover {
+@media (hover: hover) and (pointer: fine) {
+  .contact-item:hover {
+    color: var(--text);
+  }
+}
+
+.contact-item:active {
   color: var(--text);
 }
 
@@ -619,7 +643,13 @@ html.theme-changing::view-transition-new(root) {
   vertical-align: baseline;
 }
 
-.contact-link:hover {
+@media (hover: hover) and (pointer: fine) {
+  .contact-link:hover {
+    color: var(--text);
+  }
+}
+
+.contact-link:active {
   color: var(--text);
 }
 

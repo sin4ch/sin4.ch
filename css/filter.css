@@ -112,7 +112,13 @@
   transition: color var(--time-hover) ease, background-color var(--time-hover) ease;
 }
 
-.filter-option:hover,
+@media (hover: hover) and (pointer: fine) {
+  .filter-option:hover {
+    color: var(--text);
+  }
+}
+
+.filter-option:active,
 .filter-option[aria-checked="true"] {
   color: var(--text);
 }
