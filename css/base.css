@@ -531,10 +531,7 @@ html.theme-changing::view-transition-new(root) {
 }
 
 .contact-link {
-  color: var(--text-muted);
-  transition:
-    color var(--time-hover) ease,
-    text-decoration-color var(--time-underline) ease;
+  color: var(--text);
 }
 
 .contact-text {
@@ -641,16 +638,6 @@ html.theme-changing::view-transition-new(root) {
   height: 1cap;
   width: auto;
   vertical-align: baseline;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .contact-link:hover {
-    color: var(--text);
-  }
-}
-
-.contact-link:active {
-  color: var(--text);
 }
 
 .contact-link.is-out .contact-text {
