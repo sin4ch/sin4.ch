@@ -182,6 +182,7 @@
         button.addEventListener('click', () => set(current === name ? '' : name));
       },
       isOpen: (name) => current === name,
+      close: () => set(''),
     };
   })();
 
@@ -456,6 +457,41 @@
     else go();
   })();
 
+  // Leaving for another page. Chrome on Android brings its address bar back as it leaves, and if
+  // the bar was hidden, it loses the pictures it took of the old page for the page change and
+  // draws them plain white: a flash in dark mode. So with the bar hidden, the old page plays its
+  // half of the page change itself before leaving, and the next page plays the other half as it
+  // does after a reload (see the script at the top of each page), with no pictures in between
+  const leave = (() => {
+    const root = document.documentElement;
+    const OUT = tokens.ms('--time-out');
+    // With the bar hidden, what's on screen is taller than the window's smallest size. The window's
+    // own height won't do: going back, Chrome has already shrunk it by the time the page swaps
+    const barHidden = () => {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;height:100svh;visibility:hidden';
+      root.append(probe);
+      const smallest = probe.getBoundingClientRect().height;
+      probe.remove();
+      return visualViewport.height * visualViewport.scale > smallest + 1;
+    };
+    const restore = () => root.classList.remove('is-waiting', 'is-changing');
+    addEventListener('pageshow', (e) => { if (e.persisted) restore(); });
+    // Ways out that don't come through here, such as the back button, skip the pictures too
+    addEventListener('pageswap', (e) => { if (e.viewTransition && barHidden()) e.viewTransition.skipTransition(); });
+    return (href) => {
+      const go = () => location.assign(href);
+      if (!document.startViewTransition || new URL(href).origin !== location.origin || !barHidden()) return go();
+      root.classList.add('is-changing');
+      document.startViewTransition(() => {
+        sheets.close();
+        root.classList.add('is-waiting');
+      }).ready.catch(() => {}).then(() => setTimeout(go, OUT));
+      // Never left blank if the next page doesn't come
+      setTimeout(restore, 3000);
+    };
+  })();
+
   // Haptics: a light tick on every button and link as it's pressed. Android phones vibrate;
   // iPhones (iOS 18 and later) don't allow that, but tick when a switch is flipped, so a hidden
   // switch is flipped instead.
@@ -502,7 +538,7 @@
       const href = link.href;
       setTimeout(() => {
         if (target === '_blank') window.open(href, '_blank', /noopener|noreferrer/.test(link.rel) ? 'noopener' : '');
-        else location.assign(href);
+        else leave(href);
       }, TICK);
     });
   })();

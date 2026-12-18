@@ -1250,8 +1250,10 @@ html.is-waiting :is(.name a, .roles-text, .footer) {
   visibility: visible;
 }
 
-/* The filter fades its visibility on phones; while waiting it hides at once */
+/* The filter is in the footer but belongs to the list, so it waits with it. It fades its
+   visibility on phones; while waiting it hides at once */
 html.is-waiting .filter {
+  visibility: hidden;
   transition: none;
 }
 
