@@ -469,7 +469,9 @@
   // the bar was hidden, it loses the pictures it took of the old page for the page change and
   // draws them plain white: a flash in dark mode. So with the bar hidden, the old page plays its
   // half of the page change itself before leaving, and the next page plays the other half as it
-  // does after a reload (see the script at the top of each page), with no pictures in between
+  // does after a reload (see the script at the top of each page), with no pictures in between.
+  // The same goes for leaving through the menu: going back, Chrome can first show the last thing
+  // it drew of this page for a frame or two, so that has to be without the open menu
   const leave = (() => {
     const root = document.documentElement;
     const OUT = tokens.ms('--time-out');
@@ -486,10 +488,13 @@
     const restore = () => root.classList.remove('is-waiting', 'is-changing');
     addEventListener('pageshow', (e) => { if (e.persisted) restore(); });
     // Ways out that don't come through here, such as the back button, skip the pictures too
-    addEventListener('pageswap', (e) => { if (e.viewTransition && barHidden()) e.viewTransition.skipTransition(); });
+    addEventListener('pageswap', (e) => {
+      if (e.viewTransition && (barHidden() || root.classList.contains('is-waiting'))) e.viewTransition.skipTransition();
+    });
     return (href) => {
       const go = () => location.assign(href);
-      if (!document.startViewTransition || new URL(href).origin !== location.origin || !barHidden()) return go();
+      if (!document.startViewTransition || new URL(href).origin !== location.origin) return go();
+      if (!barHidden() && !sheets.isOpen('menu')) return go();
       root.classList.add('is-changing');
       document.startViewTransition(() => {
         sheets.close();
