@@ -1,12 +1,9 @@
-/* Filter: one pill at the right, on the row where the years stop, with its menu opening below
-   it. Its pill reaches as far from the right edge as the years' pills do from the left */
 .filter {
   position: fixed;
   top: calc(var(--year-top, 0px) - var(--pill-y));
   right: calc(var(--side) - var(--pill-x));
   pointer-events: auto;
   font-family: var(--font-trim);
-  /* The same size as the theme switch and the contact */
   font-size: var(--font-size-body);
   font-weight: var(--font-weight);
   line-height: var(--line-height-pill);
@@ -26,7 +23,6 @@
   display: flex;
   align-items: center;
   gap: var(--pill-x);
-  /* As tight around its text as the text pills */
   padding: var(--pill-y) var(--pill-x);
   border-radius: 999px;
   position: relative;
@@ -35,7 +31,6 @@
   overflow: hidden;
 }
 
-/* The same pill as the words', shown the same way */
 .filter-button::before {
   content: "";
   position: absolute;
@@ -52,13 +47,9 @@
 .filter-label,
 .filter-option span {
   display: block;
-  margin-block: calc((1cap + var(--tail) - 1lh) / 2);
+  margin-block: var(--trim-to-capitals);
 }
 
-/* The menu opens below the pill, so the arrow points down while it's closed and turns up
-   while it's open */
-/* While the pill eases to a new label's width, the label gives way (cut off at the side, not
-   pushing the caret out), and the caret keeps to the pill's right edge, sliding along */
 .filter-label {
   min-width: 0;
   overflow-x: clip;
@@ -81,17 +72,13 @@
   right: 0;
   top: calc(100% + var(--menu-offset));
   display: grid;
-  /* The text sits 0.64em from the edge all round: 0.32em here and 0.32em inside each option.
-     The corners follow the options' corners at that distance */
   padding: var(--pill-y);
   border-radius: var(--menu-radius);
-  /* The same gray as the pills */
   background: color-mix(in srgb, var(--pill-gray) var(--pill-fill-over), transparent);
   -webkit-backdrop-filter: var(--pill-blur);
   backdrop-filter: var(--pill-blur);
   white-space: nowrap;
   transform-origin: 100% 0;
-  /* Closed: blur and fade out */
   opacity: 0;
   filter: var(--blur-out);
   transform: scale(0.96);
@@ -103,7 +90,6 @@
     visibility 0s var(--time-menu-out);
 }
 
-/* Open: fade in while the blur clears */
 .filter.is-open .filter-menu {
   opacity: 1;
   filter: blur(0);
@@ -122,7 +108,6 @@
   padding: var(--pill-y);
   border-radius: var(--pill-radius);
   text-align: left;
-  /* The current choice is set apart by its color */
   color: rgba(var(--text-rgb), 0.55);
   transition: color var(--time-hover) ease, background-color var(--time-hover) ease;
 }
@@ -137,7 +122,6 @@
   background: rgba(var(--text-rgb), 0.06);
 }
 
-/* The list and the pill's label swap like the contact details */
 .entries,
 .filter-label {
   transition:
@@ -154,8 +138,6 @@
     filter var(--time-out) ease-in;
 }
 
-/* Wider screens: the filter's pill lines up with the theme switch's pill below it (see
-   js/filter.js), and its menu opens from that same edge */
 .filter.is-above-theme {
   left: var(--filter-left);
   right: auto;
@@ -168,8 +150,6 @@
 }
 
 @media (max-width: 767px) {
-  /* Phones, where the theme switch joins the menu button: the filter stays at the right.
-     The list moves in on phones, so the filter does too, matching the years' pills */
   .filter {
     right: var(--side);
   }
@@ -187,7 +167,6 @@
   }
 }
 
-/* Exact trim where supported, as for the other words in pills */
 @supports (text-box: trim-both cap alphabetic) {
   .filter-label,
   .filter-option span {

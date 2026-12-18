@@ -1,4 +1,3 @@
-/* Wider spaces between title, dot and PR or issue; normal spaces inside each */
 .entries-list li {
   word-spacing: 0.25em;
 }
@@ -13,14 +12,11 @@
   color: var(--text);
 }
 
-/* The GitHub logo and reference move to the next line as one piece; they only split
-   (after the "/") when wider than the screen */
 .oss-ref {
   display: inline-block;
   max-width: 100%;
 }
 
-/* GitHub logo: as tall as a capital letter, sitting on the baseline */
 .oss-github {
   height: 1cap;
   width: auto;
@@ -28,7 +24,6 @@
 }
 
 @media (max-width: 767px) {
-  /* The title on its own line; the project and number under it */
   .oss-title {
     display: block;
   }

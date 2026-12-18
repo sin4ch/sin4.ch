@@ -5,7 +5,6 @@
   src: url('../fonts/allo-round.294765afaf.woff2') format('woff2');
 }
 
-/* Same font; its line box runs from the top of "P" to the bottom of "j" */
 @font-face {
   font-family: 'Allo Trim';
   font-weight: 100 900;
@@ -22,9 +21,6 @@
   box-sizing: border-box;
 }
 
-/* How much gray a pill shows. The pills fade this number, not background-color: Chrome on
-   Android runs background-color fades on another thread, and when one ends it can show
-   the old color for a frame, which looks like a strobe */
 @property --pill-fill {
   syntax: "<percentage>";
   inherits: false;
@@ -32,50 +28,31 @@
 }
 
 :root {
-  /* Colors */
   --bg: #ffffff;
   --text: #000000;
-  /* The text color as numbers, for see-through versions of it */
   --text-rgb: 0, 0, 0;
   --muted-alpha: 0.4;
   --text-muted: rgba(var(--text-rgb), var(--muted-alpha));
   --line-color: rgba(var(--text-rgb), 0.2);
-  /* Light gray for the photo placeholders */
   --surface: #f0f0f0;
-  /* The pills behind words and the filter: gray, mostly solid, over what's behind them
-     blurred. The gray shows only while something passes behind them (see js/site.js); the
-     blur is always on, and over the plain page it changes nothing */
   --pill-gray: #e8e8e8;
   --pill-fill-over: 85%;
   --pill-blur: blur(16px) grayscale(1);
-  /* Frosted glass behind the contact and the open photo: the page's
-     color, mostly solid, over the page blurred heavily with its colors lifted */
   --frost: color-mix(in srgb, var(--bg) 80%, transparent);
   --frost-blur: blur(40px) saturate(180%);
 
-  /* Type: one font in one weight. "Allo Trim" is the same font with a line box that runs from
-     the top of "P" to the bottom of "j" */
   --font: 'Allo';
   --font-trim: 'Allo Trim', sans-serif;
   --font-weight: 500;
-  /* The font's own alternates: a single-story "a", open 4, 6 and 9, and figures that are all
-     the same width, so numbers line up. Browsers turn on the last three anyway; they're named
-     so they stay on: brackets, dashes and signs raised to sit with capitals and figures, joined
-     crossbars in "tt", "ff" and "ft", and typed arrows ("->") drawn as arrows. Letter spacing
-     would turn the joined crossbars off, so the site doesn't use it */
   --font-features: "ss01", "ss03", "tnum", "calt", "liga", "clig";
   --font-size-body: 1.5rem;
   --line-height-pill: 1.3;
-  /* Room kept under the baseline for tails like "j" */
   --tail-ratio: 0.198;
   --tail: calc(var(--tail-ratio) * 1em);
-  /* Link underlines: their thickness, and how far under the baseline they sit */
+  --trim-to-capitals: calc((1cap + var(--tail) - 1lh) / 2);
   --underline-thickness: 0.102em;
   --underline-offset: 0.124em;
 
-  /* Pills: how far they reach past their words above and below (y) and at the sides (x), as
-     parts of the text size. The -body versions are at the body text size, for things that line
-     up with a pill from outside it */
   --pill-y-ratio: 0.32;
   --pill-x-ratio: 0.45;
   --pill-y: calc(var(--pill-y-ratio) * 1em);
@@ -83,78 +60,52 @@
   --pill-y-body: calc(var(--pill-y-ratio) * var(--font-size-body));
   --pill-x-body: calc(var(--pill-x-ratio) * var(--font-size-body));
   --pill-height: calc(1cap + 2 * var(--pill-y));
-  /* Half the height of a one-line pill, so one line is fully round and more lines stay neat */
   --pill-radius: calc(0.5cap + var(--pill-y));
-  /* Menus hold their options' pills a pill's reach in, so their corners follow at that distance */
   --menu-radius: calc(0.5cap + 2 * var(--pill-y));
-  /* How far a menu opens from its button */
   --menu-offset: 0.5em;
-  /* Buttons that join as a pair: the gap between them and their corners where they meet */
   --join-gap: 3px;
   --join-corner: 4px;
-  /* Thin lines: the menu button's bars and focus rings */
   --stroke: 0.09em;
   --radius-photo: 12px;
-  /* The home page's photo frame: this much of the middle row's height. Lists start and end where
-     it does, and an open Gallery photo is at most this much of the screen's height */
   --photo-frame: 0.75;
 
-  /* Spacing */
   --edge: 16px;
-  /* The space between the Gallery's photos, also the side margin on phones */
   --gap-photo: 8px;
-  /* Side margin; it also clears the notch when a phone is on its side */
   --notch: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --side: calc(var(--edge) + var(--notch));
-  /* Between a list's entries, and between its years */
   --entry-gap: 1em;
   --group-gap: 2.5em;
-  /* Below the name, the roles' pills sit as far under the name's pill as the joined buttons
-     sit apart. The pills reach a pill's height past the text, less the name's room for tails */
   --name-gap: calc((2 * var(--pill-y-ratio) - var(--tail-ratio)) * var(--font-size-body) + var(--join-gap));
 
-  /* Layers */
   --z-behind: -1;
   --z-list: 0;
   --z-chrome: 1;
 
-  /* Motion. Things leave by blurring and fading out, pause, then arrive by fading in while the
-     blur clears. The scripts read these too (see js/tokens.js) */
   --ease-arrive: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-return: cubic-bezier(0.4, 0, 0.2, 1);
   --blur-out: blur(6px);
   --time-out: 0.25s;
   --time-gap: 0.25s;
   --time-in: 0.4s;
-  /* How long a contact detail or home photo stays fully shown */
   --time-hold: 2.6s;
-  /* Lists that reel out one after another, and back in */
   --stagger-in: 50ms;
   --stagger-out: 30ms;
   --time-reel-in: 0.45s;
-  /* Menus */
   --time-menu-in: 0.25s;
   --time-menu-out: 0.15s;
-  /* Hovers and underlines */
   --time-hover: 0.2s;
   --time-underline: 0.15s;
-  /* Pills: their gray comes in quickly and leaves slowly; whole pills fade */
   --time-pill-gray-in: 0.15s;
   --time-pill-gray-out: 0.6s;
   --time-pill-fade: 0.3s;
-  /* Shades behind sheets and the open photo, and switching theme */
   --time-shade: 0.4s;
   --time-theme: 0.4s;
-  /* The open photo growing out of the grid and shrinking back */
   --time-photo-open: 0.45s;
   --time-photo-close: 0.4s;
-  /* The tick a phone gives when something is pressed: long enough for its motor to be felt.
-     A link waits for it before leaving the page, because leaving stops it */
   --time-haptic: 20ms;
   color-scheme: light;
 }
 
-/* Dark mode: the same black and white, swapped */
 :root[data-theme="dark"] {
   --bg: #000000;
   --text: #ffffff;
@@ -169,7 +120,6 @@
   color: var(--bg);
 }
 
-/* Buttons don't take the page's font settings unless told to */
 button {
   font-feature-settings: inherit;
 }
@@ -194,13 +144,7 @@ body {
 
 a {
   color: inherit;
-  text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-}
-
-/* Links: an underline fades in on hover, as on pengzhe.ng: 0.102em thick, centered
-   0.175em below the baseline, with gaps around letter tails like "g" and "y" */
-a {
   text-decoration-line: underline;
   text-decoration-thickness: var(--underline-thickness);
   text-underline-offset: var(--underline-offset);
@@ -220,14 +164,11 @@ a:focus-visible {
   text-decoration-color: currentColor;
 }
 
-/* Pinned to the screen rather than sized to it: when Chrome on Android scrolls its address bar
-   away, the screen grows and the footer follows its bottom edge, as the list behind it does */
 .page {
   position: fixed;
   inset: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  /* The last row is the footer's place: the footer itself is pinned apart (see .footer) */
   grid-template-rows: auto minmax(0, 1fr) var(--footer-height, auto);
   row-gap: calc(var(--edge) * 3);
   padding: var(--edge);
@@ -235,22 +176,17 @@ a:focus-visible {
   --page-bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px));
   padding-bottom: var(--page-bottom);
   padding-inline: var(--side);
-  /* After a reload on Android, reaches down to where the usable window ended before, if the
-     first frames cut it short (see js/site.js). Otherwise this is 0 */
-  --page-reach: min(0px, 100dvh - env(safe-area-inset-bottom, 0px) - var(--hold, 0px));
+  --page-reach: min(0px, 100dvh - env(safe-area-inset-bottom, 0px) - var(--held-window-end, 0px));
   bottom: var(--page-reach);
 }
 
-/* Header */
-/* When the roles don't fit beside the name, they move onto their own line below it. They move
-   while their pills are still 16px apart, so the pills never meet */
 .header {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   column-gap: calc(var(--edge) + 2 * var(--pill-x-body));
-  /* Below the name, the roles' pills sit 3px under the name's pill, as the joined buttons do */
   row-gap: var(--name-gap);
 }
 
@@ -260,8 +196,7 @@ a:focus-visible {
   font-size: var(--font-size-body);
   font-weight: var(--font-weight);
   line-height: var(--line-height-pill);
-  /* Remove the extra line spacing above the first line and below the last */
-  margin-block: calc((1cap + var(--tail) - 1lh) / 2);
+  margin-block: var(--trim-to-capitals);
 }
 
 .name {
@@ -270,15 +205,11 @@ a:focus-visible {
   white-space: nowrap;
 }
 
-/* Phones only (see the end): after the name, the page it's on, like a path:
-   "Osinachi Okpara / Projects". Where the line doesn't fit, the page's title loses letters
-   from its middle (see js/site.js) */
 .name-path {
   display: none;
   color: var(--text-muted);
 }
 
-/* The name has no underline; it fades a little on hover instead */
 .name a {
   text-decoration: none;
   transition: opacity var(--time-hover) ease;
@@ -288,8 +219,6 @@ a:focus-visible {
   opacity: 0.6;
 }
 
-/* One line, beside the name or below it. On phones the roles wrap, and each line gets its own
-   pill (see js/site.js) */
 .roles {
   min-width: 0;
   text-align: right;
@@ -297,8 +226,6 @@ a:focus-visible {
   white-space: nowrap;
 }
 
-/* Footer */
-/* When the nav wraps, its lines are as far apart as the contact details' lines */
 .nav {
   display: flex;
   flex-wrap: wrap;
@@ -309,7 +236,6 @@ a:focus-visible {
   row-gap: 1em;
 }
 
-/* Words in pills and menus are medium weight */
 .nav a {
   font-family: var(--font-trim);
   font-size: var(--font-size-body);
@@ -326,9 +252,6 @@ a:focus-visible {
   color: var(--text);
 }
 
-/* Theme switch: plain text like the nav links, naming the other theme, but always in full color.
-   It sits between the nav and the contact, the same distance from each (the footer spreads its
-   three parts evenly) */
 .theme-toggle {
   padding: 0;
   border: 0;
@@ -342,7 +265,6 @@ a:focus-visible {
   cursor: pointer;
   transition: color var(--time-hover) ease;
   -webkit-tap-highlight-color: transparent;
-  /* The footer lets clicks pass through to the list; this still takes them */
   pointer-events: auto;
 }
 
@@ -365,7 +287,6 @@ a:focus-visible {
   display: none;
 }
 
-/* Switching theme: the old colors fade into the new ones */
 html.theme-changing::view-transition-old(root) {
   animation: theme-out var(--time-theme) ease both;
 }
@@ -382,14 +303,10 @@ html.theme-changing::view-transition-new(root) {
   from { opacity: 0; }
 }
 
-/* The middle row. Pages with a list leave it empty to keep the layout: the list scrolls
-   across the whole screen, behind the header and footer */
 .stage {
   min-height: 0;
 }
 
-/* Each piece of text sits on its own pill: see-through white with a blur, so it can't be seen
-   on the white page but frosts the photos that pass behind it */
 .name,
 .roles,
 .nav a,
@@ -413,7 +330,6 @@ html.theme-changing::view-transition-new(root) {
   position: absolute;
   inset: calc(-1 * var(--pill-y)) calc(-1 * var(--pill-x));
   z-index: var(--z-behind);
-  /* Half the height of a one-line pill, so one line is fully round and more lines stay neat */
   border-radius: var(--pill-radius);
   background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
   -webkit-backdrop-filter: var(--pill-blur);
@@ -422,7 +338,6 @@ html.theme-changing::view-transition-new(root) {
   transition: opacity var(--time-pill-fade) ease, --pill-fill var(--time-pill-gray-out) ease-out;
 }
 
-/* The roles' pills, one for each line (see js/site.js) */
 .roles-pill {
   position: absolute;
   z-index: var(--z-behind);
@@ -434,17 +349,12 @@ html.theme-changing::view-transition-new(root) {
   transition: opacity var(--time-pill-fade) ease, --pill-fill var(--time-pill-gray-out) ease-out;
 }
 
-/* While something passes behind a pill, its gray comes in quickly; once clear, it starts
-   leaving at once and eases out slowly, so a gap between lines passing under it only
-   dims it. The blur stays on all the time: over the plain page it changes nothing */
 .is-over::before,
 .roles-pill.is-over {
   --pill-fill: var(--pill-fill-over);
   transition-duration: var(--time-pill-gray-in);
 }
 
-/* Phones only (see the end): the menu button and the contact pill. The menu button's pill is
-   a circle as tall as the text pills */
 .menu-toggle,
 .contact-toggle {
   display: none;
@@ -457,7 +367,6 @@ html.theme-changing::view-transition-new(root) {
   font-family: var(--font-trim);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight);
-  /* Full color, like the theme switch beside them */
   color: var(--text);
   cursor: pointer;
   pointer-events: auto;
@@ -471,7 +380,6 @@ html.theme-changing::view-transition-new(root) {
   border-radius: 50%;
 }
 
-/* A bigger area to tap than the circle */
 .menu-toggle::after,
 .contact-toggle::after {
   content: "";
@@ -493,7 +401,6 @@ html.theme-changing::view-transition-new(root) {
   border-radius: 50%;
 }
 
-/* Two bars */
 .menu-bars {
   position: relative;
   width: 0.6em;
@@ -519,7 +426,6 @@ html.theme-changing::view-transition-new(root) {
   bottom: 0;
 }
 
-/* The contact's details take turns in the pill on phones, leaving and arriving like the details do */
 .contact-icon {
   display: grid;
   transition:
@@ -539,7 +445,6 @@ html.theme-changing::view-transition-new(root) {
     filter var(--time-out) ease-in;
 }
 
-/* Every contact detail, reeled up above the contact pill on phones */
 .contact-sheet {
   display: none;
 }
@@ -547,15 +452,13 @@ html.theme-changing::view-transition-new(root) {
 .contact-sheet a {
   display: block;
   color: var(--text-muted);
-  margin-block: calc((1cap + var(--tail) - 1lh) / 2);
+  margin-block: var(--trim-to-capitals);
 }
 
 .contact-sheet a:hover {
   color: var(--text);
 }
 
-/* Out of sight but still there: the hidden switch that makes iPhones tick, and words only
-   screen readers need (see js/site.js) */
 .haptic,
 .visually-hidden {
   position: fixed;
@@ -568,15 +471,12 @@ html.theme-changing::view-transition-new(root) {
   pointer-events: none;
 }
 
-/* The frosted shade behind an open sheet */
 .sheet-shade {
   display: none;
 }
 
-/* Above the shade that a phone sheet opens */
 .header,
 .footer {
-  position: relative;
   z-index: var(--z-chrome);
 }
 
@@ -585,33 +485,22 @@ html.theme-changing::view-transition-new(root) {
   justify-content: space-between;
   align-items: last baseline;
   gap: calc(var(--edge) * 2);
-}
-
-/* The footer is pinned to the screen by its bottom edge, apart from the rest of the page. When
-   Chrome on Android slides its address bar away or back, it moves the page along with the bar
-   until the window has finished resizing, but it keeps whatever is pinned by its bottom edge
-   still. The footer sits where it would in the page, whose last row keeps its height (see
-   js/site.js) */
-.footer {
   position: fixed;
   left: var(--side);
   right: var(--side);
   bottom: calc(var(--page-bottom) + var(--page-reach));
 }
 
-/* Contact details, shown one at a time */
-/* Hidden copies of every detail, so the contact is always as wide as the longest one
-   and the theme switch beside it stays still as they change */
 .contact-sizer {
   visibility: hidden;
 }
 
 .contact {
+  position: relative;
   display: grid;
   flex-shrink: 0;
   font-family: var(--font-trim);
   font-size: var(--font-size-body);
-  /* In pills, so medium weight */
   font-weight: var(--font-weight);
   line-height: var(--line-height-pill);
   white-space: nowrap;
@@ -620,7 +509,7 @@ html.theme-changing::view-transition-new(root) {
 .contact > * {
   grid-area: 1 / 1;
   justify-self: end;
-  margin-block: calc((1cap + var(--tail) - 1lh) / 2);
+  margin-block: var(--trim-to-capitals);
 }
 
 .contact-link {
@@ -630,8 +519,6 @@ html.theme-changing::view-transition-new(root) {
     text-decoration-color var(--time-underline) ease;
 }
 
-/* Only the text blurs; its pill just fades. A blur or fade on the whole link would
-   stop the pill frosting the photos until it ended. Coming in: fade in while the blur clears */
 .contact-text {
   transition:
     opacity var(--time-in) var(--ease-arrive),
@@ -640,12 +527,6 @@ html.theme-changing::view-transition-new(root) {
 
 .contact-link::before {
   transition: opacity var(--time-in) var(--ease-arrive), --pill-fill var(--time-pill-gray-out) ease-out;
-}
-
-/* The other contact details reel out above the current one on hover: same text, no box.
-   Nearest first, one after another; they reel back in top first */
-.contact {
-  position: relative;
 }
 
 .contact .contact-more {
@@ -673,26 +554,25 @@ html.theme-changing::view-transition-new(root) {
 .contact-item {
   display: block;
   color: var(--text-muted);
-  margin-block: calc((1cap + var(--tail) - 1lh) / 2);
+  margin-block: var(--trim-to-capitals);
   transform: translateY(0.35em);
   transition:
     color var(--time-hover) ease,
     text-decoration-color var(--time-underline) ease,
-    transform var(--time-out) ease-in calc(var(--r) * var(--stagger-out));
+    transform var(--time-out) ease-in calc(var(--order-out) * var(--stagger-out));
 }
 
-/* As with the current one, the text blurs and the pill only fades */
 .contact-item .contact-text {
   opacity: 0;
   filter: var(--blur-out);
   transition:
-    opacity var(--time-out) ease-in calc(var(--r) * var(--stagger-out)),
-    filter var(--time-out) ease-in calc(var(--r) * var(--stagger-out));
+    opacity var(--time-out) ease-in calc(var(--order-out) * var(--stagger-out)),
+    filter var(--time-out) ease-in calc(var(--order-out) * var(--stagger-out));
 }
 
 .contact-item::before {
   opacity: 0;
-  transition: opacity var(--time-out) ease-in calc(var(--r) * var(--stagger-out)), --pill-fill var(--time-pill-gray-out) ease-out;
+  transition: opacity var(--time-out) ease-in calc(var(--order-out) * var(--stagger-out)), --pill-fill var(--time-pill-gray-out) ease-out;
 }
 
 .contact.is-open .contact-item {
@@ -700,23 +580,22 @@ html.theme-changing::view-transition-new(root) {
   transition:
     color var(--time-hover) ease,
     text-decoration-color var(--time-underline) ease,
-    transform var(--time-in) var(--ease-arrive) calc(var(--i) * var(--stagger-in));
+    transform var(--time-in) var(--ease-arrive) calc(var(--order-in) * var(--stagger-in));
 }
 
 .contact.is-open .contact-item .contact-text {
   opacity: 1;
   filter: none;
   transition:
-    opacity var(--time-in) var(--ease-arrive) calc(var(--i) * var(--stagger-in)),
-    filter var(--time-in) var(--ease-arrive) calc(var(--i) * var(--stagger-in));
+    opacity var(--time-in) var(--ease-arrive) calc(var(--order-in) * var(--stagger-in)),
+    filter var(--time-in) var(--ease-arrive) calc(var(--order-in) * var(--stagger-in));
 }
 
 .contact.is-open .contact-item::before {
   opacity: 1;
-  transition: opacity var(--time-in) var(--ease-arrive) calc(var(--i) * var(--stagger-in)), --pill-fill var(--time-pill-gray-out) ease-out;
+  transition: opacity var(--time-in) var(--ease-arrive) calc(var(--order-in) * var(--stagger-in)), --pill-fill var(--time-pill-gray-out) ease-out;
 }
 
-/* Swapping along with the cycle while open: blur and fade out */
 .contact.is-open .contact-item.is-out .contact-text {
   opacity: 0;
   filter: var(--blur-out);
@@ -734,7 +613,6 @@ html.theme-changing::view-transition-new(root) {
   color: var(--text);
 }
 
-/* Logo: as tall as a capital letter, sitting on the baseline */
 .contact-logo {
   height: 1cap;
   width: auto;
@@ -745,7 +623,6 @@ html.theme-changing::view-transition-new(root) {
   color: var(--text);
 }
 
-/* Going out: the text blurs and fades out, and its pill fades with it */
 .contact-link.is-out .contact-text {
   opacity: 0;
   filter: var(--blur-out);
@@ -759,7 +636,6 @@ html.theme-changing::view-transition-new(root) {
   transition: opacity var(--time-out) ease-in, --pill-fill var(--time-pill-gray-out) ease-out;
 }
 
-/* Exact trim where supported: boxes start at the top of "P" and end at the baseline */
 @supports (text-box: trim-both cap alphabetic) {
   .nav a,
   .theme-toggle span,
@@ -780,7 +656,6 @@ html.theme-changing::view-transition-new(root) {
     margin-block: 0;
   }
 
-  /* Room for the "j" tails under the last nav row */
   .nav {
     padding-bottom: calc(var(--tail-ratio) * var(--font-size-body));
   }
@@ -792,15 +667,10 @@ html.theme-changing::view-transition-new(root) {
 }
 
 @media (max-width: 767px) {
-  /* The same side margins as the gap between the Gallery's photos */
   :root {
     --side: calc(var(--gap-photo) + var(--notch));
   }
 
-  /* The name's text sits as far from the top as it does from the left: the side margin plus
-     the pill's reach (0.45em), so its pill is as far from the top as from the side too.
-     The footer's text sits 16px from the bottom; the buttons' pills reach into that space,
-     so they sit about as far from the bottom as from the sides */
   .page {
     padding-top: calc(var(--gap-photo) + var(--pill-x-body) + env(safe-area-inset-top, 0px));
     --page-bottom: calc(var(--edge) - var(--pill-y-body) + env(safe-area-inset-bottom, 0px));
@@ -815,20 +685,14 @@ html.theme-changing::view-transition-new(root) {
     display: inline;
   }
 
-  /* One line of three buttons: the menu, the theme switch and the contact */
   .footer {
     align-items: center;
+    column-gap: 0;
   }
 
   .menu-toggle,
   .contact-toggle {
     display: grid;
-  }
-
-  /* The menu button and the theme switch join as a pair: round on the outside, nearly square
-     where they meet, with a thin gap between. Each keeps its own size */
-  .footer {
-    column-gap: 0;
   }
 
   .menu-toggle::before {
@@ -839,7 +703,6 @@ html.theme-changing::view-transition-new(root) {
     border-radius: var(--pill-radius) var(--join-corner) var(--join-corner) var(--pill-radius);
   }
 
-  /* The menu button's tap area stops halfway across the gap */
   .menu-toggle::after {
     right: calc(var(--join-gap) / -2);
   }
@@ -853,7 +716,6 @@ html.theme-changing::view-transition-new(root) {
     border-radius: var(--join-corner) var(--pill-radius) var(--pill-radius) var(--join-corner);
   }
 
-  /* Their stand-ins while the page changes take the same shapes */
   html::view-transition-group(menu-pill) {
     border-radius: var(--pill-radius) var(--join-corner) var(--join-corner) var(--pill-radius);
   }
@@ -862,7 +724,6 @@ html.theme-changing::view-transition-new(root) {
     border-radius: var(--join-corner) var(--pill-radius) var(--pill-radius) var(--join-corner);
   }
 
-  /* The whole pill takes taps, up to halfway across the gap */
   .theme-toggle::after {
     content: "";
     position: absolute;
@@ -870,17 +731,12 @@ html.theme-changing::view-transition-new(root) {
     left: calc(-1 * var(--pill-x) - var(--join-gap) / 2);
   }
 
-  /* The contact: a text pill at the right that shows each detail in turn, its logo and text,
-     and reels up every detail when pressed. The email shows in full where it fits, else
-     as "Email" (see js/site.js) */
   .contact-toggle {
     display: block;
     width: auto;
     height: auto;
   }
 
-  /* The pill reaches 0.45em past the text, so the contact moves in by that much: the pill sits
-     as far from the edge as the menu button's, and the details above line up with its text */
   .contact {
     margin-right: calc(var(--pill-x-body));
   }
@@ -891,7 +747,6 @@ html.theme-changing::view-transition-new(root) {
     transition: opacity var(--time-in) var(--ease-arrive), --pill-fill var(--time-pill-gray-out) ease-out;
   }
 
-  /* Going out: the text blurs and fades out, and its pill fades with it */
   .contact-toggle.is-out::before {
     opacity: 0;
     transition: opacity var(--time-out) ease-in, --pill-fill var(--time-pill-gray-out) ease-out;
@@ -915,7 +770,7 @@ html.theme-changing::view-transition-new(root) {
     display: block;
     line-height: var(--line-height-pill);
     white-space: nowrap;
-    margin-block: calc((1cap + var(--tail) - 1lh) / 2);
+    margin-block: var(--trim-to-capitals);
   }
 
   @supports (text-box: trim-both cap alphabetic) {
@@ -929,25 +784,19 @@ html.theme-changing::view-transition-new(root) {
     display: inline;
   }
 
-  /* The menu: the nav opens above the menu button as a list, drawn like the filter's menu.
-     The page behind stays clear */
   .nav {
     position: absolute;
     left: 0;
     bottom: calc(100% + var(--menu-offset));
     display: grid;
-    /* The same size as the theme switch and the contact */
     font-size: var(--font-size-body);
     gap: 0;
-    /* The text sits 0.64em from the edge all round, as in the filter's menu */
     padding: var(--pill-y);
     border-radius: var(--menu-radius);
-    /* The same gray as the pills */
     background: color-mix(in srgb, var(--pill-gray) var(--pill-fill-over), transparent);
     -webkit-backdrop-filter: var(--pill-blur);
     backdrop-filter: var(--pill-blur);
     transform-origin: 0 100%;
-    /* Closed: blur and fade out */
     opacity: 0;
     filter: var(--blur-out);
     transform: scale(0.96);
@@ -959,7 +808,6 @@ html.theme-changing::view-transition-new(root) {
       visibility 0s var(--time-menu-out);
   }
 
-  /* Open: fade in while the blur clears */
   [data-sheet="menu"] .nav {
     opacity: 1;
     filter: blur(0);
@@ -989,7 +837,7 @@ html.theme-changing::view-transition-new(root) {
 
   .nav-text {
     display: block;
-    margin-block: calc((1cap + var(--tail) - 1lh) / 2);
+    margin-block: var(--trim-to-capitals);
   }
 
   @supports (text-box: trim-both cap alphabetic) {
@@ -999,12 +847,10 @@ html.theme-changing::view-transition-new(root) {
     }
   }
 
-  /* The menu has its own background, so the links need no pills */
   .nav a::before {
     display: none;
   }
 
-  /* While the contact is open, the pills fade away, as they are on a plain page */
   [data-sheet="contact"] .name::before,
   [data-sheet="contact"] .roles-pill,
   [data-sheet="contact"] .theme-toggle::before,
@@ -1013,7 +859,6 @@ html.theme-changing::view-transition-new(root) {
     opacity: 0;
   }
 
-  /* The contact: only the pill shows; it reels up every detail */
   .contact-link,
   .contact-more,
   .contact-sizer {
@@ -1052,9 +897,9 @@ html.theme-changing::view-transition-new(root) {
     transition:
       color var(--time-hover) ease,
       text-decoration-color var(--time-underline) ease,
-      opacity var(--time-out) ease-in calc(var(--r) * var(--stagger-out)),
-      filter var(--time-out) ease-in calc(var(--r) * var(--stagger-out)),
-      transform var(--time-out) ease-in calc(var(--r) * var(--stagger-out));
+      opacity var(--time-out) ease-in calc(var(--order-out) * var(--stagger-out)),
+      filter var(--time-out) ease-in calc(var(--order-out) * var(--stagger-out)),
+      transform var(--time-out) ease-in calc(var(--order-out) * var(--stagger-out));
   }
 
   [data-sheet="contact"] .contact-sheet a {
@@ -1064,12 +909,11 @@ html.theme-changing::view-transition-new(root) {
     transition:
       color var(--time-hover) ease,
       text-decoration-color var(--time-underline) ease,
-      opacity var(--time-in) var(--ease-arrive) calc(var(--i) * var(--stagger-in)),
-      filter var(--time-in) var(--ease-arrive) calc(var(--i) * var(--stagger-in)),
-      transform var(--time-in) var(--ease-arrive) calc(var(--i) * var(--stagger-in));
+      opacity var(--time-in) var(--ease-arrive) calc(var(--order-in) * var(--stagger-in)),
+      filter var(--time-in) var(--ease-arrive) calc(var(--order-in) * var(--stagger-in)),
+      transform var(--time-in) var(--ease-arrive) calc(var(--order-in) * var(--stagger-in));
   }
 
-  /* The shade: the page frosted over, under the header and footer. Pressing it closes the sheet */
   .sheet-shade {
     display: block;
     position: fixed;
@@ -1090,12 +934,10 @@ html.theme-changing::view-transition-new(root) {
     transition: opacity var(--time-shade) ease, visibility 0s;
   }
 
-  /* The menu leaves the page clear: its shade is see-through, there only to close it */
   [data-sheet="menu"] .sheet-shade {
     opacity: 0;
   }
 
-  /* The filter pill steps aside while a sheet is open */
   .filter {
     transition: opacity var(--time-out) ease, visibility var(--time-out);
   }
@@ -1106,15 +948,6 @@ html.theme-changing::view-transition-new(root) {
   }
 }
 
-/* Moving between pages: the page leaves and arrives like the contact details do
-   (blur and fade out, a short pause, then fade in while the blur clears).
-   The words in the header and footer are the same on every page, so they stay put.
-   The rule that turns this on is at the top of each page, not here: Chrome can decide before
-   this file has loaded, and then it skips the animation */
-
-/* The words in the header stay still while the page changes; everything else, their pills
-   included, leaves and arrives with the page. The names go on the words, not on the pills' own
-   elements, because a name would stop a pill blurring what's behind it */
 .name a {
   view-transition-name: name;
 }
@@ -1124,80 +957,71 @@ html.theme-changing::view-transition-new(root) {
   view-transition-name: roles;
 }
 
-/* The bottom row stays still, pills and all. They get their names only while the page changes
-   or arrives (see the script at the top of each page). Each pill is named apart from its words:
-   a name on the two together would stop the pill blurring from the moment it's given, and what's
-   behind would show through sharp until the change starts */
-html.is-changing .nav a:nth-child(1) {
+html:is(.is-changing, .is-arriving) .nav a:nth-child(1) {
   --words: nav-1;
   --pill: nav-pill-1;
 }
 
-html.is-changing .nav a:nth-child(2) {
+html:is(.is-changing, .is-arriving) .nav a:nth-child(2) {
   --words: nav-2;
   --pill: nav-pill-2;
 }
 
-html.is-changing .nav a:nth-child(3) {
+html:is(.is-changing, .is-arriving) .nav a:nth-child(3) {
   --words: nav-3;
   --pill: nav-pill-3;
 }
 
-html.is-changing .nav a:nth-child(4) {
+html:is(.is-changing, .is-arriving) .nav a:nth-child(4) {
   --words: nav-4;
   --pill: nav-pill-4;
 }
 
-html.is-changing .nav a:nth-child(5) {
+html:is(.is-changing, .is-arriving) .nav a:nth-child(5) {
   --words: nav-5;
   --pill: nav-pill-5;
 }
 
-html.is-changing .nav a:nth-child(6) {
+html:is(.is-changing, .is-arriving) .nav a:nth-child(6) {
   --words: nav-6;
   --pill: nav-pill-6;
 }
 
-/* Not on phones: there the nav is the menu, which leaves with the page as one panel. Named, its
-   words would show on their own over the page, without the menu's fade */
 @media (min-width: 768px) {
-  html.is-changing .nav-text {
+  html:is(.is-changing, .is-arriving) .nav-text {
     view-transition-name: var(--words);
   }
 }
 
-html.is-changing .menu-bars {
+html:is(.is-changing, .is-arriving) .menu-bars {
   view-transition-name: menu-bars;
 }
 
-html.is-changing :is(.contact-link .contact-text, .contact-icon) {
+html:is(.is-changing, .is-arriving) :is(.contact-link .contact-text, .contact-icon) {
   view-transition-name: contact-words;
 }
 
-html.is-changing .nav a::before {
+html:is(.is-changing, .is-arriving) .nav a::before {
   view-transition-name: var(--pill);
 }
 
-html.is-changing .menu-toggle::before {
+html:is(.is-changing, .is-arriving) .menu-toggle::before {
   view-transition-name: menu-pill;
 }
 
-html.is-changing .theme-toggle::before {
+html:is(.is-changing, .is-arriving) .theme-toggle::before {
   view-transition-name: theme-pill;
 }
 
-html.is-changing :is(.contact-link, .contact-toggle)::before {
+html:is(.is-changing, .is-arriving) :is(.contact-link, .contact-toggle)::before {
   view-transition-name: contact-pill;
 }
 
-html.is-changing :is(.nav a, .menu-toggle, .theme-toggle, .contact-link, .contact-toggle)::before {
+html:is(.is-changing, .is-arriving) :is(.nav a, .menu-toggle, .theme-toggle, .contact-link, .contact-toggle)::before {
   view-transition-class: pill;
 }
 
-/* While the page changes, the browser draws a stand-in for each pill from a picture of it, which
-   has no blur, so the stand-in does the blurring */
 ::view-transition-group(*.pill) {
-  /* The corners are measured in the bottom row's letters */
   font-family: var(--font);
   font-weight: var(--font-weight);
   font-size: var(--font-size-body);
@@ -1206,16 +1030,12 @@ html.is-changing :is(.nav a, .menu-toggle, .theme-toggle, .contact-link, .contac
   backdrop-filter: var(--pill-blur);
 }
 
-/* A pill keeps its gray until the old page is gone, and has the new page's gray before that page
-   arrives: it changes in the pause between them, when nothing is behind it */
 ::view-transition-old(*.pill),
 ::view-transition-new(*.pill) {
   animation-duration: var(--time-gap);
   animation-delay: var(--time-out);
 }
 
-/* Each theme label has its own name, so switching theme fades one out and the other in,
-   instead of stretching one into the other (they're different widths) */
 .theme-to-dark {
   view-transition-name: theme-to-dark;
 }
@@ -1224,7 +1044,6 @@ html.is-changing :is(.nav a, .menu-toggle, .theme-toggle, .contact-link, .contac
   view-transition-name: theme-to-light;
 }
 
-/* Switching theme: the words fade along with the rest */
 html.theme-changing::view-transition-group(*) {
   animation-duration: var(--time-theme);
 }
@@ -1233,7 +1052,6 @@ html.theme-changing::view-transition-group(*) {
   animation: page-out var(--time-out) ease-in both;
 }
 
-/* Starts after the old page is gone (0.25s) and the pause (0.25s) */
 ::view-transition-new(root) {
   animation: page-in var(--time-in) var(--ease-arrive) calc(var(--time-out) + var(--time-gap)) both;
 }
@@ -1246,10 +1064,6 @@ html.theme-changing::view-transition-group(*) {
   from { opacity: 0; filter: var(--blur-out); }
 }
 
-/* Arriving without a page change (see the script at the top of each page): the second half of
-   a page change. While it waits, only what stays still during a page change shows: the words
-   in the header and the whole bottom row. Parts hidden on their own, such as the closed menu,
-   stay hidden */
 html.is-waiting body {
   visibility: hidden;
 }
@@ -1258,36 +1072,27 @@ html.is-waiting :is(.name a, .roles-text, .footer) {
   visibility: visible;
 }
 
-/* The filter is in the footer but belongs to the list, so it waits with it. It fades its
-   visibility on phones; while waiting it hides at once */
 html.is-waiting .filter {
   visibility: hidden;
   transition: none;
 }
 
-/* While the page first places its pills' gray (see js/site.js), the gray is set at once, not
-   faded in: a reloaded page keeps the gray the page before it showed */
 html.is-settling *::before,
 html.is-settling .roles-pill {
   transition: none;
 }
 
-/* A page that comes back with the back button has its sheet closed at once (see js/site.js) */
 html.is-instant *,
 html.is-instant *::before {
   transition: none !important;
 }
 
-/* There's no old page to leave, so the page arrives as soon as the script starts it */
 html.is-arriving::view-transition-new(root),
 html.is-arriving::view-transition-old(*.pill),
 html.is-arriving::view-transition-new(*.pill) {
   animation-delay: 0s;
 }
 
-/* Browsers without view transitions: the page stays hidden, then fades in while the blur
-   clears. The body fades, not the whole page: a hidden page shows the browser's own gray
-   instead of the page's background */
 html.is-hidden body {
   opacity: 0;
 }

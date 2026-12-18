@@ -1,10 +1,7 @@
-// Writes sitemap.xml: each page's address, and the day its file last changed in Git (today if it
-// has changes not yet committed). Run it after changing a page: bun scripts/sitemap.js
 import { join } from 'node:path';
 
 const root = join(import.meta.dir, '..');
 const SITE = 'https://sin4.ch';
-// Each page's file, and its address
 const PAGES = [
   ['index.html', '/'],
   ['projects.html', '/projects'],

@@ -1,8 +1,5 @@
-// Pages with a filter: Projects, Speaking & Hosting and Writing
 (() => {
-  // The choices in each page's filter, named by the page's <body data-page>. A choice other than
-  // the first shows in the address as ?sort=<value>, the same names as the first version of the site
-  const FILTERS = {
+  const FILTERS_BY_PAGE = {
     projects: [
       { label: 'Date', value: 'date' },
       { label: 'Stars', value: 'stars', sort: (a, b) => b.dataset.stars - a.dataset.stars },
@@ -22,11 +19,11 @@
       { label: 'Documentation', value: 'documentation', match: (li) => li.dataset.tag === 'documentation' },
       { label: 'X post', value: 'x-post', match: (li) => li.dataset.tag === 'x-post' },
     ],
-  }[document.body.dataset.page];
-  if (!FILTERS) return;
+  };
 
-  // Filter pill: pick one choice from the menu; the list blurs out, changes, and comes back
-  (() => {
+  pages.setup('.entries-group', function addFilter({ signal, leave }) {
+    const FILTERS = FILTERS_BY_PAGE[document.body.dataset.page];
+    if (!FILTERS) return;
     const footer = document.querySelector('.footer');
     const entries = document.querySelector('.entries');
     const scroller = document.querySelector('.scroller');
@@ -42,35 +39,34 @@
     const label = root.querySelector('.filter-label');
     const options = [...root.querySelectorAll('.filter-option')];
 
-    // Entries keep their place in their year; sorted views use one list with no years
     const groups = [...entries.querySelectorAll('.entries-group')];
     const items = [...entries.querySelectorAll('.entries-list li')];
-    const homes = items.map((li) => li.parentElement);
-    const flatGroup = document.createElement('section');
-    flatGroup.className = 'entries-group';
-    flatGroup.hidden = true;
-    const flatList = document.createElement('ul');
-    flatList.className = 'entries-list';
-    flatGroup.append(flatList);
-    entries.prepend(flatGroup);
+    const listInItsYear = items.map((li) => li.parentElement);
+    const sortedGroup = document.createElement('section');
+    sortedGroup.className = 'entries-group';
+    sortedGroup.hidden = true;
+    const sortedList = document.createElement('ul');
+    sortedList.className = 'entries-list';
+    sortedGroup.append(sortedList);
+    entries.prepend(sortedGroup);
 
     const apply = (f) => {
       items.forEach((li, i) => {
-        homes[i].append(li);
+        listInItsYear[i].append(li);
         li.hidden = f.match ? !f.match(li) : false;
       });
-      if (f.sort) flatList.append(...items.filter((li) => !li.hidden).sort(f.sort));
-      flatGroup.hidden = !f.sort;
+      if (f.sort) sortedList.append(...items.filter((li) => !li.hidden).sort(f.sort));
+      sortedGroup.hidden = !f.sort;
       for (const group of groups) group.hidden = !!f.sort || !group.querySelector('li:not([hidden])');
       entries.dispatchEvent(new Event('entries-change'));
     };
 
-    const OUT = tokens.ms('--time-out'); // blur and fade out
+    const FADE_OUT = tokens.ms('--time-out');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const GAP = tokens.ms('--time-gap'); // empty pause before the new list
+    const PAUSE = tokens.ms('--time-gap');
     let current = 0;
     let timer = 0;
-    const mark = () => {
+    const showCurrentChoice = () => {
       options.forEach((o, i) => o.setAttribute('aria-checked', String(i === current)));
       label.textContent = FILTERS[current].label;
     };
@@ -88,36 +84,39 @@
       if (refocus) button.focus();
     };
 
-    // The choice in the address: none for the first choice, and an unknown one counts as none
-    const fromAddress = () => {
-      const value = (new URLSearchParams(location.search).get('sort') || '').toLowerCase();
+    const choiceInAddress = () => {
+      const value = (pages.address.searchParams.get('sort') || '').toLowerCase();
       return Math.max(0, FILTERS.findIndex((f) => f.value === value));
     };
-    const address = (i) => {
-      const url = new URL(location.href);
+    const addressFor = (i) => {
+      const url = pages.address;
       if (i) url.searchParams.set('sort', FILTERS[i].value);
       else url.searchParams.delete('sort');
       return url;
     };
 
-    // Each choice is a step in the browser's history, so Back returns to the one before
+    const changeLabelAndEaseWidth = () => {
+      const oldWidth = button.offsetWidth;
+      label.textContent = FILTERS[current].label;
+      const newWidth = button.offsetWidth;
+      if (oldWidth === newWidth || reduceMotion.matches) return;
+      button.animate(
+        { width: [`${oldWidth}px`, `${newWidth}px`] },
+        { duration: tokens.ms('--time-in'), easing: tokens.raw('--ease-arrive') },
+      );
+    };
+
     const select = (i, fromHistory = false) => {
       close(!fromHistory);
       if (i === current) return;
       current = i;
-      if (!fromHistory) history.pushState(null, '', address(i));
+      if (!fromHistory) pages.setAddress(addressFor(i));
       options.forEach((o, k) => o.setAttribute('aria-checked', String(k === i)));
       entries.classList.add('is-out');
       label.classList.add('is-out');
       clearTimeout(timer);
       timer = setTimeout(() => {
-        // The old label is gone: change it and ease the pill to its new width
-        const from = button.offsetWidth;
-        label.textContent = FILTERS[current].label;
-        const to = button.offsetWidth;
-        if (from !== to && !reduceMotion.matches) {
-          button.animate({ width: [`${from}px`, `${to}px`] }, { duration: tokens.ms('--time-in'), easing: tokens.raw('--ease-arrive') });
-        }
+        changeLabelAndEaseWidth();
         timer = setTimeout(() => {
           apply(FILTERS[current]);
           scroller.scrollTop = 0;
@@ -125,8 +124,8 @@
             entries.classList.remove('is-out');
             label.classList.remove('is-out');
           });
-        }, GAP);
-      }, OUT);
+        }, PAUSE);
+      }, FADE_OUT);
     };
 
     button.addEventListener('click', () => (isOpen() ? close() : open()));
@@ -140,34 +139,39 @@
       e.preventDefault();
       options[(to + options.length) % options.length].focus();
     });
-    document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target)) close(); });
+    document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target)) close(); }, { signal });
     root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) close(); });
 
-    // Wider screens: the filter's pill sits right above the theme switch's pill, its left edge
-    // on theirs. On phones the theme switch joins the menu button, and the filter keeps right
-    const theme = document.querySelector('.theme-toggle');
-    const align = () => {
-      const above = !!theme && !tokens.phone.matches;
+    const themeButton = document.querySelector('.theme-toggle');
+    const alignAboveThemeSwitch = () => {
+      const above = !!themeButton && !tokens.phone.matches;
       root.classList.toggle('is-above-theme', above);
       if (!above) return;
-      const reach = parseFloat(getComputedStyle(theme, '::before').left) || 0;
-      root.style.setProperty('--filter-left', `${theme.getBoundingClientRect().left + reach}px`);
+      const reach = parseFloat(getComputedStyle(themeButton, '::before').left) || 0;
+      root.style.setProperty('--filter-left', `${themeButton.getBoundingClientRect().left + reach}px`);
     };
-    align();
-    document.fonts.ready.then(align);
-    addEventListener('resize', align);
-    tokens.phone.addEventListener('change', align);
-    // The theme switch moves when it changes between Dark and Light, and when the nav changes width
+    alignAboveThemeSwitch();
+    document.fonts.ready.then(() => { if (!signal.aborted) alignAboveThemeSwitch(); });
+    addEventListener('resize', alignAboveThemeSwitch, { signal });
+    tokens.phone.addEventListener('change', alignAboveThemeSwitch, { signal });
     const nav = document.querySelector('.nav');
-    const watch = new ResizeObserver(align);
-    [theme, nav, footer].forEach((el) => el && watch.observe(el));
+    const layoutObserver = new ResizeObserver(alignAboveThemeSwitch);
+    [themeButton, nav, footer].forEach((el) => el && layoutObserver.observe(el));
 
-    addEventListener('popstate', () => select(fromAddress(), true));
+    addEventListener('popstate', () => select(choiceInAddress(), true), { signal });
 
-    // Open on the choice in the address, at once, and tidy the address if it named none
-    current = fromAddress();
-    if (address(current).href !== location.href) history.replaceState(history.state, '', address(current));
-    mark();
+    current = choiceInAddress();
+    if (addressFor(current).href !== pages.address.href) pages.setAddress(addressFor(current), { replace: true });
+    showCurrentChoice();
     apply(FILTERS[current]);
-  })();
+
+    leave(() => {
+      clearTimeout(timer);
+      layoutObserver.disconnect();
+      apply(FILTERS[0]);
+      sortedGroup.remove();
+      entries.classList.remove('is-out');
+      root.remove();
+    });
+  });
 })();

@@ -8,13 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="Osinachi">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#ffffff">
-  <!-- Moving between pages animates (see css/base.css). This comes first, before the script
-       below and the style files, so Chrome sees it before it decides whether to animate -->
-  <style>@view-transition { navigation: auto; }</style>
   <script>
-    // Theme: the saved choice, or else the device's setting. Set before the page is drawn,
-    // so it never shows the wrong colors first
-    (() => {
+    (function setThemeBeforeFirstDraw() {
       let theme = null;
       try { theme = localStorage.getItem('theme'); } catch {}
       if (theme !== 'dark' && theme !== 'light') {
@@ -23,71 +18,54 @@
       document.documentElement.dataset.theme = theme;
       document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#000000' : '#ffffff';
     })();
-    // Arriving without a page change (a reload, a typed address, a link from another site): the
-    // page plays the second half of a page change. At first only the words in the header and
-    // footer show, as they do once the old page has gone; after the same pause, and once the
-    // scripts have placed everything, the rest arrives with the page change animation itself
-    (() => {
+    (function playArrival() {
+      const LONGEST_WAIT_MS = 1000;
       const root = document.documentElement;
-      let ready = false;
-      let start = null;
+      const canTransition = !!document.startViewTransition;
+      let scriptsAreDone = false;
+      let showAfterPause = null;
       document.addEventListener('DOMContentLoaded', () => {
-        ready = true;
-        if (start) start();
+        scriptsAreDone = true;
+        showAfterPause?.();
       });
       root.addEventListener('animationend', (e) => {
         if (e.target === document.body) root.classList.remove('is-fading');
       });
-      const arrive = () => {
-        const shown = performance.now();
-        let done = false;
-        const show = () => {
-          if (done) return;
-          done = true;
-          if (!document.startViewTransition) {
-            // Browsers without it: the page fades in instead, two frames on, so that it has
-            // been drawn and the fade's first frames show
-            requestAnimationFrame(() => requestAnimationFrame(() => root.classList.replace('is-hidden', 'is-fading')));
-            return;
-          }
-          root.classList.add('is-arriving', 'is-changing');
-          document.startViewTransition(() => root.classList.remove('is-waiting'))
-            .finished.finally(() => root.classList.remove('is-arriving', 'is-changing'));
-        };
-        start = () => {
-          const pause = parseFloat(getComputedStyle(root).getPropertyValue('--time-gap')) * 1000 || 0;
-          setTimeout(show, Math.max(0, shown + pause - performance.now()));
-        };
-        root.classList.add(document.startViewTransition ? 'is-waiting' : 'is-hidden');
-        if (ready) start();
-        // Never left blank if a script is slow or fails
-        setTimeout(show, 1000);
+
+      const fadeInOnceDrawnHidden = () =>
+        requestAnimationFrame(() => requestAnimationFrame(() => root.classList.replace('is-hidden', 'is-fading')));
+      const transitionIn = () => {
+        const anotherPageWasOpened = !root.classList.contains('is-waiting');
+        if (anotherPageWasOpened) return;
+        root.classList.add('is-arriving');
+        document.startViewTransition(() => root.classList.remove('is-waiting'))
+          .finished.finally(() => root.classList.remove('is-arriving'));
       };
-      if ('onpagereveal' in window) {
-        addEventListener('pagereveal', (e) => { if (!e.viewTransition) arrive(); }, { once: true });
-      } else {
-        arrive();
-      }
-      // While the page changes, the bottom row's pills hold still with their words: they get
-      // their names on the old page just before it's captured, and on the new page until the
-      // change ends (see css/base.css)
-      addEventListener('pageswap', (e) => {
-        if (e.viewTransition) root.classList.add('is-changing');
-      });
-      addEventListener('pageshow', (e) => {
-        if (e.persisted) root.classList.remove('is-changing');
-      });
-      addEventListener('pagereveal', (e) => {
-        if (!e.viewTransition) return;
-        root.classList.add('is-changing');
-        e.viewTransition.finished.finally(() => root.classList.remove('is-changing'));
-      });
+
+      const arrive = () => {
+        const arrivedAt = performance.now();
+        let shown = false;
+        const show = () => {
+          if (shown) return;
+          shown = true;
+          if (canTransition) transitionIn();
+          else fadeInOnceDrawnHidden();
+        };
+        showAfterPause = () => {
+          const pause = parseFloat(getComputedStyle(root).getPropertyValue('--time-gap')) * 1000 || 0;
+          setTimeout(show, Math.max(0, arrivedAt + pause - performance.now()));
+        };
+        root.classList.add(canTransition ? 'is-waiting' : 'is-hidden');
+        if (scriptsAreDone) showAfterPause();
+        setTimeout(show, LONGEST_WAIT_MS);
+      };
+      if ('onpagereveal' in window) addEventListener('pagereveal', arrive, { once: true });
+      else arrive();
     })();
   </script>
   <title>Osinachi Okpara · AI Developer Advocate and Software Engineer</title>
   <meta name="description" content="Osinachi Okpara is a software engineer, developer advocate and AWS Community Builder, passionate about agentic AI, cloud engineering, and open-source software.">
   <link rel="canonical" href="https://sin4.ch/">
-  <!-- Link previews: each page has its own image, 1200 by 630 -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Osinachi Okpara">
   <meta property="og:title" content="Osinachi Okpara · AI Developer Advocate and Software Engineer">
@@ -105,7 +83,6 @@
   <meta name="twitter:description" content="Osinachi Okpara is a software engineer, developer advocate and AWS Community Builder, passionate about agentic AI, cloud engineering, and open-source software.">
   <meta name="twitter:image" content="https://sin4.ch/assets/og/home.png">
   <meta name="twitter:image:alt" content="Osinachi Okpara">
-  <!-- About the person, for search engines -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -160,6 +137,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/home.css">
   <script src="js/tokens.js" defer blocking="render"></script>
+  <script src="js/pages.js" defer blocking="render"></script>
   <script src="js/home.js" defer blocking="render"></script>
   <script src="js/site.js" defer blocking="render"></script>
 </head>

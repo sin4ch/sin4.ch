@@ -10,12 +10,9 @@
   display: none;
 }
 
-/* Header and footer sit on top of the list; it scrolls under them, end to end, and their
-   words' pills frost it as it passes */
 .header,
 .footer {
   z-index: var(--z-chrome);
-  /* Let scrolling pass through to the list; links still work */
   pointer-events: none;
 }
 
@@ -25,10 +22,8 @@
 }
 
 .entries {
-  /* Top and bottom space is set by js/list.js */
   padding-inline: var(--side);
   font-family: var(--font-trim);
-  /* Entries are the same size and weight as the words in the pills */
   font-size: var(--font-size-body);
   font-weight: var(--font-weight);
   line-height: var(--line-height-pill);
@@ -36,7 +31,6 @@
   color: var(--text-muted);
 }
 
-/* The first line starts at the top of its capital letters */
 @supports (text-box: trim-both cap alphabetic) {
   .entries {
     text-box: trim-start cap alphabetic;
@@ -51,20 +45,15 @@
   margin-top: var(--entry-gap);
 }
 
-/* Where the roles would move below the name, they hide instead (see js/list.js) */
 .roles.is-crowded {
   display: none;
 }
 
 @media (max-width: 767px) {
-  /* Lists and photos pass under the name here, so its pill shows. The name moves in by the
-     pill's reach (0.45em), so the pill stays off the screen's edge, as far in as the buttons,
-     as on the home page */
   .name {
     margin-left: calc(var(--pill-x-body));
   }
 
-  /* The roles show on the home page only */
   .roles {
     display: none;
   }

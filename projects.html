@@ -8,13 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="Osinachi">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#ffffff">
-  <!-- Moving between pages animates (see css/base.css). This comes first, before the script
-       below and the style files, so Chrome sees it before it decides whether to animate -->
-  <style>@view-transition { navigation: auto; }</style>
   <script>
-    // Theme: the saved choice, or else the device's setting. Set before the page is drawn,
-    // so it never shows the wrong colors first
-    (() => {
+    (function setThemeBeforeFirstDraw() {
       let theme = null;
       try { theme = localStorage.getItem('theme'); } catch {}
       if (theme !== 'dark' && theme !== 'light') {
@@ -23,71 +18,54 @@
       document.documentElement.dataset.theme = theme;
       document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#000000' : '#ffffff';
     })();
-    // Arriving without a page change (a reload, a typed address, a link from another site): the
-    // page plays the second half of a page change. At first only the words in the header and
-    // footer show, as they do once the old page has gone; after the same pause, and once the
-    // scripts have placed everything, the rest arrives with the page change animation itself
-    (() => {
+    (function playArrival() {
+      const LONGEST_WAIT_MS = 1000;
       const root = document.documentElement;
-      let ready = false;
-      let start = null;
+      const canTransition = !!document.startViewTransition;
+      let scriptsAreDone = false;
+      let showAfterPause = null;
       document.addEventListener('DOMContentLoaded', () => {
-        ready = true;
-        if (start) start();
+        scriptsAreDone = true;
+        showAfterPause?.();
       });
       root.addEventListener('animationend', (e) => {
         if (e.target === document.body) root.classList.remove('is-fading');
       });
-      const arrive = () => {
-        const shown = performance.now();
-        let done = false;
-        const show = () => {
-          if (done) return;
-          done = true;
-          if (!document.startViewTransition) {
-            // Browsers without it: the page fades in instead, two frames on, so that it has
-            // been drawn and the fade's first frames show
-            requestAnimationFrame(() => requestAnimationFrame(() => root.classList.replace('is-hidden', 'is-fading')));
-            return;
-          }
-          root.classList.add('is-arriving', 'is-changing');
-          document.startViewTransition(() => root.classList.remove('is-waiting'))
-            .finished.finally(() => root.classList.remove('is-arriving', 'is-changing'));
-        };
-        start = () => {
-          const pause = parseFloat(getComputedStyle(root).getPropertyValue('--time-gap')) * 1000 || 0;
-          setTimeout(show, Math.max(0, shown + pause - performance.now()));
-        };
-        root.classList.add(document.startViewTransition ? 'is-waiting' : 'is-hidden');
-        if (ready) start();
-        // Never left blank if a script is slow or fails
-        setTimeout(show, 1000);
+
+      const fadeInOnceDrawnHidden = () =>
+        requestAnimationFrame(() => requestAnimationFrame(() => root.classList.replace('is-hidden', 'is-fading')));
+      const transitionIn = () => {
+        const anotherPageWasOpened = !root.classList.contains('is-waiting');
+        if (anotherPageWasOpened) return;
+        root.classList.add('is-arriving');
+        document.startViewTransition(() => root.classList.remove('is-waiting'))
+          .finished.finally(() => root.classList.remove('is-arriving'));
       };
-      if ('onpagereveal' in window) {
-        addEventListener('pagereveal', (e) => { if (!e.viewTransition) arrive(); }, { once: true });
-      } else {
-        arrive();
-      }
-      // While the page changes, the bottom row's pills hold still with their words: they get
-      // their names on the old page just before it's captured, and on the new page until the
-      // change ends (see css/base.css)
-      addEventListener('pageswap', (e) => {
-        if (e.viewTransition) root.classList.add('is-changing');
-      });
-      addEventListener('pageshow', (e) => {
-        if (e.persisted) root.classList.remove('is-changing');
-      });
-      addEventListener('pagereveal', (e) => {
-        if (!e.viewTransition) return;
-        root.classList.add('is-changing');
-        e.viewTransition.finished.finally(() => root.classList.remove('is-changing'));
-      });
+
+      const arrive = () => {
+        const arrivedAt = performance.now();
+        let shown = false;
+        const show = () => {
+          if (shown) return;
+          shown = true;
+          if (canTransition) transitionIn();
+          else fadeInOnceDrawnHidden();
+        };
+        showAfterPause = () => {
+          const pause = parseFloat(getComputedStyle(root).getPropertyValue('--time-gap')) * 1000 || 0;
+          setTimeout(show, Math.max(0, arrivedAt + pause - performance.now()));
+        };
+        root.classList.add(canTransition ? 'is-waiting' : 'is-hidden');
+        if (scriptsAreDone) showAfterPause();
+        setTimeout(show, LONGEST_WAIT_MS);
+      };
+      if ('onpagereveal' in window) addEventListener('pagereveal', arrive, { once: true });
+      else arrive();
     })();
   </script>
   <title>Projects · Osinachi Okpara</title>
   <meta name="description" content="Selected software, AI, infrastructure, and open-source projects by Osinachi Okpara.">
   <link rel="canonical" href="https://sin4.ch/projects">
-  <!-- Link previews: each page has its own image, 1200 by 630 -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Osinachi Okpara">
   <meta property="og:title" content="Projects · Osinachi Okpara">
@@ -118,15 +96,12 @@
   <link rel="stylesheet" href="css/filter.css">
   <link rel="stylesheet" href="css/projects.css">
   <script src="js/tokens.js" defer blocking="render"></script>
+  <script src="js/pages.js" defer blocking="render"></script>
   <script src="js/filter.js" defer blocking="render"></script>
   <script src="js/list.js" defer blocking="render"></script>
   <script src="js/site.js" defer blocking="render"></script>
 </head>
 <body data-page="projects">
-  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-    <symbol id="star" viewBox="1.5 1 21 20" fill="none"><path d="M11.3151 2.17969C11.5904 1.60677 12.4096 1.60677 12.6849 2.17969L15.0534 7.10966C15.1643 7.34032 15.3847 7.49956 15.6393 7.5329L21.0889 8.24637C21.7226 8.32933 21.976 9.1071 21.5119 9.54462L17.5278 13.3009C17.3409 13.4772 17.2564 13.7357 17.3034 13.9877L18.3039 19.3544C18.4204 19.9793 17.7574 20.4596 17.1961 20.157L12.3614 17.5509C12.1359 17.4294 11.8641 17.4294 11.6386 17.5509L6.80393 20.157C6.24257 20.4596 5.57955 19.9793 5.69605 19.3544L6.69661 13.9877C6.7436 13.7357 6.65911 13.4772 6.47218 13.3009L2.48806 9.54462C2.024 9.1071 2.27743 8.32933 2.91107 8.24637L8.36069 7.5329C8.61531 7.49956 8.83574 7.34032 8.94656 7.10966L11.3151 2.17969Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="fork" viewBox="3 3 18 18" fill="none"><circle cx="6" cy="6" r="2.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="18" r="2.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="6" r="2.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 8.25V10C6 11.1046 6.89543 12 8 12H10C11.1046 12 12 12.8954 12 14V15.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 8.25V10C18 11.1046 17.1046 12 16 12H14C12.8954 12 12 12.8954 12 14V15.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  </svg>
   <div class="page">
     <header class="header">
       <h1 class="name"><a href="/">Osinachi Okpara</a><span class="name-path"> / <span class="name-page">Projects</span></span></h1>
@@ -134,6 +109,10 @@
     </header>
 
     <main class="stage">
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <symbol id="star" viewBox="1.5 1 21 20" fill="none"><path d="M11.3151 2.17969C11.5904 1.60677 12.4096 1.60677 12.6849 2.17969L15.0534 7.10966C15.1643 7.34032 15.3847 7.49956 15.6393 7.5329L21.0889 8.24637C21.7226 8.32933 21.976 9.1071 21.5119 9.54462L17.5278 13.3009C17.3409 13.4772 17.2564 13.7357 17.3034 13.9877L18.3039 19.3544C18.4204 19.9793 17.7574 20.4596 17.1961 20.157L12.3614 17.5509C12.1359 17.4294 11.8641 17.4294 11.6386 17.5509L6.80393 20.157C6.24257 20.4596 5.57955 19.9793 5.69605 19.3544L6.69661 13.9877C6.7436 13.7357 6.65911 13.4772 6.47218 13.3009L2.48806 9.54462C2.024 9.1071 2.27743 8.32933 2.91107 8.24637L8.36069 7.5329C8.61531 7.49956 8.83574 7.34032 8.94656 7.10966L11.3151 2.17969Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="fork" viewBox="3 3 18 18" fill="none"><circle cx="6" cy="6" r="2.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="18" r="2.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="6" r="2.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 8.25V10C6 11.1046 6.89543 12 8 12H10C11.1046 12 12 12.8954 12 14V15.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 8.25V10C18 11.1046 17.1046 12 16 12H14C12.8954 12 12 12.8954 12 14V15.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      </svg>
       <div class="scroller">
       <div class="entries">
         <section class="entries-group">

@@ -1,4 +1,3 @@
-/* Wider spaces between title, dot and repository; normal spaces inside each */
 .entries-list li {
   word-spacing: 0.25em;
 }
@@ -13,21 +12,15 @@
   color: var(--text);
 }
 
-/* Stars and forks also move to the next line as one piece */
 .project-stats {
   display: inline-block;
 }
 
-/* Each icon stays with its number */
 .project-stat {
   white-space: nowrap;
   word-spacing: normal;
 }
 
-/* Star and fork icons: as tall as a capital letter, sitting on the baseline.
-   The fork's lines cross and meet its circles. Drawn in a see-through muted color, every
-   place they overlap would come out darker or lighter, so each icon is drawn in the full
-   color and the whole icon fades to the muted color in one piece */
 .project-icon {
   height: 1cap;
   width: auto;
@@ -37,7 +30,6 @@
 }
 
 @media (max-width: 767px) {
-  /* The title, the description, and the stars and forks, each on its own line */
   .project-title,
   .project-stats {
     display: block;

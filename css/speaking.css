@@ -1,4 +1,3 @@
-/* Wider spaces between title, dot, event and role; normal spaces inside each */
 .entries-list li {
   word-spacing: 0.25em;
 }
@@ -15,7 +14,6 @@
 }
 
 @media (max-width: 767px) {
-  /* Title, event and role, each on its own line */
   .talk-title,
   .talk-event,
   .talk-role {

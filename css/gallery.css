@@ -1,5 +1,4 @@
 .entries {
-  /* Top and bottom space is set by js/list.js */
   padding-inline: var(--side);
   font-family: var(--font-trim);
   font-weight: var(--font-weight);
@@ -8,16 +7,12 @@
   color: var(--text-muted);
 }
 
-/* Photos in rows that each fill the width exactly (see js/gallery.js, which picks where each row
-   ends). In a row, each photo takes a share of the width in step with its width-to-height ratio,
-   so every photo in the row ends up the same height and keeps its shape */
 .gallery {
   display: flex;
   flex-direction: column;
   gap: var(--gap-photo);
 }
 
-/* Hidden until the script has put the photos into rows */
 .gallery:not(.is-laid-out) {
   visibility: hidden;
 }
@@ -41,9 +36,7 @@
   width: 100%;
   height: auto;
   aspect-ratio: var(--ratio);
-  /* Never cropped: the whole photo always shows */
   object-fit: contain;
-  /* Each photo fades in while the blur clears, once it has loaded */
   opacity: 0;
   filter: var(--blur-out);
   transition:
@@ -56,14 +49,11 @@
   filter: blur(0);
 }
 
-/* Lightbox: the page frosts over behind the open photo; clicking it closes it. The shade and the
-   photo sit under the header and footer, so the photo grows out from under their pills */
 .lightbox-shade {
   position: fixed;
   inset: 0;
   z-index: var(--z-chrome);
   border: 0;
-  /* The same frosted glass as the contact sheet */
   background: var(--frost);
   -webkit-backdrop-filter: var(--frost-blur);
   backdrop-filter: var(--frost-blur);
@@ -88,15 +78,10 @@
   transform-origin: 0 0;
   border-radius: var(--radius-photo);
   object-fit: contain;
-  /* The grid's copy, behind the full photo until it has loaded (see js/gallery.js). The box has
-     the photo's shape, so the copy fills it exactly */
   background-size: 100% 100%;
   background-repeat: no-repeat;
 }
 
-/* While a photo is open, the header and footer fade out as it grows, and fade back in as it
-   shrinks back into place. While they fade, their pills can't blur what's behind them, so
-   until the photo is back in place, the gray of each pill with something behind it is solid */
 .header,
 .footer {
   transition: opacity var(--time-photo-close) var(--ease-return);

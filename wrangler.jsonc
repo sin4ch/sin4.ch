@@ -1,7 +1,6 @@
 {
   "name": "sin4ch",
   "compatibility_date": "2026-12-01",
-  // Served only at sin4.ch (its custom domains are set in Cloudflare), not at workers.dev or preview addresses
   "workers_dev": false,
   "preview_urls": false,
   "assets": {

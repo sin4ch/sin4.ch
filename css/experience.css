@@ -2,7 +2,6 @@
   margin-top: var(--group-gap);
 }
 
-/* Wider spaces between role, company, dot and duration; normal spaces inside each */
 .entries-list li {
   word-spacing: 0.25em;
 }
@@ -13,7 +12,6 @@
   word-spacing: normal;
 }
 
-/* Company logo, right before the company: as tall as a capital letter, sitting on the baseline */
 .experience-logo {
   width: 1cap;
   height: 1cap;
@@ -29,7 +27,6 @@
 }
 
 @media (max-width: 767px) {
-  /* The role, the company with its logo, and the dates, each on its own line */
   .experience-role,
   .experience-duration {
     display: block;
@@ -39,7 +36,6 @@
     display: none;
   }
 
-  /* The list lines up with the name */
   .entries {
     padding-inline: calc(var(--side) + var(--pill-x-body));
   }
