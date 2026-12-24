@@ -1,0 +1,47 @@
+# Osinachi Okpara
+
+> Software Engineer. Developer Advocate. 2x AWS Community Builder.
+
+I'm a software engineer, developer advocate, and 2x AWS Community Builder working on agentic AI, cloud engineering, and open-source software.
+
+## Work
+
+- [Projects](https://sin4.ch/projects)
+- [Open Source](https://sin4.ch/opensource)
+- [Writing](https://sin4.ch/writing)
+- [Speaking & Hosting](https://sin4.ch/speaking)
+- [Experience](https://sin4.ch/experience)
+- [Gallery](https://sin4.ch/gallery)
+
+## Projects
+
+- [MetaEdit](https://github.com/sin4ch/MetaEdit): Annotate any website and ship the changes with AI agents
+- [Mono Banking MCP Server](https://github.com/sin4ch/mono-mcp): MCP server for Nigerian banking operations via Mono Open Banking API
+- [Nigerian Fintech LLMs.txt](https://github.com/sin4ch/nigerian-fintech-llms-txt): Curated llms.txt files for Nigerian fintech API documentation
+- [Resume to LaTeX](https://github.com/sin4ch/resume-to-latex): Convert resumes to clean LaTeX format using AI
+- [Flappy Bird MCP](https://github.com/sin4ch/flappy-bird-mcp): Play Flappy Bird directly in your AI assistant via Model Context Protocol
+- [Canvas](https://github.com/sin4ch/multiplayer-terminal-canvas): A real-time collaborative ASCII terminal canvas
+- [QualGent Job Orchestrator](https://github.com/sin4ch/qgjob): Production-ready job orchestration system for AppWright automated tests on BrowserStack and GitHub Actions runners
+- [AWS Innovation Sandbox API](https://github.com/sin4ch/aws-innovation-sb-api): FastAPI application for managing AWS Innovation Sandbox accounts and resources
+- [Quick Face Sort](https://github.com/sin4ch/quick-face-sort): Scan a folder with media and sort out images & videos based on reference images
+- [Exchange Rate MCP Server](https://github.com/sin4ch/exchange-rate-mcp): MCP server for real-time currency exchange rate lookups
+
+## Contact
+
+- Email: okparaosi17@gmail.com
+
+## Links
+
+- [GitHub](https://github.com/sin4ch)
+- [LinkedIn](https://www.linkedin.com/in/osinachiokpara)
+- [X](https://x.com/sin4ch)
+- [AWS Builder Center](https://builder.aws.com/community/@sin4ch)
+- [Instagram](https://www.instagram.com/sin4ch/)
+- [Medium](https://medium.com/@sin4ch)
+- [Substack](https://sin4ch.substack.com/)
+- [Sessionize](https://sessionize.com/sin4ch/)
+- [DEV](https://dev.to/sin4ch1)
+- [Linktree](https://linktr.ee/osinachiokpara)
+- [AppSignal Blog](https://blog.appsignal.com/authors/osinachi-okpara.html)
+- [EverythingDevOps](https://news.everythingdevops.dev/authors/osinachi-prosper-okpara)
+- [Resume](https://sin4.ch/resume)
