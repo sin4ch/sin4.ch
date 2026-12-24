@@ -7,3 +7,7 @@ test-results/
 scripts/
 AGENTS.md
 wrangler*.jsonc
+design/
+elyx.json
+elyx.lock
+elyx_deps/
