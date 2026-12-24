@@ -16,3 +16,9 @@ Thumbs.db
 /.wrangler/
 .dev.vars
 .dev.vars.*
+
+# Elyx design files
+/design/
+/elyx.json
+/elyx.lock
+/elyx_deps/
