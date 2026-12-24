@@ -34,6 +34,7 @@
   --muted-alpha: 0.4;
   --text-muted: rgba(var(--text-rgb), var(--muted-alpha));
   --line-color: rgba(var(--text-rgb), 0.2);
+  --snow: rgba(var(--text-rgb), 0.35);
   --surface: #f0f0f0;
   --pill-gray: #e8e8e8;
   --pill-fill-over: 85%;
@@ -110,6 +111,7 @@
   --bg: #000000;
   --text: #ffffff;
   --text-rgb: 255, 255, 255;
+  --snow: rgba(var(--text-rgb), 0.8);
   --surface: #141414;
   --pill-gray: #2a2a2a;
   color-scheme: dark;
@@ -162,6 +164,19 @@ a {
 a:active,
 a:focus-visible {
   text-decoration-color: currentColor;
+}
+
+.snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--snow);
+  pointer-events: none;
+}
+
+.snow[hidden] {
+  display: none;
 }
 
 .page {
@@ -1065,11 +1080,21 @@ html.theme-changing::view-transition-group(*) {
   animation-duration: var(--time-theme);
 }
 
-::view-transition-old(root) {
+html.is-changing {
+  view-transition-name: none;
+}
+
+html.is-changing .page {
+  view-transition-name: page;
+}
+
+::view-transition-old(root),
+::view-transition-old(page) {
   animation: page-out var(--time-out) ease-in both;
 }
 
-::view-transition-new(root) {
+::view-transition-new(root),
+::view-transition-new(page) {
   animation: page-in var(--time-in) var(--ease-arrive) calc(var(--time-out) + var(--time-gap)) both;
 }
 
@@ -1127,11 +1152,13 @@ html.is-fading body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root) {
+  ::view-transition-old(root),
+  ::view-transition-old(page) {
     animation-name: page-out-plain;
   }
 
-  ::view-transition-new(root) {
+  ::view-transition-new(root),
+  ::view-transition-new(page) {
     animation-name: page-in-plain;
   }
 
