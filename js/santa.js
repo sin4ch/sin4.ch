@@ -980,7 +980,6 @@ oo######################################oo..
     const { signal } = life;
     canvas.addEventListener('click', leave, { signal });
     addEventListener('keydown', leaveOnEscape, { signal });
-    addEventListener('popstate', leave, { signal });
     addEventListener('resize', fitToWindow, { signal });
     document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); }, { signal });
 
@@ -989,6 +988,7 @@ oo######################################oo..
     document.body.append(canvas);
     sound.shoutIn(isStill ? DISSOLVE_SECONDS : SHOUT_AT);
     draw();
+    return leave;
   };
 
   (function letAReindeerPeekIn() {
@@ -1021,6 +1021,9 @@ oo######################################oo..
     let bubble = {};
     let peekedAt = 0;
     let timer = 0;
+    let nextPeek = 0;
+    let endRide = null;
+    let homeVisit = null;
 
     const isOver = () => button.matches(':hover, :focus-visible');
 
@@ -1126,16 +1129,37 @@ oo######################################oo..
       timer = setInterval(() => { if (!document.hidden) draw(); }, FRAME_MS);
     };
 
-    button.addEventListener('click', () => {
+    const hide = () => {
       clearInterval(timer);
       button.hidden = true;
       button.classList.remove('is-out');
-      ride(() => setTimeout(peek, NEXT_PEEK_MS, ['AGAIN?']));
+    };
+
+    const peekLater = (delay, newWords) => {
+      nextPeek = setTimeout(peek, delay, newWords);
+    };
+
+    button.addEventListener('click', () => {
+      const visit = homeVisit;
+      hide();
+      endRide = ride(() => {
+        endRide = null;
+        if (!visit.aborted) peekLater(NEXT_PEEK_MS, ['AGAIN?']);
+      });
     });
+
+    pages.setup('#photo', function callFromTheHomePageOnly({ signal, leave }) {
+      homeVisit = signal;
+      peekLater(FIRST_PEEK_MS, [isTouch.matches ? 'TAP' : 'CLICK', 'ME!']);
+      leave(() => {
+        clearTimeout(nextPeek);
+        hide();
+        endRide?.();
+      });
+    });
+
     const layOutIfSeen = () => { if (!button.hidden) layOut(); };
     addEventListener('resize', layOutIfSeen);
     new MutationObserver(layOutIfSeen).observe(root, { attributeFilter: ['data-theme'] });
-
-    setTimeout(peek, FIRST_PEEK_MS, [isTouch.matches ? 'TAP' : 'CLICK', 'ME!']);
   })();
 })();

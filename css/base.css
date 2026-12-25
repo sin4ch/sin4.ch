@@ -1136,6 +1136,10 @@ html.is-changing .page {
   view-transition-name: page;
 }
 
+html.is-changing .santa-call {
+  view-transition-name: santa-call;
+}
+
 ::view-transition-old(root),
 ::view-transition-old(page) {
   animation: page-out var(--time-out) ease-in both;
