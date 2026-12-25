@@ -205,7 +205,7 @@
     let index = 0;
     let othersAreOpen = false;
     let shownAt = Date.now() - FADE_IN;
-    let timer = 0;
+    let cancelNextStep = () => {};
 
     const renderLink = (el, i) => {
       const [text, href, icon, name] = items[i];
@@ -307,24 +307,24 @@
       if (othersAreOpen || sheets.isOpen('contact')) {
         shownAt = Date.now() - HOLD;
         saveCycle();
-        timer = setTimeout(moveToNextDetail, 300);
+        cancelNextStep = pages.after(300, moveToNextDetail);
         return;
       }
       setFadedOut(true);
-      timer = setTimeout(() => {
+      cancelNextStep = pages.after(FADE_OUT, () => {
         index = (index + 1) % items.length;
         renderCurrent();
-        timer = setTimeout(() => {
+        cancelNextStep = pages.after(PAUSE, () => {
           shownAt = Date.now();
           saveCycle();
           setFadedOut(false);
-          timer = setTimeout(moveToNextDetail, FADE_IN + HOLD);
-        }, PAUSE);
-      }, FADE_OUT);
+          cancelNextStep = pages.after(FADE_IN + HOLD, moveToNextDetail);
+        });
+      });
     };
 
     const catchUpWithSavedCycle = () => {
-      clearTimeout(timer);
+      cancelNextStep();
       setFadedOut(false);
       const saved = savedCycle();
       if (saved) {
@@ -341,12 +341,12 @@
       }
       renderCurrent();
       saveCycle();
-      timer = setTimeout(moveToNextDetail, Math.max(0, shownAt + FADE_IN + HOLD - Date.now()));
+      cancelNextStep = pages.after(Math.max(0, shownAt + FADE_IN + HOLD - Date.now()), moveToNextDetail);
     };
 
-    let closeTimer = 0;
+    let cancelClosing = () => {};
     const setOthersOpen = (isOpen) => {
-      clearTimeout(closeTimer);
+      cancelClosing();
       if (isOpen === othersAreOpen) return;
       othersAreOpen = isOpen;
       if (isOpen) renderOthers();
@@ -354,7 +354,7 @@
     };
     contact.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') setOthersOpen(true); });
     contact.addEventListener('pointerleave', (e) => {
-      if (e.pointerType !== 'touch') closeTimer = setTimeout(() => setOthersOpen(false), 150);
+      if (e.pointerType !== 'touch') cancelClosing = pages.after(150, () => setOthersOpen(false));
     });
     contact.addEventListener('focusin', () => { if (!narrow.matches) setOthersOpen(true); });
     contact.addEventListener('focusout', (e) => { if (!contact.contains(e.relatedTarget)) setOthersOpen(false); });
@@ -364,6 +364,10 @@
     addEventListener('resize', renderToggle);
 
     catchUpWithSavedCycle();
+    addEventListener('page-resume', (e) => {
+      shownAt += e.detail.pausedFor;
+      saveCycle();
+    });
     document.addEventListener('prerenderingchange', catchUpWithSavedCycle);
     addEventListener('pageshow', (e) => { if (e.persisted) catchUpWithSavedCycle(); });
   })();

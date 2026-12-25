@@ -974,6 +974,7 @@ oo######################################oo..
       cancelAnimationFrame(nextFrame);
       life.abort();
       canvas.remove();
+      pages.resume();
       onEnd();
     };
 
@@ -983,6 +984,7 @@ oo######################################oo..
     addEventListener('resize', fitToWindow, { signal });
     document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); }, { signal });
 
+    pages.pause();
     screen.readColors();
     fitToWindow();
     document.body.append(canvas);
@@ -1113,7 +1115,7 @@ oo######################################oo..
     const layOut = () => {
       bubble = { width: Math.max(...words.map((word) => word.length)) * 6 + 7, height: words.length * 9 + 6 };
       screen.resize(bubble.width + CALLER.width + 5, GROUND + 5);
-      const pixel = Math.round((isSmallScreen.matches ? 2 : 3) * devicePixelRatio) / devicePixelRatio;
+      const pixel = Math.max(1, Math.round((isSmallScreen.matches ? 2 / 3 : 1) * devicePixelRatio)) / devicePixelRatio;
       canvas.style.width = `${screen.width * pixel}px`;
       canvas.style.height = `${screen.height * pixel}px`;
       screen.readColors();

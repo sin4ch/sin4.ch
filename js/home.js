@@ -21,7 +21,8 @@
   const FADE_OUT = tokens.ms('--time-out');
   const PAUSE = tokens.ms('--time-gap');
   const FADE_IN = tokens.ms('--time-in');
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const wait = (ms) => new Promise((resolve) => pages.after(ms, resolve));
+  const onceNotPaused = () => wait(0);
   const decoded = (img) => Promise.race([img.decode().catch(() => {}), wait(LONGEST_DECODE_MS)]);
   const drawnHidden = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
@@ -77,6 +78,7 @@
       photo.src = img.src;
       await unlessLeft(decoded(photo));
       await unlessLeft(drawnHidden());
+      await unlessLeft(onceNotPaused());
       if (signal.aborted) return;
       photo.classList.add('is-in');
       await holdThenFadeOut();

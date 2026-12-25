@@ -340,6 +340,52 @@ window.pages = (() => {
     else then();
   };
 
+  const timers = new Set();
+  let pausedAt = 0;
+  let pausedAnimations = [];
+
+  const startTimer = (timer) => {
+    timer.startedAt = performance.now();
+    timer.id = setTimeout(() => {
+      timers.delete(timer);
+      timer.then();
+    }, timer.left);
+  };
+
+  // Like setTimeout, but its time stands still while the page is paused. Returns a function that cancels it.
+  const after = (ms, then) => {
+    const timer = { left: ms, then };
+    timers.add(timer);
+    if (!pausedAt) startTimer(timer);
+    return () => {
+      clearTimeout(timer.id);
+      timers.delete(timer);
+    };
+  };
+
+  const pause = () => {
+    if (pausedAt) return;
+    pausedAt = performance.now();
+    for (const timer of timers) {
+      clearTimeout(timer.id);
+      timer.left = Math.max(0, timer.left - (pausedAt - timer.startedAt));
+    }
+    pausedAnimations = document.getAnimations().filter((animation) => animation.playState === 'running');
+    for (const animation of pausedAnimations) animation.pause();
+    pageFrame.inert = true;
+  };
+
+  const resume = () => {
+    if (!pausedAt) return;
+    const pausedFor = performance.now() - pausedAt;
+    pausedAt = 0;
+    pageFrame.inert = false;
+    for (const animation of pausedAnimations) if (animation.playState === 'paused') animation.play();
+    pausedAnimations = [];
+    timers.forEach(startTimer);
+    dispatchEvent(new CustomEvent('page-resume', { detail: { pausedFor } }));
+  };
+
   startVisitLife();
   rememberFilesAlreadyLoaded();
   history.replaceState({ ...history.state, ...historyState() }, '');
@@ -358,6 +404,10 @@ window.pages = (() => {
     canOpen,
     open,
     setAddress,
+    after,
+    pause,
+    resume,
+    get isPaused() { return pausedAt > 0; },
     get address() { return new URL(pendingAddressChange?.url || location.href, location.href); },
   };
 })();

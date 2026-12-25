@@ -61,7 +61,7 @@
   let drawnAt = 0;
 
   const draw = (now) => {
-    const step = Math.min(Math.max(0, now - drawnAt) / FRAME_MS, LONGEST_STEP);
+    const step = pages.isPaused ? 0 : Math.min(Math.max(0, now - drawnAt) / FRAME_MS, LONGEST_STEP);
     drawnAt = now;
     context.clearRect(0, 0, width, height);
     context.fillStyle = color;
