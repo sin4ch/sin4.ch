@@ -118,7 +118,7 @@
         changeLabelAndEaseWidth();
         timer = setTimeout(() => {
           apply(FILTERS[current]);
-          document.scrollingElement.scrollTop = 0;
+          pages.scrollTo(0);
           requestAnimationFrame(() => {
             entries.classList.remove('is-out');
             label.classList.remove('is-out');

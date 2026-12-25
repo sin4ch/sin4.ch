@@ -9,6 +9,7 @@ window.pages = (() => {
   const pageFrame = document.querySelector('.page');
   const header = pageFrame.querySelector(':scope > .header');
   const browserCanSwap = !!document.startViewTransition;
+  const isIos = root.classList.contains('is-ios');
 
   const newId = () => Math.random().toString(36).slice(2);
   const pathOf = (url) => new URL(url, location.href).pathname.replace(/(index)?(\.html)?\/?$/, '') || '/';
@@ -138,8 +139,21 @@ window.pages = (() => {
     try { sessionStorage.setItem(SCROLL_POSITIONS_STORE, JSON.stringify(scrollPositions)); } catch {}
   };
 
-  const restoreScrollPosition = () => {
-    document.scrollingElement.scrollTop = scrollPositions[current.key] || 0;
+  const scrollTo = (top) => {
+    document.scrollingElement.scrollTop = top;
+    dispatchEvent(new Event('page-jump'));
+  };
+
+  const restoreScrollPosition = () => scrollTo(scrollPositions[current.key] || 0);
+
+  const endOfPage = () =>
+    (document.querySelector('.entries') ? Math.max(document.body.offsetHeight, innerHeight) : Infinity);
+
+  const spreadBehindBars = (shade) => {
+    const reach = tokens.number('--bar-reach');
+    const top = scrollY - reach;
+    shade.style.setProperty('--shade-top', `${top}px`);
+    shade.style.setProperty('--shade-height', `${Math.min(innerHeight + 2 * reach, endOfPage() - top)}px`);
   };
 
   const addTitleAnnouncer = () => {
@@ -225,13 +239,49 @@ window.pages = (() => {
 
   let latestTransition = null;
 
+  const FADE_STEPS = ['is-leaving', 'is-between', 'is-entering', 'is-first-entry'];
+  const showFadeStep = (step) => {
+    root.classList.remove(...FADE_STEPS);
+    if (step) root.classList.add(step);
+  };
+
+  const swapWithFade = (page, visit, addressChange) => {
+    const fade = { skipTransition: () => {} };
+    latestTransition = fade;
+    const isStillLatestAfter = async (ms) => {
+      await new Promise((resolve) => setTimeout(resolve, ms));
+      return latestTransition === fade;
+    };
+    const run = async () => {
+      const pause = tokens.ms('--time-gap');
+      dispatchEvent(new Event('page-leaving'));
+      root.classList.remove('is-waiting');
+      showFadeStep('is-leaving');
+      if (!await isStillLatestAfter(tokens.ms('--time-out'))) return;
+      showFadeStep('is-between');
+      swapTo(page, visit, addressChange);
+      if (!await isStillLatestAfter(pause / 2)) return;
+      applyPendingAddressChange();
+      if (!await isStillLatestAfter(pause / 2)) return;
+      showFadeStep('is-entering');
+      if (!await isStillLatestAfter(tokens.ms('--time-in'))) return;
+      showFadeStep(null);
+      latestTransition = null;
+    };
+    fade.finished = run();
+    return fade;
+  };
+
   const swapAtOnce = (page, visit) => {
     latestTransition?.skipTransition();
+    latestTransition = null;
+    showFadeStep(null);
     swapTo(page, visit);
     applyPendingAddressChange();
   };
 
   const swapWithAnimation = (page, visit, addressChange) => {
+    if (isIos) return swapWithFade(page, visit, addressChange);
     root.classList.remove('has-changed');
     root.classList.add('is-changing');
     const transition = document.startViewTransition(() => {
@@ -327,7 +377,7 @@ window.pages = (() => {
   };
 
   const onceArrived = (then) => {
-    if (root.matches('.is-waiting, .is-arriving')) setTimeout(onceArrived, 100, then);
+    if (root.matches('.is-waiting, .is-arriving, .is-entering')) setTimeout(onceArrived, 100, then);
     else then();
   };
   const onceFirstFrameDrawn = (then) => requestAnimationFrame(then);
@@ -404,6 +454,9 @@ window.pages = (() => {
     canOpen,
     open,
     setAddress,
+    scrollTo,
+    endOfPage,
+    spreadBehindBars,
     after,
     pause,
     resume,

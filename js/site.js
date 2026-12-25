@@ -153,6 +153,7 @@
     let current = '';
     const set = (name) => {
       current = name;
+      if (name) pages.spreadBehindBars(shade);
       if (name) root.dataset.sheet = name;
       else delete root.dataset.sheet;
       buttons.forEach((button, key) => button.setAttribute('aria-expanded', String(key === name)));
@@ -167,6 +168,7 @@
       applyStylesNow();
       root.classList.remove('is-instant');
     };
+    addEventListener('page-leaving', () => set(''));
     pages.setup('.page', ({ leave }) => leave(closeWithoutFading));
     addEventListener('pageshow', (e) => { if (e.persisted) closeWithoutFading(); });
     narrow.addEventListener('change', () => set(''));
@@ -552,8 +554,11 @@
     };
 
     const setFirstGrayWithoutFading = () => {
-      root.classList.add('is-settling');
-      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-settling')));
+      const pillsAreOnScreen = root.classList.contains('is-between');
+      if (!pillsAreOnScreen) {
+        root.classList.add('is-settling');
+        requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-settling')));
+      }
       measureContent();
     };
 

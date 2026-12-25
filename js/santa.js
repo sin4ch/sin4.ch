@@ -639,10 +639,11 @@ oo######################################oo..
     const rigWidth = SLEIGH_WIDTH + 1 + deerCount * DEER_SPACING;
     const rigX = Math.round((width - rigWidth) * 0.3);
     const leadX = rigX + rigWidth - 17;
-    const ground = Math.round(height * (height > width ? 0.66 : 0.78));
-    const cameraRise = Math.min(height - ground + 14, 64);
-    const moonRadius = Math.round(Math.min(width * 0.3, height * 0.26));
-    const moonY = Math.max(Math.round(height * 0.33), moonRadius + 10);
+    const seenHeight = height - 2 * margins.reach;
+    const ground = margins.reach + Math.round(seenHeight * (seenHeight > width ? 0.66 : 0.78));
+    const cameraRise = Math.min(height - margins.reach - ground + 14, 64);
+    const moonRadius = Math.round(Math.min(width * 0.3, seenHeight * 0.26));
+    const moonY = margins.reach + Math.max(Math.round(seenHeight * 0.33), moonRadius + 10);
     const flightY = moonY + 17;
     const altitude = ground + cameraRise - flightY;
     const reachedBy = (seconds) => Math.round(SPEED * seconds + leadX);
@@ -933,8 +934,9 @@ oo######################################oo..
 
     const fitToWindow = () => {
       const deviceWidth = innerWidth * devicePixelRatio;
-      const deviceHeight = innerHeight * devicePixelRatio;
-      const pixel = Math.max(1, Math.floor(Math.min(deviceWidth / FEWEST_COLUMNS, deviceHeight / FEWEST_ROWS)));
+      const seenHeight = innerHeight * devicePixelRatio;
+      const deviceHeight = seenHeight + 2 * tokens.number('--bar-reach') * devicePixelRatio;
+      const pixel = Math.max(1, Math.floor(Math.min(deviceWidth / FEWEST_COLUMNS, seenHeight / FEWEST_ROWS)));
       const width = Math.ceil(deviceWidth / pixel);
       const height = Math.ceil(deviceHeight / pixel);
       screen.resize(width, height);
@@ -942,7 +944,8 @@ oo######################################oo..
       canvas.style.height = `${height * pixel / devicePixelRatio}px`;
       const page = getComputedStyle(document.querySelector('.page'));
       const inPixels = (length) => Math.round(parseFloat(length) * devicePixelRatio / pixel);
-      plan = planScene(width, height, { top: inPixels(page.paddingTop), side: inPixels(page.paddingRight) });
+      const reach = inPixels(tokens.raw('--bar-reach'));
+      plan = planScene(width, height, { reach, top: reach + inPixels(page.paddingTop), side: inPixels(page.paddingRight) });
       plan.isDarkTheme = root.dataset.theme === 'dark';
     };
 

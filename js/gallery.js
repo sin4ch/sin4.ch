@@ -223,6 +223,7 @@
       });
       setBox(centeredBox(img));
       img.style.visibility = 'hidden';
+      pages.spreadBehindBars(shade);
       shade.classList.add('is-open');
       page.classList.add('is-photo', 'is-viewing');
       setPageReachable(false);
@@ -258,7 +259,9 @@
     shade.addEventListener('click', close, { signal });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); }, { signal });
     window.addEventListener('resize', () => {
-      if (openLink) setBox(centeredBox(openLink.querySelector('img')));
+      if (!openLink) return;
+      pages.spreadBehindBars(shade);
+      setBox(centeredBox(openLink.querySelector('img')));
     }, { signal });
     leave(() => {
       if (openLink) {

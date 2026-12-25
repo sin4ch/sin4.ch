@@ -1,3 +1,9 @@
+.is-ios .page {
+  position: absolute;
+  bottom: auto;
+  height: calc(100dvh - var(--page-reach));
+}
+
 .stage {
   display: grid;
   place-items: center;

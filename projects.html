@@ -16,6 +16,7 @@
         theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       }
       document.documentElement.dataset.theme = theme;
+      if (CSS.supports('-webkit-touch-callout', 'none')) document.documentElement.classList.add('is-ios');
       document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#000000' : '#ffffff';
     })();
     (function playArrival() {
@@ -30,6 +31,7 @@
       });
       root.addEventListener('animationend', (e) => {
         if (e.target === document.body) root.classList.remove('is-fading');
+        if (e.target.matches('.stage')) root.classList.remove('is-entering', 'is-first-entry');
       });
 
       const fadeInOnceDrawnHidden = () =>
@@ -37,6 +39,11 @@
       const transitionIn = () => {
         const anotherPageWasOpened = !root.classList.contains('is-waiting');
         if (anotherPageWasOpened) return;
+        if (root.classList.contains('is-ios')) {
+          root.classList.remove('is-waiting');
+          root.classList.add('is-entering', 'is-first-entry');
+          return;
+        }
         root.classList.add('is-arriving');
         document.startViewTransition(() => root.classList.remove('is-waiting'))
           .finished.finally(() => root.classList.remove('is-arriving'));

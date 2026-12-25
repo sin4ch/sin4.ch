@@ -76,6 +76,8 @@
   --group-gap: 2.5em;
   --name-gap: calc((2 * var(--pill-y-ratio) - var(--tail-ratio)) * var(--font-size-body) + var(--join-gap));
 
+  --bar-reach: 0px;
+
   --z-behind: -1;
   --z-list: 0;
   --z-chrome: 1;
@@ -113,6 +115,12 @@
   --surface: #141414;
   --pill-gray: #2a2a2a;
   color-scheme: dark;
+}
+
+/* iOS Safari draws nothing that is position: fixed behind its bars, so there the snow, Santa and the shades are part
+   of the page and reach this far past the window. */
+:root.is-ios {
+  --bar-reach: 160px;
 }
 
 ::selection {
@@ -173,6 +181,12 @@ a:focus-visible {
   pointer-events: none;
 }
 
+.is-ios .snow {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100lvh + 2 * var(--bar-reach));
+}
+
 .snow[hidden] {
   display: none;
 }
@@ -185,6 +199,11 @@ a:focus-visible {
   image-rendering: pixelated;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+.is-ios .santa-ride {
+  position: absolute;
+  top: calc(-1 * var(--bar-reach));
 }
 
 .santa-call {
@@ -1021,6 +1040,23 @@ html.theme-changing::view-transition-new(root) {
     opacity: 0;
   }
 
+  .is-ios .sheet-shade {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0;
+    transition:
+      opacity var(--time-shade) ease,
+      visibility 0s linear var(--time-shade),
+      top 0s linear var(--time-shade),
+      height 0s linear var(--time-shade);
+  }
+
+  .is-ios[data-sheet] .sheet-shade {
+    top: var(--shade-top);
+    height: var(--shade-height);
+    transition: opacity var(--time-shade) ease;
+  }
+
   .sheet-shade,
   [data-sheet] .footer {
     touch-action: pinch-zoom;
@@ -1175,6 +1211,43 @@ html.is-changing .santa-call {
   from { opacity: 0; filter: var(--blur-out); }
 }
 
+/* iOS Safari cuts a page off at its bars during a view transition, so there the page itself fades instead. */
+html.is-leaving :is(.stage, .filter, .name-path, .santa-call) {
+  animation: page-out var(--time-out) ease-in both;
+}
+
+html.is-leaving .name::before {
+  animation: page-out-plain var(--time-out) ease-in both;
+}
+
+html.is-between :is(.stage, .filter, .name-path, .santa-call),
+html.is-between .name::before {
+  opacity: 0;
+}
+
+html.is-entering :is(.stage, .filter, .name-path) {
+  animation: page-in var(--time-in) var(--ease-arrive) both;
+}
+
+html.is-entering .name::before,
+html.is-first-entry .snow {
+  animation: page-in-plain var(--time-in) var(--ease-arrive) both;
+}
+
+@media (max-width: 767px) {
+  html.is-leaving .roles {
+    animation: page-out var(--time-out) ease-in both;
+  }
+
+  html.is-between .roles {
+    opacity: 0;
+  }
+
+  html.is-entering .roles {
+    animation: page-in var(--time-in) var(--ease-arrive) both;
+  }
+}
+
 html.is-waiting body {
   visibility: hidden;
 }
@@ -1232,6 +1305,14 @@ html.is-fading body {
   }
 
   html.is-fading body {
+    animation-name: page-in-plain;
+  }
+
+  html.is-leaving :is(.stage, .filter, .name-path, .santa-call, .roles) {
+    animation-name: page-out-plain;
+  }
+
+  html.is-entering :is(.stage, .filter, .name-path, .roles) {
     animation-name: page-in-plain;
   }
 

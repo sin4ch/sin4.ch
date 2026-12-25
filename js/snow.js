@@ -16,6 +16,9 @@
   document.body.prepend(canvas);
   const context = canvas.getContext('2d');
 
+  const isPartOfThePage = document.documentElement.classList.contains('is-ios');
+  const reach = tokens.number('--bar-reach');
+
   let width = 0;
   let height = 0;
   let color = '';
@@ -35,11 +38,16 @@
     const oldWidth = width;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
-    canvas.width = Math.round(width * devicePixelRatio);
-    canvas.height = Math.round(height * devicePixelRatio);
+    const pixelWidth = Math.round(width * devicePixelRatio);
+    const pixelHeight = Math.round(height * devicePixelRatio);
+    if (canvas.width === pixelWidth && canvas.height === pixelHeight) return;
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
     context.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
     if (oldWidth) for (const flake of flakes) flake.x *= width / oldWidth;
-    const count = Math.min(MOST_FLAKES, Math.max(FEWEST_FLAKES, Math.round(width * height / PX_PER_FLAKE)));
+    const seenHeight = height - 2 * reach;
+    const seenCount = Math.min(MOST_FLAKES, Math.max(FEWEST_FLAKES, Math.round(width * seenHeight / PX_PER_FLAKE)));
+    const count = Math.round(seenCount * height / seenHeight);
     flakes = flakes.slice(0, count);
     while (flakes.length < count) flakes.push(newFlake());
   };
@@ -57,12 +65,33 @@
     else if (flake.x < -EDGE) flake.x = width + EDGE;
   };
 
+  let canvasTop = 0;
+  let scrolledTo = 0;
+  let pageJumped = true;
+
+  // Flakes scroll along with the page, but stay where they are on screen when a page change moves it.
+  const followScreen = () => {
+    const wanted = scrollY - reach;
+    const isFarOff = Math.abs(wanted - canvasTop) > reach / 3;
+    const newTop = Math.min(pageJumped || isFarOff ? wanted : canvasTop, pages.endOfPage() - height);
+    const moved = canvasTop - newTop + (pageJumped ? scrollY - scrolledTo : 0);
+    if (moved) {
+      const lap = height + 2 * EDGE;
+      for (const flake of flakes) flake.y = ((flake.y + moved + EDGE) % lap + lap) % lap - EDGE;
+    }
+    if (newTop !== canvasTop) canvas.style.transform = `translateY(${newTop}px)`;
+    canvasTop = newTop;
+    scrolledTo = scrollY;
+    pageJumped = false;
+  };
+
   let nextFrame = 0;
   let drawnAt = 0;
 
   const draw = (now) => {
     const step = pages.isPaused ? 0 : Math.min(Math.max(0, now - drawnAt) / FRAME_MS, LONGEST_STEP);
     drawnAt = now;
+    if (isPartOfThePage) followScreen();
     context.clearRect(0, 0, width, height);
     context.fillStyle = color;
     context.beginPath();
@@ -86,6 +115,7 @@
 
   readColor();
   startOrStop();
+  addEventListener('page-jump', () => { pageJumped = true; });
   addEventListener('resize', () => { if (!canvas.hidden) fitToWindow(); });
   wantsLessMotion.addEventListener('change', startOrStop);
   new MutationObserver(readColor).observe(document.documentElement, { attributeFilter: ['data-theme'] });
