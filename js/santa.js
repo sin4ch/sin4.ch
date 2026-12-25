@@ -1165,6 +1165,7 @@ oo######################################oo..
 
     const layOutIfSeen = () => { if (!button.hidden) layOut(); };
     addEventListener('resize', layOutIfSeen);
+    addEventListener('theme-frame', layOutIfSeen);
     new MutationObserver(layOutIfSeen).observe(root, { attributeFilter: ['data-theme'] });
   })();
 })();

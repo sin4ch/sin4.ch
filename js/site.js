@@ -12,12 +12,28 @@
       try { return localStorage.getItem('theme'); } catch { return null; }
     };
 
+    let latestFade = 0;
+    const fadeTo = (theme) => {
+      const fade = ++latestFade;
+      const endsAt = performance.now() + tokens.ms('--time-theme') + 50;
+      root.classList.add('theme-changing');
+      apply(theme);
+      requestAnimationFrame(function onFrame(now) {
+        if (fade !== latestFade) return;
+        const isDone = now > endsAt;
+        if (isDone) root.classList.remove('theme-changing');
+        dispatchEvent(new Event('theme-frame'));
+        if (!isDone) requestAnimationFrame(onFrame);
+      });
+    };
+
     button.addEventListener('click', () => {
       const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
       try { localStorage.setItem('theme', theme); } catch {}
       if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return apply(theme);
       }
+      if (root.classList.contains('is-ios')) return fadeTo(theme);
       root.classList.add('theme-changing');
       document.startViewTransition(() => apply(theme)).finished.finally(() => root.classList.remove('theme-changing'));
     });
@@ -479,7 +495,6 @@
 
     const root = document.documentElement;
     const list = document.querySelector('.entries');
-    const scrolledBy = () => document.scrollingElement.scrollTop;
     let contentBoxes = [];
 
     const boxInList = (rect, scrolled) => ({
@@ -511,9 +526,9 @@
     };
 
     const checkPills = () => {
-      const scrolled = scrolledBy();
+      const scrolled = pages.scrolledBy();
       const isStuckToTheTop = (year) =>
-        scrolled + parseFloat(getComputedStyle(year).top) > year.parentElement.offsetTop + 0.5;
+        parseFloat(getComputedStyle(year).top) > year.parentElement.getBoundingClientRect().top + 0.5;
       const yearBoxes = [...document.querySelectorAll('.entries-year')]
         .map((year) => boxInList(year.getBoundingClientRect(), scrolled))
         .filter((box) => box.right > box.left);
@@ -537,7 +552,7 @@
 
     const measureContent = () => {
       if (signal.aborted) return;
-      const scrolled = scrolledBy();
+      const scrolled = pages.scrolledBy();
       contentBoxes = [...document.querySelectorAll(CONTENT)]
         .flatMap(rectsOf)
         .filter((rect) => rect.width && rect.height)

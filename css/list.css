@@ -24,6 +24,19 @@ html::-webkit-scrollbar {
   z-index: var(--z-list);
 }
 
+/* Sticks through the lead-in, so the list stays put on screen until the page is scrolled past it. */
+.is-ios .stage {
+  position: sticky;
+  top: 0;
+  min-height: 100dvh;
+}
+
+.is-ios .page::after {
+  content: "";
+  display: block;
+  height: var(--lead-in);
+}
+
 .header,
 .footer {
   z-index: var(--z-chrome);

@@ -10,6 +10,8 @@ window.pages = (() => {
   const header = pageFrame.querySelector(':scope > .header');
   const browserCanSwap = !!document.startViewTransition;
   const isIos = root.classList.contains('is-ios');
+  // Read each time, because this script can run before the styles have loaded.
+  const restingTop = () => tokens.number('--lead-in') || 0;
 
   const newId = () => Math.random().toString(36).slice(2);
   const pathOf = (url) => new URL(url, location.href).pathname.replace(/(index)?(\.html)?\/?$/, '') || '/';
@@ -134,17 +136,44 @@ window.pages = (() => {
   let scrollPositions = {};
   try { scrollPositions = JSON.parse(sessionStorage.getItem(SCROLL_POSITIONS_STORE)) || {}; } catch {}
 
+  // How far the content is scrolled: it stays put while the page moves through its lead-in.
+  const scrolledBy = () => {
+    const top = document.scrollingElement.scrollTop;
+    return top < 0 ? restingTop() + top : Math.max(top, restingTop());
+  };
+
   const saveScrollPosition = () => {
-    scrollPositions[current.key] = document.scrollingElement.scrollTop;
+    scrollPositions[current.key] = scrolledBy();
     try { sessionStorage.setItem(SCROLL_POSITIONS_STORE, JSON.stringify(scrollPositions)); } catch {}
   };
 
   const scrollTo = (top) => {
-    document.scrollingElement.scrollTop = top;
+    document.scrollingElement.scrollTop = Math.max(top, restingTop());
     dispatchEvent(new Event('page-jump'));
   };
 
   const restoreScrollPosition = () => scrollTo(scrollPositions[current.key] || 0);
+
+  (function returnToRestingTopOnceScrollingEnds() {
+    if (!isIos) return;
+    const STILL_MS = 120;
+    let isTouched = false;
+    let timer = 0;
+    const settle = () => {
+      const isZoomed = window.visualViewport?.scale > 1.01;
+      if (!isTouched && !isZoomed && document.scrollingElement.scrollTop < restingTop() - 1) scrollTo(0);
+    };
+    const settleOnceStill = () => {
+      clearTimeout(timer);
+      timer = setTimeout(settle, STILL_MS);
+    };
+    const noteTouch = (event) => {
+      isTouched = event.touches.length > 0;
+      settleOnceStill();
+    };
+    for (const type of ['touchstart', 'touchend', 'touchcancel']) addEventListener(type, noteTouch, { passive: true });
+    for (const type of ['scroll', 'resize', 'load', 'pageshow']) addEventListener(type, settleOnceStill, { passive: true });
+  })();
 
   const endOfPage = () =>
     (document.querySelector('.entries') ? Math.max(document.body.offsetHeight, innerHeight) : Infinity);
@@ -455,6 +484,7 @@ window.pages = (() => {
     open,
     setAddress,
     scrollTo,
+    scrolledBy,
     endOfPage,
     spreadBehindBars,
     after,

@@ -17,8 +17,8 @@
   const context = canvas.getContext('2d');
 
   const isPartOfThePage = document.documentElement.classList.contains('is-ios');
-  const reach = tokens.number('--bar-reach');
 
+  let reach = 0;
   let width = 0;
   let height = 0;
   let color = '';
@@ -36,6 +36,7 @@
 
   const fitToWindow = () => {
     const oldWidth = width;
+    reach = tokens.number('--bar-reach') || 0;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     const pixelWidth = Math.round(width * devicePixelRatio);
@@ -90,7 +91,7 @@
 
   const draw = (now) => {
     const step = pages.isPaused ? 0 : Math.min(Math.max(0, now - drawnAt) / FRAME_MS, LONGEST_STEP);
-    drawnAt = now;
+    drawnAt = Math.max(drawnAt, now);
     if (isPartOfThePage) followScreen();
     context.clearRect(0, 0, width, height);
     context.fillStyle = color;
@@ -101,7 +102,11 @@
       context.arc(flake.x, flake.y, flake.radius, 0, 2 * Math.PI);
     }
     context.fill();
-    nextFrame = requestAnimationFrame(draw);
+  };
+
+  const drawEveryFrame = (now) => {
+    draw(now);
+    nextFrame = requestAnimationFrame(drawEveryFrame);
   };
 
   const wantsLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -110,13 +115,17 @@
     canvas.hidden = wantsLessMotion.matches;
     if (canvas.hidden) return;
     fitToWindow();
-    nextFrame = requestAnimationFrame(draw);
+    nextFrame = requestAnimationFrame(drawEveryFrame);
   };
 
   readColor();
   startOrStop();
-  addEventListener('page-jump', () => { pageJumped = true; });
-  addEventListener('resize', () => { if (!canvas.hidden) fitToWindow(); });
+  addEventListener('page-jump', () => {
+    pageJumped = true;
+    if (isPartOfThePage && !canvas.hidden) draw(performance.now());
+  });
+  for (const type of ['load', 'resize']) addEventListener(type, () => { if (!canvas.hidden) fitToWindow(); });
   wantsLessMotion.addEventListener('change', startOrStop);
+  addEventListener('theme-frame', readColor);
   new MutationObserver(readColor).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 })();

@@ -27,6 +27,43 @@
   initial-value: 0%;
 }
 
+/* The theme's own values have types so that they can fade from one theme to the other. */
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+@property --text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000000;
+}
+
+@property --text-rgb {
+  syntax: "<number>#";
+  inherits: true;
+  initial-value: 0, 0, 0;
+}
+
+@property --snow-alpha {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.35;
+}
+
+@property --surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f0f0f0;
+}
+
+@property --pill-gray {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e8e8e8;
+}
+
 :root {
   --bg: #ffffff;
   --text: #000000;
@@ -34,7 +71,8 @@
   --muted-alpha: 0.4;
   --text-muted: rgba(var(--text-rgb), var(--muted-alpha));
   --line-color: rgba(var(--text-rgb), 0.2);
-  --snow: rgba(var(--text-rgb), 0.35);
+  --snow-alpha: 0.35;
+  --snow: rgba(var(--text-rgb), var(--snow-alpha));
   --surface: #f0f0f0;
   --pill-gray: #e8e8e8;
   --pill-fill-over: 85%;
@@ -77,6 +115,7 @@
   --name-gap: calc((2 * var(--pill-y-ratio) - var(--tail-ratio)) * var(--font-size-body) + var(--join-gap));
 
   --bar-reach: 0px;
+  --lead-in: 0px;
 
   --z-behind: -1;
   --z-list: 0;
@@ -111,16 +150,18 @@
   --bg: #000000;
   --text: #ffffff;
   --text-rgb: 255, 255, 255;
-  --snow: rgba(var(--text-rgb), 0.8);
+  --snow-alpha: 0.8;
   --surface: #141414;
   --pill-gray: #2a2a2a;
   color-scheme: dark;
 }
 
 /* iOS Safari draws nothing that is position: fixed behind its bars, so there the snow, Santa and the shades are part
-   of the page and reach this far past the window. */
+   of the page and reach this far past the window. Behind the status bar it also draws nothing from above the top of
+   the page, so a page rests scrolled down by a lead-in taller than any iPhone's status bar. */
 :root.is-ios {
   --bar-reach: 160px;
+  --lead-in: 64px;
 }
 
 ::selection {
@@ -203,7 +244,7 @@ a:focus-visible {
 
 .is-ios .santa-ride {
   position: absolute;
-  top: calc(-1 * var(--bar-reach));
+  top: calc(var(--lead-in) - var(--bar-reach));
 }
 
 .santa-call {
@@ -378,6 +419,20 @@ html.theme-changing::view-transition-old(root) {
 
 html.theme-changing::view-transition-new(root) {
   animation: theme-in var(--time-theme) ease both;
+}
+
+/* The same fade on iOS, where a view transition would cut the page off at Safari's bars. */
+:root.is-ios.theme-changing {
+  transition-property: --bg, --text, --text-rgb, --snow-alpha, --surface, --pill-gray;
+  transition-duration: var(--time-theme);
+}
+
+.is-ios.theme-changing .theme-toggle span {
+  animation: theme-in var(--time-theme) ease both;
+}
+
+.is-ios.theme-changing :is(.nav a, .theme-toggle, .theme-toggle span, .contact-item, .entries-year, .filter-option) {
+  transition: none;
 }
 
 @keyframes theme-out {

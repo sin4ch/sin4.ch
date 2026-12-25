@@ -19,8 +19,14 @@
     };
     const heightWithAddressBar = addHeightProbe('100svh');
     const heightNow = addHeightProbe('100dvh');
+    // Safari's address bar coming and going resizes the window too, and the list must not shift with it.
+    const sizesThatPlaceTheList = () =>
+      [window.innerWidth, heightWithAddressBar.offsetHeight, header.offsetHeight, footer.offsetHeight].join();
+    let placedFor = '';
+    const placeIfResized = () => { if (sizesThatPlaceTheList() !== placedFor) place(); };
     const place = () => {
       hideRolesWhenTheyWouldWrap();
+      placedFor = sizesThatPlaceTheList();
       const gap = parseFloat(getComputedStyle(page).rowGap);
       const top = header.getBoundingClientRect().bottom + gap;
       const bottom = footer.getBoundingClientRect().top - gap;
@@ -36,11 +42,11 @@
       document.documentElement.style.setProperty('--year-top', `${pillBottom + (tokens.number('--menu-offset') + tokens.number('--pill-y-ratio')) * fontSize}px`);
     };
 
-    list.addEventListener('entries-change', place, { signal });
-    const rowObserver = new ResizeObserver(place);
+    list.addEventListener('entries-change', placeIfResized, { signal });
+    const rowObserver = new ResizeObserver(placeIfResized);
     rowObserver.observe(header);
     rowObserver.observe(footer);
-    window.addEventListener('resize', place, { signal });
+    window.addEventListener('resize', placeIfResized, { signal });
     document.fonts.ready.then(() => { if (!signal.aborted) place(); });
     place();
     leave(() => {

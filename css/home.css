@@ -1,5 +1,18 @@
+/* The page is only as tall as the window plus its lead-in, and stays at the end of that. */
+html.is-ios,
+.is-ios body {
+  height: auto;
+  touch-action: pinch-zoom;
+}
+
+.is-ios body {
+  min-height: calc(100lvh + var(--lead-in));
+  overflow: visible;
+}
+
 .is-ios .page {
-  position: absolute;
+  position: sticky;
+  top: 0;
   bottom: auto;
   height: calc(100dvh - var(--page-reach));
 }
