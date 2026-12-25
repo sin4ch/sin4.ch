@@ -117,11 +117,11 @@ html:has(.page.is-viewing) {
 .page.is-viewing > .header,
 .page.is-viewing > .footer {
   opacity: 0;
-  transition: opacity calc(var(--time-photo-open) - var(--time-pill-gray-in)) ease var(--time-pill-gray-in);
+  transition: opacity calc(var(--time-photo-open) - var(--time-pill-fill)) ease var(--time-pill-fill);
 }
 
-.page.is-photo .is-over::before,
-.page.is-photo .roles-pill.is-over {
+.page.is-photo :is(.header, .footer) *::before,
+.page.is-photo .roles-pill {
   --pill-fill: 100%;
 }
 

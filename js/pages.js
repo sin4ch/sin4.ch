@@ -266,6 +266,23 @@ window.pages = (() => {
     enterVisit(page, visit);
   };
 
+  // A pill is as wide as its words. When they change, it stays put and its ends glide to where the new words put them.
+  const glidePillsWhile = (els, changeWords) => {
+    const boxesBefore = els.map((el) => el.getBoundingClientRect());
+    changeWords();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    els.forEach((el, i) => {
+      const before = boxesBefore[i];
+      const after = el.getBoundingClientRect();
+      if (!before.width || !after.width) return;
+      const { left, right } = getComputedStyle(el, '::before');
+      el.animate({
+        left: [`${parseFloat(left) + before.left - after.left}px`, left],
+        right: [`${parseFloat(right) + after.right - before.right}px`, right],
+      }, { pseudoElement: '::before', duration: tokens.ms('--time-gap'), easing: tokens.raw('--ease-return') });
+    });
+  };
+
   let latestTransition = null;
 
   const FADE_STEPS = ['is-leaving', 'is-between', 'is-entering', 'is-first-entry'];
@@ -288,7 +305,7 @@ window.pages = (() => {
       showFadeStep('is-leaving');
       if (!await isStillLatestAfter(tokens.ms('--time-out'))) return;
       showFadeStep('is-between');
-      swapTo(page, visit, addressChange);
+      glidePillsWhile([header.querySelector('.name')], () => swapTo(page, visit, addressChange));
       if (!await isStillLatestAfter(pause / 2)) return;
       applyPendingAddressChange();
       if (!await isStillLatestAfter(pause / 2)) return;
@@ -488,6 +505,7 @@ window.pages = (() => {
     endOfPage,
     spreadBehindBars,
     after,
+    glidePillsWhile,
     pause,
     resume,
     get isPaused() { return pausedAt > 0; },

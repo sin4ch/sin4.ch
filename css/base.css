@@ -24,7 +24,7 @@
 @property --pill-fill {
   syntax: "<percentage>";
   inherits: false;
-  initial-value: 0%;
+  initial-value: 85%;
 }
 
 /* The theme's own values have types so that they can fade from one theme to the other. */
@@ -75,7 +75,6 @@
   --snow: rgba(var(--text-rgb), var(--snow-alpha));
   --surface: #f0f0f0;
   --pill-gray: #e8e8e8;
-  --pill-fill-over: 85%;
   --frost: color-mix(in srgb, var(--bg) 80%, transparent);
 
   --font: 'Allo';
@@ -135,8 +134,7 @@
   --time-menu-out: 0.15s;
   --time-hover: 0.2s;
   --time-underline: 0.15s;
-  --time-pill-gray-in: 0.15s;
-  --time-pill-gray-out: 0.6s;
+  --time-pill-fill: 0.15s;
   --time-pill-fade: 0.3s;
   --time-shade: 0.4s;
   --time-theme: 0.4s;
@@ -476,7 +474,7 @@ html.theme-changing::view-transition-new(root) {
   -webkit-backdrop-filter: blur(16px) grayscale(1);
   backdrop-filter: blur(16px) grayscale(1);
   pointer-events: none;
-  transition: opacity var(--time-pill-fade) ease, --pill-fill var(--time-pill-gray-out) ease-out;
+  transition: opacity var(--time-pill-fade) ease, --pill-fill var(--time-pill-fill) ease-out;
 }
 
 .roles-pill {
@@ -487,13 +485,7 @@ html.theme-changing::view-transition-new(root) {
   -webkit-backdrop-filter: blur(16px) grayscale(1);
   backdrop-filter: blur(16px) grayscale(1);
   pointer-events: none;
-  transition: opacity var(--time-pill-fade) ease, --pill-fill var(--time-pill-gray-out) ease-out;
-}
-
-.is-over::before,
-.roles-pill.is-over {
-  --pill-fill: var(--pill-fill-over);
-  transition-duration: var(--time-pill-gray-in);
+  transition: opacity var(--time-pill-fade) ease, --pill-fill var(--time-pill-fill) ease-out;
 }
 
 .menu-toggle,
@@ -669,10 +661,6 @@ html.theme-changing::view-transition-new(root) {
     filter var(--time-in) var(--ease-arrive);
 }
 
-.contact-link::before {
-  transition: opacity var(--time-in) var(--ease-arrive), --pill-fill var(--time-pill-gray-out) ease-out;
-}
-
 .contact .contact-more {
   position: absolute;
   right: 0;
@@ -716,7 +704,7 @@ html.theme-changing::view-transition-new(root) {
 
 .contact-item::before {
   opacity: 0;
-  transition: opacity var(--time-out) ease-in calc(var(--order-out) * var(--stagger-out)), --pill-fill var(--time-pill-gray-out) ease-out;
+  transition: opacity var(--time-out) ease-in calc(var(--order-out) * var(--stagger-out));
 }
 
 .contact.is-open .contact-item {
@@ -737,7 +725,7 @@ html.theme-changing::view-transition-new(root) {
 
 .contact.is-open .contact-item::before {
   opacity: 1;
-  transition: opacity var(--time-in) var(--ease-arrive) calc(var(--order-in) * var(--stagger-in)), --pill-fill var(--time-pill-gray-out) ease-out;
+  transition: opacity var(--time-in) var(--ease-arrive) calc(var(--order-in) * var(--stagger-in));
 }
 
 .contact.is-open .contact-item.is-out .contact-text {
@@ -750,7 +738,7 @@ html.theme-changing::view-transition-new(root) {
 
 .contact.is-open .contact-item.is-out::before {
   opacity: 0;
-  transition: opacity var(--time-out) ease-in, --pill-fill var(--time-pill-gray-out) ease-out;
+  transition: opacity var(--time-out) ease-in;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -775,11 +763,6 @@ html.theme-changing::view-transition-new(root) {
   transition:
     opacity var(--time-out) ease-in,
     filter var(--time-out) ease-in;
-}
-
-.contact-link.is-out::before {
-  opacity: 0;
-  transition: opacity var(--time-out) ease-in, --pill-fill var(--time-pill-gray-out) ease-out;
 }
 
 @supports (text-box: trim-both cap alphabetic) {
@@ -898,12 +881,6 @@ html.theme-changing::view-transition-new(root) {
   .contact-toggle::before {
     inset: calc(-1 * var(--pill-y)) calc(-1 * var(--pill-x));
     border-radius: var(--pill-radius);
-    transition: opacity var(--time-in) var(--ease-arrive), --pill-fill var(--time-pill-gray-out) ease-out;
-  }
-
-  .contact-toggle.is-out::before {
-    opacity: 0;
-    transition: opacity var(--time-out) ease-in, --pill-fill var(--time-pill-gray-out) ease-out;
   }
 
   .contact-toggle::after {
@@ -947,7 +924,7 @@ html.theme-changing::view-transition-new(root) {
     gap: 0;
     padding: var(--pill-y);
     border-radius: var(--menu-radius);
-    background: color-mix(in srgb, var(--pill-gray) var(--pill-fill-over), transparent);
+    background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
     -webkit-backdrop-filter: blur(16px) grayscale(1);
     backdrop-filter: blur(16px) grayscale(1);
     transform-origin: 0 100%;
@@ -1180,8 +1157,21 @@ html:is(.is-changing, .is-arriving) :is(.contact-link .contact-text, .contact-ic
   view-transition-name: contact-words;
 }
 
-html:is(.is-changing, .is-arriving) .nav a::before {
-  view-transition-name: var(--pill);
+html:is(.is-changing, .is-arriving) .nav a::before,
+html:is(.is-changing, .is-arriving) .roles-pill {
+  view-transition-name: var(--pill, none);
+}
+
+html:is(.is-changing, .is-arriving) .name::before {
+  view-transition-name: name-pill;
+}
+
+html.is-changing .name-path {
+  view-transition-name: path-leaving;
+}
+
+html:is(.is-changing.has-changed, .is-arriving) .name-path {
+  view-transition-name: path-entering;
 }
 
 html:is(.is-changing, .is-arriving) .menu-toggle::before {
@@ -1196,23 +1186,24 @@ html:is(.is-changing, .is-arriving) :is(.contact-link, .contact-toggle)::before 
   view-transition-name: contact-pill;
 }
 
-html:is(.is-changing, .is-arriving) :is(.nav a, .menu-toggle, .theme-toggle, .contact-link, .contact-toggle)::before {
+html:is(.is-changing, .is-arriving) :is(.name, .nav a, .menu-toggle, .theme-toggle, .contact-link, .contact-toggle)::before,
+html:is(.is-changing, .is-arriving) .roles-pill {
   view-transition-class: pill;
 }
 
+/* During a page change the group itself is the pill, so its gray and blur never fade or stretch. */
 ::view-transition-group(*.pill) {
   font-family: var(--font);
   font-weight: var(--font-weight);
   font-size: var(--font-size-body);
   border-radius: var(--pill-radius);
+  background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
   -webkit-backdrop-filter: blur(16px) grayscale(1);
   backdrop-filter: blur(16px) grayscale(1);
 }
 
-::view-transition-old(*.pill),
-::view-transition-new(*.pill) {
-  animation-duration: var(--time-gap);
-  animation-delay: var(--time-out);
+::view-transition-image-pair(*.pill) {
+  display: none;
 }
 
 .theme-to-dark {
@@ -1249,12 +1240,14 @@ html.is-changing .santa-call {
 }
 
 ::view-transition-old(root),
-::view-transition-old(page-leaving) {
+::view-transition-old(page-leaving),
+::view-transition-old(path-leaving) {
   animation: page-out var(--time-out) ease-in both;
 }
 
 ::view-transition-new(root),
-::view-transition-new(page-entering) {
+::view-transition-new(page-entering),
+::view-transition-new(path-entering) {
   animation: page-in var(--time-in) var(--ease-arrive) calc(var(--time-out) + var(--time-gap)) both;
 }
 
@@ -1271,12 +1264,7 @@ html.is-leaving :is(.stage, .filter, .name-path, .santa-call) {
   animation: page-out var(--time-out) ease-in both;
 }
 
-html.is-leaving .name::before {
-  animation: page-out-plain var(--time-out) ease-in both;
-}
-
-html.is-between :is(.stage, .filter, .name-path, .santa-call),
-html.is-between .name::before {
+html.is-between :is(.stage, .filter, .name-path, .santa-call) {
   opacity: 0;
 }
 
@@ -1284,7 +1272,6 @@ html.is-entering :is(.stage, .filter, .name-path) {
   animation: page-in var(--time-in) var(--ease-arrive) both;
 }
 
-html.is-entering .name::before,
 html.is-first-entry .snow {
   animation: page-in-plain var(--time-in) var(--ease-arrive) both;
 }
@@ -1307,17 +1294,13 @@ html.is-waiting body {
   visibility: hidden;
 }
 
-html.is-waiting :is(.name a, .roles-text, .footer) {
+html.is-waiting :is(.name a, .roles-text, .roles-pill, .footer),
+html.is-waiting .name::before {
   visibility: visible;
 }
 
 html.is-waiting .filter {
   visibility: hidden;
-  transition: none;
-}
-
-html.is-settling *::before,
-html.is-settling .roles-pill {
   transition: none;
 }
 
@@ -1327,8 +1310,7 @@ html.is-instant *::before {
 }
 
 html.is-arriving::view-transition-new(root),
-html.is-arriving::view-transition-old(*.pill),
-html.is-arriving::view-transition-new(*.pill) {
+html.is-arriving::view-transition-new(path-entering) {
   animation-delay: 0s;
 }
 
@@ -1350,12 +1332,14 @@ html.is-fading body {
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
-  ::view-transition-old(page-leaving) {
+  ::view-transition-old(page-leaving),
+  ::view-transition-old(path-leaving) {
     animation-name: page-out-plain;
   }
 
   ::view-transition-new(root),
-  ::view-transition-new(page-entering) {
+  ::view-transition-new(page-entering),
+  ::view-transition-new(path-entering) {
     animation-name: page-in-plain;
   }
 
