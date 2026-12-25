@@ -476,9 +476,8 @@
     const RECHECK_MOVING_PILLS_MS = 250;
 
     const root = document.documentElement;
-    const scroller = document.querySelector('.scroller');
     const list = document.querySelector('.entries');
-    const scrolledBy = () => (scroller ? scroller.scrollTop : 0);
+    const scrolledBy = () => document.scrollingElement.scrollTop;
     let contentBoxes = [];
 
     const boxInList = (rect, scrolled) => ({
@@ -558,7 +557,7 @@
       measureContent();
     };
 
-    scroller?.addEventListener('scroll', checkOnNextFrame, { passive: true, signal });
+    addEventListener('scroll', checkOnNextFrame, { passive: true, signal });
     addEventListener('resize', measureContent, { signal });
     document.fonts.ready.then(measureContent);
     list?.addEventListener('entries-change', () => requestAnimationFrame(measureContent), { signal });

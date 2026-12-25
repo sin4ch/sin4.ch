@@ -12,7 +12,6 @@ window.pages = (() => {
 
   const newId = () => Math.random().toString(36).slice(2);
   const pathOf = (url) => new URL(url, location.href).pathname.replace(/(index)?(\.html)?\/?$/, '') || '/';
-  const scroller = () => document.querySelector('.scroller');
   const stylesheetLinks = () => [...document.querySelectorAll('link[rel="stylesheet"]')];
 
   const ownPartsOf = (page) => {
@@ -135,13 +134,12 @@ window.pages = (() => {
   try { scrollPositions = JSON.parse(sessionStorage.getItem(SCROLL_POSITIONS_STORE)) || {}; } catch {}
 
   const saveScrollPosition = () => {
-    scrollPositions[current.key] = scroller()?.scrollTop || 0;
+    scrollPositions[current.key] = document.scrollingElement.scrollTop;
     try { sessionStorage.setItem(SCROLL_POSITIONS_STORE, JSON.stringify(scrollPositions)); } catch {}
   };
 
   const restoreScrollPosition = () => {
-    const list = scroller();
-    if (list) list.scrollTop = scrollPositions[current.key] || 0;
+    document.scrollingElement.scrollTop = scrollPositions[current.key] || 0;
   };
 
   const addTitleAnnouncer = () => {
@@ -234,9 +232,11 @@ window.pages = (() => {
   };
 
   const swapWithAnimation = (page, visit, addressChange) => {
+    root.classList.remove('has-changed');
     root.classList.add('is-changing');
     const transition = document.startViewTransition(() => {
       root.classList.remove('is-waiting');
+      root.classList.add('has-changed');
       swapTo(page, visit, addressChange);
     });
     latestTransition = transition;
@@ -251,7 +251,7 @@ window.pages = (() => {
       if (!isLatest()) return;
       applyPendingAddressChange();
       latestTransition = null;
-      root.classList.remove('is-changing');
+      root.classList.remove('is-changing', 'has-changed');
     });
     return transition;
   };

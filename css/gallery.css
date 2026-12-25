@@ -55,11 +55,11 @@
   z-index: var(--z-chrome);
   border: 0;
   background: var(--frost);
-  -webkit-backdrop-filter: var(--frost-blur);
-  backdrop-filter: var(--frost-blur);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  backdrop-filter: blur(40px) saturate(180%);
   opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--time-shade) ease;
+  visibility: hidden;
+  transition: opacity var(--time-shade) ease, visibility 0s linear var(--time-shade);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -69,7 +69,12 @@
 
 .lightbox-shade.is-open {
   opacity: 1;
-  pointer-events: auto;
+  visibility: visible;
+  transition: opacity var(--time-shade) ease, visibility 0s;
+}
+
+html:has(.page.is-viewing) {
+  overflow: hidden;
 }
 
 .lightbox-photo {

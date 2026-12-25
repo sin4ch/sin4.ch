@@ -38,8 +38,8 @@
   z-index: var(--z-behind);
   border-radius: inherit;
   background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
-  -webkit-backdrop-filter: var(--pill-blur);
-  backdrop-filter: var(--pill-blur);
+  -webkit-backdrop-filter: blur(16px) grayscale(1);
+  backdrop-filter: blur(16px) grayscale(1);
   pointer-events: none;
   transition: --pill-fill var(--time-pill-gray-out) ease-out;
 }
@@ -75,31 +75,37 @@
   padding: var(--pill-y);
   border-radius: var(--menu-radius);
   background: color-mix(in srgb, var(--pill-gray) var(--pill-fill-over), transparent);
-  -webkit-backdrop-filter: var(--pill-blur);
-  backdrop-filter: var(--pill-blur);
+  -webkit-backdrop-filter: blur(16px) grayscale(1);
+  backdrop-filter: blur(16px) grayscale(1);
   white-space: nowrap;
   transform-origin: 100% 0;
   opacity: 0;
-  filter: var(--blur-out);
   transform: scale(0.96);
   visibility: hidden;
   transition:
     opacity var(--time-menu-out) ease-in,
-    filter var(--time-menu-out) ease-in,
     transform var(--time-menu-out) ease-in,
     visibility 0s var(--time-menu-out);
 }
 
 .filter.is-open .filter-menu {
   opacity: 1;
-  filter: blur(0);
-  transform: scale(1);
+  transform: none;
   visibility: visible;
   transition:
     opacity var(--time-menu-in) var(--ease-arrive),
-    filter var(--time-menu-in) var(--ease-arrive),
     transform var(--time-menu-in) var(--ease-arrive),
     visibility 0s;
+}
+
+.filter-option span {
+  filter: var(--blur-out);
+  transition: filter var(--time-menu-out) ease-in;
+}
+
+.filter.is-open .filter-option span {
+  filter: none;
+  transition: filter var(--time-menu-in) var(--ease-arrive);
 }
 
 .filter-option {
@@ -168,7 +174,7 @@
 
   .entries.is-out,
   .filter-label.is-out,
-  .filter-menu {
+  .filter-option span {
     filter: none;
   }
 }

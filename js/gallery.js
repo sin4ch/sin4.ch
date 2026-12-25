@@ -100,7 +100,6 @@
   })();
 
   pages.setup('.gallery', function loadPhotosInViewFirst({ leave }) {
-    const scroller = document.querySelector('.scroller');
     const waiting = new Set(document.querySelectorAll('.gallery img[data-srcset]:not([srcset])'));
     const onScreen = new Set();
     const nearby = new Set();
@@ -129,7 +128,7 @@
         else set.delete(e.target);
       }
       loadNext();
-    }, { root: scroller, rootMargin: margin });
+    }, { rootMargin: margin });
     const screenObserver = trackVisible(onScreen, '0px');
     const nearbyObserver = trackVisible(nearby, '0px 0px 100% 0px');
     for (const img of waiting) {

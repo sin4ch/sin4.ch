@@ -1,6 +1,8 @@
 (() => {
   pages.setup('.entries', function placeListBetweenHeaderAndFooter({ signal, leave }) {
-    const stage = document.querySelector('.stage');
+    const page = document.querySelector('.page');
+    const header = document.querySelector('.header');
+    const footer = document.querySelector('.footer');
     const list = document.querySelector('.entries');
     const name = document.querySelector('.name');
     const roles = document.querySelector('.roles');
@@ -19,11 +21,13 @@
     const heightNow = addHeightProbe('100dvh');
     const place = () => {
       hideRolesWhenTheyWouldWrap();
-      const middleRow = stage.getBoundingClientRect();
+      const gap = parseFloat(getComputedStyle(page).rowGap);
+      const top = header.getBoundingClientRect().bottom + gap;
+      const bottom = footer.getBoundingClientRect().top - gap;
       const addressBarHeight = Math.max(0, heightNow.getBoundingClientRect().height - heightWithAddressBar.getBoundingClientRect().height);
-      const inset = (middleRow.height - addressBarHeight) * (1 - tokens.number('--photo-frame')) / 2;
-      list.style.paddingTop = `${middleRow.top + inset}px`;
-      list.style.paddingBottom = `${window.innerHeight - middleRow.bottom + inset}px`;
+      const inset = (bottom - top - addressBarHeight) * (1 - tokens.number('--photo-frame')) / 2;
+      list.style.paddingTop = `${top + inset}px`;
+      list.style.paddingBottom = `${window.innerHeight - bottom + inset}px`;
       if (list.querySelector('.entries-year')) stopYearsUnderTheName();
     };
     const stopYearsUnderTheName = () => {
@@ -33,13 +37,14 @@
     };
 
     list.addEventListener('entries-change', place, { signal });
-    const stageObserver = new ResizeObserver(place);
-    stageObserver.observe(stage);
+    const rowObserver = new ResizeObserver(place);
+    rowObserver.observe(header);
+    rowObserver.observe(footer);
     window.addEventListener('resize', place, { signal });
     document.fonts.ready.then(() => { if (!signal.aborted) place(); });
     place();
     leave(() => {
-      stageObserver.disconnect();
+      rowObserver.disconnect();
       heightWithAddressBar.remove();
       heightNow.remove();
       roles?.classList.remove('is-crowded');

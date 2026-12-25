@@ -1,19 +1,40 @@
-.scroller {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-list);
-  overflow-y: auto;
+/* The document scrolls, not a box inside it: iOS Safari shows a page behind its bars only then. */
+html,
+body {
+  height: auto;
+  overflow: visible;
+}
+
+html {
   scrollbar-width: none;
 }
 
-.scroller::-webkit-scrollbar {
+html::-webkit-scrollbar {
   display: none;
+}
+
+.page {
+  position: static;
+  display: block;
+  padding: 0;
+}
+
+.stage {
+  position: relative;
+  z-index: var(--z-list);
 }
 
 .header,
 .footer {
   z-index: var(--z-chrome);
   pointer-events: none;
+}
+
+.header {
+  position: fixed;
+  top: var(--page-top);
+  left: var(--side);
+  right: var(--side);
 }
 
 .header a,

@@ -26,7 +26,6 @@
     if (!FILTERS) return;
     const footer = document.querySelector('.footer');
     const entries = document.querySelector('.entries');
-    const scroller = document.querySelector('.scroller');
     const chevron = '<svg class="filter-chevron" viewBox="0 0 12 7" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
     const root = document.createElement('div');
@@ -119,7 +118,7 @@
         changeLabelAndEaseWidth();
         timer = setTimeout(() => {
           apply(FILTERS[current]);
-          scroller.scrollTop = 0;
+          document.scrollingElement.scrollTop = 0;
           requestAnimationFrame(() => {
             entries.classList.remove('is-out');
             label.classList.remove('is-out');
