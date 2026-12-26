@@ -136,6 +136,7 @@
   --time-pill-fade: 0.3s;
   --time-shade: 0.4s;
   --time-theme: 0.4s;
+  --ease-theme: cubic-bezier(0.39, 0.63, 0.01, 1);
   --time-photo-open: 0.45s;
   --time-photo-close: 0.4s;
   --time-haptic: 20ms;
@@ -408,25 +409,45 @@ a:focus-visible {
   text-underline-offset: var(--underline-offset);
 }
 
+/* One word fades out as the other fades in over it. Each keeps the color of the theme it shows in, so that neither
+   turns gray with the page on the way. */
+.theme-to-dark {
+  color: #000000;
+}
+
+.theme-to-light {
+  color: #ffffff;
+}
+
 :root[data-theme="dark"] .theme-to-dark,
 :root:not([data-theme="dark"]) .theme-to-light {
-  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z-behind);
+  opacity: 0;
+  visibility: hidden;
+}
+
+html.theme-changing .theme-toggle span {
+  transition: opacity var(--time-theme) ease, visibility var(--time-theme);
 }
 
 /* The theme fades live, not as a picture of the page: a picture has no page behind its pills, so they would flicker. */
 :root.theme-changing {
   transition-property: --bg, --text, --text-rgb, --snow-alpha, --surface, --daylight;
   transition-duration: var(--time-theme);
+  transition-timing-function: var(--ease-theme);
 }
 
 @supports (-webkit-touch-callout: none) or (font: -apple-system-body) {
   html:root:root.theme-changing *::before {
-    transition: -webkit-backdrop-filter var(--time-theme), backdrop-filter var(--time-theme);
+    transition: -webkit-backdrop-filter var(--time-theme) var(--ease-theme), backdrop-filter var(--time-theme) var(--ease-theme);
   }
 }
 
 /* Their hover fades would trail behind the theme. */
-:root.theme-changing :is(.nav a, .theme-toggle, .theme-toggle span, .menu-toggle, .contact-toggle, .contact-link, .contact-item, .contact-sheet a, .entries-year, .filter-option) {
+:root.theme-changing :is(.nav a, .theme-toggle, .menu-toggle, .contact-toggle, .contact-link, .contact-item, .contact-sheet a, .entries-year, .filter-option) {
   transition: none;
 }
 
