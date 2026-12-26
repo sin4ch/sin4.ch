@@ -24,17 +24,25 @@ html::-webkit-scrollbar {
   z-index: var(--z-list);
 }
 
-/* Sticks through the lead-in, so the list stays put on screen until the page is scrolled past it. */
+.is-ios .page {
+  padding-top: var(--lead-in);
+}
+
 .is-ios .stage {
-  position: sticky;
-  top: 0;
   min-height: 100dvh;
 }
 
-.is-ios .page::after {
-  content: "";
-  display: block;
-  height: var(--lead-in);
+/* Keeps the list still on screen while the page moves through its lead-in, and does nothing past it. It must not be
+   sticky: Safari then takes the list for a toolbar and shows nothing behind its bars. */
+.is-ios .entries {
+  animation: hold-through-lead-in linear backwards;
+  animation-timeline: scroll(root);
+  animation-range: 0px calc(var(--lead-in) - 0.1px);
+}
+
+@keyframes hold-through-lead-in {
+  from { transform: translateY(calc(-1 * var(--lead-in))); }
+  to { transform: translateY(-0.1px); }
 }
 
 .header,
