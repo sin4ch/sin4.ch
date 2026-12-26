@@ -69,7 +69,7 @@
       return `${fullTitle.slice(0, atStart).trimEnd()}…${fullTitle.slice(fullTitle.length - atEnd).trimStart()}`;
     };
     const fitsWithItsPill = () => {
-      const pillReach = -parseFloat(getComputedStyle(name, '::before').right) || 0;
+      const pillReach = tokens.number('--pill-x-ratio') * parseFloat(getComputedStyle(name).fontSize);
       return shownTitle.getBoundingClientRect().right + pillReach <= header.getBoundingClientRect().right + 0.5;
     };
     const fit = () => {
@@ -485,111 +485,32 @@
     });
   })();
 
-  pages.setup('.page', function grayPillsWhileSomethingPassesBehind({ signal, leave }) {
-    const PILLS = '.name, .roles-pill, .nav a, .theme-toggle, .contact-link, .contact-item, .menu-toggle, .contact-toggle, .filter-button, .entries-year';
-    const PILLS_WITH_THEIR_OWN_BOX = '.roles-pill, .filter-button';
-    const CONTENT = '.entries li, .entries img, .stage img';
-    const GRAY_AHEAD_PX = 40;
-    const GRAY_BESIDE_PX = 4;
-    const RECHECK_MOVING_PILLS_MS = 250;
-
-    const root = document.documentElement;
+  pages.setup('.entries-year', function markYearsStuckToTheTop({ signal, leave }) {
     const list = document.querySelector('.entries');
-    let contentBoxes = [];
-
-    const boxInList = (rect, scrolled) => ({
-      left: rect.left,
-      right: rect.right,
-      top: rect.top + scrolled,
-      bottom: rect.bottom + scrolled,
-    });
-
-    const rectsOf = (el) => {
-      if (el.tagName === 'IMG') return [el.getBoundingClientRect()];
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      return [...range.getClientRects()];
+    const isStuck = (year) =>
+      parseFloat(getComputedStyle(year).top) > year.parentElement.getBoundingClientRect().top + 0.5;
+    const mark = () => {
+      document.querySelectorAll('.entries-year').forEach((year) => year.classList.toggle('is-stuck', isStuck(year)));
     };
 
-    const pillBoxOf = (el) => {
-      const word = el.getBoundingClientRect();
-      if (!word.width) return null;
-      if (el.matches(PILLS_WITH_THEIR_OWN_BOX)) return word;
-      const inset = getComputedStyle(el, '::before');
-      const px = (value) => parseFloat(value) || 0;
-      return {
-        left: word.left + px(inset.left),
-        right: word.right - px(inset.right),
-        top: word.top + px(inset.top),
-        bottom: word.bottom - px(inset.bottom),
-      };
-    };
-
-    const checkPills = () => {
-      const scrolled = pages.scrolledBy();
-      const isStuckToTheTop = (year) =>
-        parseFloat(getComputedStyle(year).top) > year.parentElement.getBoundingClientRect().top + 0.5;
-      const yearBoxes = [...document.querySelectorAll('.entries-year')]
-        .map((year) => boxInList(year.getBoundingClientRect(), scrolled))
-        .filter((box) => box.right > box.left);
-
-      for (const el of document.querySelectorAll(PILLS)) {
-        const pill = pillBoxOf(el);
-        const isYear = el.classList.contains('entries-year');
-        const isStuck = isYear && isStuckToTheTop(el);
-        if (isYear) el.classList.toggle('is-stuck', isStuck);
-        const movesWithTheList = isYear && !isStuck;
-        const ahead = movesWithTheList ? 0 : GRAY_AHEAD_PX;
-        const isBehindPill = (box) =>
-          box.left < pill.right + GRAY_BESIDE_PX
-          && box.right > pill.left - GRAY_BESIDE_PX
-          && box.top - scrolled < pill.bottom + ahead
-          && box.bottom - scrolled > pill.top - ahead;
-        const isOver = !!pill && (contentBoxes.some(isBehindPill) || (!isYear && yearBoxes.some(isBehindPill)));
-        el.classList.toggle('is-over', isOver);
-      }
-    };
-
-    const measureContent = () => {
-      if (signal.aborted) return;
-      const scrolled = pages.scrolledBy();
-      contentBoxes = [...document.querySelectorAll(CONTENT)]
-        .flatMap(rectsOf)
-        .filter((rect) => rect.width && rect.height)
-        .map((rect) => boxInList(rect, scrolled));
-      checkPills();
-    };
-
-    let nextCheck = 0;
-    const checkOnNextFrame = () => {
-      nextCheck ||= requestAnimationFrame(() => {
-        nextCheck = 0;
-        checkPills();
+    let nextMark = 0;
+    const markOnNextFrame = () => {
+      nextMark ||= requestAnimationFrame(() => {
+        nextMark = 0;
+        mark();
       });
     };
 
-    const setFirstGrayWithoutFading = () => {
-      const pillsAreOnScreen = root.classList.contains('is-between');
-      if (!pillsAreOnScreen) {
-        root.classList.add('is-settling');
-        requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-settling')));
-      }
-      measureContent();
-    };
-
-    addEventListener('scroll', checkOnNextFrame, { passive: true, signal });
-    addEventListener('resize', measureContent, { signal });
-    document.fonts.ready.then(measureContent);
-    list?.addEventListener('entries-change', () => requestAnimationFrame(measureContent), { signal });
-    const listObserver = new ResizeObserver(measureContent);
-    if (list) listObserver.observe(list);
-    const recheckTimer = setInterval(checkPills, RECHECK_MOVING_PILLS_MS);
-    setFirstGrayWithoutFading();
+    addEventListener('scroll', markOnNextFrame, { passive: true, signal });
+    addEventListener('resize', markOnNextFrame, { signal });
+    list.addEventListener('entries-change', markOnNextFrame, { signal });
+    const listObserver = new ResizeObserver(markOnNextFrame);
+    listObserver.observe(list);
+    mark();
 
     leave(() => {
-      cancelAnimationFrame(nextCheck);
+      cancelAnimationFrame(nextMark);
       listObserver.disconnect();
-      clearInterval(recheckTimer);
     });
   }, { runLast: true });
 })();

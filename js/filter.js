@@ -146,8 +146,8 @@
       const above = !!themeButton && !tokens.phone.matches;
       root.classList.toggle('is-above-theme', above);
       if (!above) return;
-      const reach = parseFloat(getComputedStyle(themeButton, '::before').left) || 0;
-      root.style.setProperty('--filter-left', `${themeButton.getBoundingClientRect().left + reach}px`);
+      const pillReach = tokens.number('--pill-x-ratio') * parseFloat(getComputedStyle(themeButton).fontSize);
+      root.style.setProperty('--filter-left', `${themeButton.getBoundingClientRect().left - pillReach}px`);
     };
     alignAboveThemeSwitch();
     document.fonts.ready.then(() => { if (!signal.aborted) alignAboveThemeSwitch(); });

@@ -28,20 +28,6 @@
   position: relative;
   color: var(--text);
   white-space: nowrap;
-  overflow: hidden;
-}
-
-.filter-button::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: var(--z-behind);
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
-  -webkit-backdrop-filter: blur(16px) grayscale(1);
-  backdrop-filter: blur(16px) grayscale(1);
-  pointer-events: none;
-  transition: --pill-fill var(--time-pill-gray-out) ease-out;
 }
 
 .filter-label,
@@ -74,9 +60,8 @@
   display: grid;
   padding: var(--pill-y);
   border-radius: var(--menu-radius);
-  background: color-mix(in srgb, var(--pill-gray) var(--pill-fill-over), transparent);
-  -webkit-backdrop-filter: blur(16px) grayscale(1);
-  backdrop-filter: blur(16px) grayscale(1);
+  -webkit-backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(6) brightness(0.18) invert(1);
+  backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(6) brightness(0.18) invert(1);
   white-space: nowrap;
   transform-origin: 100% 0;
   opacity: 0;
@@ -86,6 +71,11 @@
     opacity var(--time-menu-out) ease-in,
     transform var(--time-menu-out) ease-in,
     visibility 0s var(--time-menu-out);
+}
+
+:root[data-theme="dark"] .filter-menu {
+  -webkit-backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
+  backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
 }
 
 .filter.is-open .filter-menu {
@@ -114,7 +104,7 @@
   padding: var(--pill-y);
   border-radius: var(--pill-radius);
   text-align: left;
-  color: rgba(var(--text-rgb), 0.55);
+  color: rgba(var(--text-rgb), var(--muted-alpha-on-pill));
   transition: color var(--time-hover) ease, background-color var(--time-hover) ease;
 }
 

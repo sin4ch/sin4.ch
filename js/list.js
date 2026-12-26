@@ -37,8 +37,8 @@
       if (list.querySelector('.entries-year')) stopYearsUnderTheName();
     };
     const stopYearsUnderTheName = () => {
-      const pillBottom = name.getBoundingClientRect().bottom - parseFloat(getComputedStyle(name, '::before').bottom);
       const fontSize = parseFloat(getComputedStyle(list).fontSize);
+      const pillBottom = name.getBoundingClientRect().bottom + tokens.number('--pill-y-ratio') * fontSize;
       document.documentElement.style.setProperty('--year-top', `${pillBottom + (tokens.number('--menu-offset') + tokens.number('--pill-y-ratio')) * fontSize}px`);
     };
 
