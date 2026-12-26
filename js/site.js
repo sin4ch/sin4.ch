@@ -15,12 +15,15 @@
     let latestFade = 0;
     const fadeTo = (theme) => {
       const fade = ++latestFade;
-      const endsAt = performance.now() + tokens.ms('--time-theme') + 50;
+      const time = tokens.ms('--time-theme') + 50;
+      // Timed from the first frame, since a busy phone may draw it well after the tap.
+      let endsAt = null;
       root.classList.add('theme-changing');
       apply(theme);
-      requestAnimationFrame(function onFrame(now) {
+      requestAnimationFrame(function onFrame() {
         if (fade !== latestFade) return;
-        const isDone = now > endsAt;
+        endsAt ??= performance.now() + time;
+        const isDone = performance.now() > endsAt;
         if (isDone) root.classList.remove('theme-changing');
         dispatchEvent(new Event('theme-frame'));
         if (!isDone) requestAnimationFrame(onFrame);

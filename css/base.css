@@ -410,11 +410,7 @@ a:focus-visible {
 
 :root[data-theme="dark"] .theme-to-dark,
 :root:not([data-theme="dark"]) .theme-to-light {
-  position: absolute;
-  top: 0;
-  left: 0;
-  opacity: 0;
-  visibility: hidden;
+  display: none;
 }
 
 /* The theme fades live, not as a picture of the page: a picture has no page behind its pills, so they would flicker. */
@@ -429,12 +425,8 @@ a:focus-visible {
   }
 }
 
-html.theme-changing .theme-toggle span {
-  transition: opacity var(--time-theme) ease, visibility var(--time-theme);
-}
-
 /* Their hover fades would trail behind the theme. */
-:root.theme-changing :is(.nav a, .theme-toggle, .menu-toggle, .contact-toggle, .contact-link, .contact-item, .contact-sheet a, .entries-year, .filter-option) {
+:root.theme-changing :is(.nav a, .theme-toggle, .theme-toggle span, .menu-toggle, .contact-toggle, .contact-link, .contact-item, .contact-sheet a, .entries-year, .filter-option) {
   transition: none;
 }
 
