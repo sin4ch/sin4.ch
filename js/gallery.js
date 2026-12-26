@@ -204,7 +204,6 @@
       animation = null;
       if (shrinkingPhoto) shrinkingPhoto.style.visibility = '';
       shrinkingPhoto = null;
-      page.classList.remove('is-photo');
       largePhoto.hidden = true;
       largePhoto.removeAttribute('src');
       largePhoto.style.backgroundImage = '';
@@ -225,7 +224,7 @@
       img.style.visibility = 'hidden';
       pages.spreadBehindBars(shade);
       shade.classList.add('is-open');
-      page.classList.add('is-photo', 'is-viewing');
+      page.classList.add('is-viewing');
       setPageReachable(false);
       shade.focus({ preventScroll: true });
       if (reduceMotion.matches) return;

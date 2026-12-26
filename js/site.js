@@ -127,13 +127,10 @@
       const reachY = tokens.number('--pill-y-ratio') * fontSize;
       const letterTails = tokens.number('--tail-ratio') * fontSize;
       const container = roles.getBoundingClientRect();
-      const isBesideTheName = container.top < document.querySelector('.name').getBoundingClientRect().bottom;
       for (const line of linesOfText(fontSize)) {
         const pill = document.createElement('span');
         pill.className = 'roles-pill';
         pill.setAttribute('aria-hidden', 'true');
-        // Below the name, only the home page shows the roles, so there the pills come and go with the page.
-        if (isBesideTheName) pill.style.setProperty('--pill', 'roles-pill');
         pill.style.left = `${line.left - container.left - reachX}px`;
         pill.style.top = `${line.top - container.top - reachY}px`;
         pill.style.width = `${line.right - line.left + 2 * reachX}px`;
@@ -334,7 +331,7 @@
       setFadedOut(true);
       cancelNextStep = pages.after(FADE_OUT, () => {
         index = (index + 1) % items.length;
-        pages.glidePillsWhile([link, toggle], renderCurrent);
+        renderCurrent();
         cancelNextStep = pages.after(PAUSE, () => {
           shownAt = Date.now();
           saveCycle();
@@ -490,30 +487,29 @@
 
   pages.setup('.entries-year', function markYearsStuckToTheTop({ signal, leave }) {
     const list = document.querySelector('.entries');
-    const check = () => {
-      for (const year of document.querySelectorAll('.entries-year')) {
-        const isStuck = parseFloat(getComputedStyle(year).top) > year.parentElement.getBoundingClientRect().top + 0.5;
-        year.classList.toggle('is-stuck', isStuck);
-      }
+    const isStuck = (year) =>
+      parseFloat(getComputedStyle(year).top) > year.parentElement.getBoundingClientRect().top + 0.5;
+    const mark = () => {
+      document.querySelectorAll('.entries-year').forEach((year) => year.classList.toggle('is-stuck', isStuck(year)));
     };
 
-    let nextCheck = 0;
-    const checkOnNextFrame = () => {
-      nextCheck ||= requestAnimationFrame(() => {
-        nextCheck = 0;
-        check();
+    let nextMark = 0;
+    const markOnNextFrame = () => {
+      nextMark ||= requestAnimationFrame(() => {
+        nextMark = 0;
+        mark();
       });
     };
 
-    addEventListener('scroll', checkOnNextFrame, { passive: true, signal });
-    addEventListener('resize', checkOnNextFrame, { signal });
-    list.addEventListener('entries-change', checkOnNextFrame, { signal });
-    const listObserver = new ResizeObserver(checkOnNextFrame);
+    addEventListener('scroll', markOnNextFrame, { passive: true, signal });
+    addEventListener('resize', markOnNextFrame, { signal });
+    list.addEventListener('entries-change', markOnNextFrame, { signal });
+    const listObserver = new ResizeObserver(markOnNextFrame);
     listObserver.observe(list);
-    check();
+    mark();
 
     leave(() => {
-      cancelAnimationFrame(nextCheck);
+      cancelAnimationFrame(nextMark);
       listObserver.disconnect();
     });
   }, { runLast: true });

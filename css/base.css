@@ -21,12 +21,6 @@
   box-sizing: border-box;
 }
 
-@property --pill-fill {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 85%;
-}
-
 /* The theme's own values have types so that they can fade from one theme to the other. */
 @property --bg {
   syntax: "<color>";
@@ -58,23 +52,17 @@
   initial-value: #f0f0f0;
 }
 
-@property --pill-gray {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #e8e8e8;
-}
-
 :root {
   --bg: #ffffff;
   --text: #000000;
   --text-rgb: 0, 0, 0;
   --muted-alpha: 0.4;
+  --muted-alpha-on-pill: 0.7;
   --text-muted: rgba(var(--text-rgb), var(--muted-alpha));
   --line-color: rgba(var(--text-rgb), 0.2);
   --snow-alpha: 0.35;
   --snow: rgba(var(--text-rgb), var(--snow-alpha));
   --surface: #f0f0f0;
-  --pill-gray: #e8e8e8;
   --frost: color-mix(in srgb, var(--bg) 80%, transparent);
 
   --font: 'Allo';
@@ -99,6 +87,7 @@
   --pill-radius: calc(0.5cap + var(--pill-y));
   --menu-radius: calc(0.5cap + 2 * var(--pill-y));
   --menu-offset: 0.5em;
+  --blur-reach: 48px;
   --join-gap: 3px;
   --join-corner: 4px;
   --stroke: 0.09em;
@@ -119,6 +108,7 @@
   --z-behind: -1;
   --z-list: 0;
   --z-chrome: 1;
+  --z-photo: 2;
 
   --ease-arrive: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-return: cubic-bezier(0.4, 0, 0.2, 1);
@@ -134,7 +124,6 @@
   --time-menu-out: 0.15s;
   --time-hover: 0.2s;
   --time-underline: 0.15s;
-  --time-pill-fill: 0.15s;
   --time-pill-fade: 0.3s;
   --time-shade: 0.4s;
   --time-theme: 0.4s;
@@ -150,7 +139,6 @@
   --text-rgb: 255, 255, 255;
   --snow-alpha: 0.8;
   --surface: #141414;
-  --pill-gray: #2a2a2a;
   color-scheme: dark;
 }
 
@@ -421,8 +409,13 @@ html.theme-changing::view-transition-new(root) {
 
 /* The same fade on iOS, where a view transition would cut the page off at Safari's bars. */
 :root.is-ios.theme-changing {
-  transition-property: --bg, --text, --text-rgb, --snow-alpha, --surface, --pill-gray;
+  transition-property: --bg, --text, --text-rgb, --snow-alpha, --surface;
   transition-duration: var(--time-theme);
+}
+
+.is-ios.theme-changing *::before,
+.is-ios.theme-changing :is(.nav, .filter-menu) {
+  transition: -webkit-backdrop-filter var(--time-theme), backdrop-filter var(--time-theme);
 }
 
 .is-ios.theme-changing .theme-toggle span {
@@ -456,36 +449,82 @@ html.theme-changing::view-transition-new(root) {
   position: relative;
 }
 
-/* Blurs are written out everywhere: Safari 18.2 and later can drop -webkit-backdrop-filter when its value is a variable. */
+/* Every pill is one blur that is always on. It measures how far the blurred page behind differs from the plain
+   background, makes that stronger and stops at a set shade, so a pill shows over content and vanishes over nothing.
+   The box reaches past the pill, so that the blur sees what is about to pass behind, and is cut back to the pill.
+   Blurs are written out everywhere: Safari 18.2 and later can drop -webkit-backdrop-filter when its value is a variable.
+   Both themes list the same steps, so that one can fade into the other. */
 .name::before,
+.roles-pill::before,
 .nav a::before,
 .theme-toggle::before,
 .contact-link::before,
 .contact-item::before,
 .menu-toggle::before,
 .contact-toggle::before,
-.entries-year::before {
+.entries-year::before,
+.filter-button::before {
+  --out-y: var(--pill-y);
+  --out-x: var(--pill-x);
+  --reach-top: var(--blur-reach);
+  --reach-left: var(--blur-reach);
+  --corners: var(--pill-radius);
   content: "";
   position: absolute;
-  inset: calc(-1 * var(--pill-y)) calc(-1 * var(--pill-x));
+  inset:
+    calc(-1 * (var(--out-y) + var(--reach-top)))
+    calc(-1 * (var(--out-x) + var(--blur-reach)))
+    calc(-1 * (var(--out-y) + var(--blur-reach)))
+    calc(-1 * (var(--out-x) + var(--reach-left)));
   z-index: var(--z-behind);
-  border-radius: var(--pill-radius);
-  background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
-  -webkit-backdrop-filter: blur(16px) grayscale(1);
-  backdrop-filter: blur(16px) grayscale(1);
+  clip-path: inset(var(--reach-top) var(--blur-reach) var(--blur-reach) var(--reach-left) round var(--corners));
+  -webkit-backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(6) brightness(0.18) invert(1);
+  backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(6) brightness(0.18) invert(1);
   pointer-events: none;
-  transition: opacity var(--time-pill-fade) ease, --pill-fill var(--time-pill-fill) ease-out;
+  transition: opacity var(--time-pill-fade) ease;
+}
+
+:root[data-theme="dark"] .name::before,
+:root[data-theme="dark"] .roles-pill::before,
+:root[data-theme="dark"] .nav a::before,
+:root[data-theme="dark"] .theme-toggle::before,
+:root[data-theme="dark"] .contact-link::before,
+:root[data-theme="dark"] .contact-item::before,
+:root[data-theme="dark"] .menu-toggle::before,
+:root[data-theme="dark"] .contact-toggle::before,
+:root[data-theme="dark"] .entries-year::before,
+:root[data-theme="dark"] .filter-button::before {
+  -webkit-backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
+  backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
 }
 
 .roles-pill {
   position: absolute;
   z-index: var(--z-behind);
-  border-radius: var(--pill-radius);
-  background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
-  -webkit-backdrop-filter: blur(16px) grayscale(1);
-  backdrop-filter: blur(16px) grayscale(1);
   pointer-events: none;
-  transition: opacity var(--time-pill-fade) ease, --pill-fill var(--time-pill-fill) ease-out;
+}
+
+/* These stop short of the words above, which would tint them. */
+.entries-year::before,
+.filter-button::before {
+  --reach-top: var(--menu-offset);
+}
+
+.roles-pill::before,
+.filter-button::before {
+  --out-y: 0px;
+  --out-x: 0px;
+}
+
+/* A page fading to another is see-through, and a blur over nothing solid lets sharp words show, so until the page is
+   gone these hide what is behind them instead. */
+html:is(.is-changing, .is-leaving, .is-entering) :is(.entries-year.is-stuck, .page:has(.entries-year.is-stuck) .filter-button)::before {
+  background: var(--bg);
+}
+
+.header,
+.footer {
+  --text-muted: rgba(var(--text-rgb), var(--muted-alpha-on-pill));
 }
 
 .menu-toggle,
@@ -509,8 +548,8 @@ html.theme-changing::view-transition-new(root) {
 
 .menu-toggle::before,
 .contact-toggle::before {
-  inset: 0;
-  border-radius: 50%;
+  --out-y: 0px;
+  --out-x: 0px;
 }
 
 .menu-toggle::after,
@@ -661,6 +700,10 @@ html.theme-changing::view-transition-new(root) {
     filter var(--time-in) var(--ease-arrive);
 }
 
+.contact-link::before {
+  transition: opacity var(--time-in) var(--ease-arrive);
+}
+
 .contact .contact-more {
   position: absolute;
   right: 0;
@@ -765,6 +808,11 @@ html.theme-changing::view-transition-new(root) {
     filter var(--time-out) ease-in;
 }
 
+.contact-link.is-out::before {
+  opacity: 0;
+  transition: opacity var(--time-out) ease-in;
+}
+
 @supports (text-box: trim-both cap alphabetic) {
   .nav a,
   .theme-toggle span,
@@ -833,7 +881,7 @@ html.theme-changing::view-transition-new(root) {
   }
 
   .menu-toggle::before {
-    border-radius: var(--pill-radius) var(--join-corner) var(--join-corner) var(--pill-radius);
+    --corners: var(--pill-radius) var(--join-corner) var(--join-corner) var(--pill-radius);
   }
 
   .menu-toggle:focus-visible {
@@ -849,16 +897,22 @@ html.theme-changing::view-transition-new(root) {
     margin-right: auto;
   }
 
+  .roles-pill::before {
+    --reach-top: var(--join-gap);
+  }
+
   .theme-toggle::before {
-    border-radius: var(--join-corner) var(--pill-radius) var(--pill-radius) var(--join-corner);
+    --reach-left: var(--join-gap);
+    --corners: var(--join-corner) var(--pill-radius) var(--pill-radius) var(--join-corner);
   }
 
   html::view-transition-group(menu-pill) {
-    border-radius: var(--pill-radius) var(--join-corner) var(--join-corner) var(--pill-radius);
+    --corners: var(--pill-radius) var(--join-corner) var(--join-corner) var(--pill-radius);
   }
 
   html::view-transition-group(theme-pill) {
-    border-radius: var(--join-corner) var(--pill-radius) var(--pill-radius) var(--join-corner);
+    --reach-left: var(--join-gap);
+    --corners: var(--join-corner) var(--pill-radius) var(--pill-radius) var(--join-corner);
   }
 
   .theme-toggle::after {
@@ -879,8 +933,14 @@ html.theme-changing::view-transition-new(root) {
   }
 
   .contact-toggle::before {
-    inset: calc(-1 * var(--pill-y)) calc(-1 * var(--pill-x));
-    border-radius: var(--pill-radius);
+    --out-y: var(--pill-y);
+    --out-x: var(--pill-x);
+    transition: opacity var(--time-in) var(--ease-arrive);
+  }
+
+  .contact-toggle.is-out::before {
+    opacity: 0;
+    transition: opacity var(--time-out) ease-in;
   }
 
   .contact-toggle::after {
@@ -924,9 +984,8 @@ html.theme-changing::view-transition-new(root) {
     gap: 0;
     padding: var(--pill-y);
     border-radius: var(--menu-radius);
-    background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
-    -webkit-backdrop-filter: blur(16px) grayscale(1);
-    backdrop-filter: blur(16px) grayscale(1);
+    -webkit-backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(6) brightness(0.18) invert(1);
+    backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(6) brightness(0.18) invert(1);
     transform-origin: 0 100%;
     opacity: 0;
     transform: scale(0.96);
@@ -935,6 +994,11 @@ html.theme-changing::view-transition-new(root) {
       opacity var(--time-menu-out) ease-in,
       transform var(--time-menu-out) ease-in,
       visibility 0s var(--time-menu-out);
+  }
+
+  :root[data-theme="dark"] .nav {
+    -webkit-backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
+    backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
   }
 
   [data-sheet="menu"] .nav {
@@ -986,7 +1050,7 @@ html.theme-changing::view-transition-new(root) {
   }
 
   [data-sheet="contact"] .name::before,
-  [data-sheet="contact"] .roles-pill,
+  [data-sheet="contact"] .roles-pill::before,
   [data-sheet="contact"] .theme-toggle::before,
   [data-sheet="contact"] .menu-toggle::before,
   [data-sheet="contact"] .contact-toggle::before {
@@ -1149,6 +1213,12 @@ html:is(.is-changing, .is-arriving) .nav a:nth-child(6) {
   }
 }
 
+@media (max-width: 767px) {
+  html:is(.is-changing, .is-arriving) .name-path {
+    view-transition-name: name-path;
+  }
+}
+
 html:is(.is-changing, .is-arriving) .menu-bars {
   view-transition-name: menu-bars;
 }
@@ -1157,21 +1227,16 @@ html:is(.is-changing, .is-arriving) :is(.contact-link .contact-text, .contact-ic
   view-transition-name: contact-words;
 }
 
-html:is(.is-changing, .is-arriving) .nav a::before,
-html:is(.is-changing, .is-arriving) .roles-pill {
-  view-transition-name: var(--pill, none);
-}
-
 html:is(.is-changing, .is-arriving) .name::before {
   view-transition-name: name-pill;
 }
 
-html.is-changing .name-path {
-  view-transition-name: path-leaving;
+html:is(.is-changing, .is-arriving) .roles-pill:only-of-type::before {
+  view-transition-name: roles-pill;
 }
 
-html:is(.is-changing.has-changed, .is-arriving) .name-path {
-  view-transition-name: path-entering;
+html:is(.is-changing, .is-arriving) .nav a::before {
+  view-transition-name: var(--pill);
 }
 
 html:is(.is-changing, .is-arriving) .menu-toggle::before {
@@ -1186,24 +1251,40 @@ html:is(.is-changing, .is-arriving) :is(.contact-link, .contact-toggle)::before 
   view-transition-name: contact-pill;
 }
 
-html:is(.is-changing, .is-arriving) :is(.name, .nav a, .menu-toggle, .theme-toggle, .contact-link, .contact-toggle)::before,
-html:is(.is-changing, .is-arriving) .roles-pill {
+html:is(.is-changing, .is-arriving) :is(.name, .roles-pill:only-of-type, .nav a, .menu-toggle, .theme-toggle, .contact-link, .contact-toggle)::before {
   view-transition-class: pill;
 }
 
-/* During a page change the group itself is the pill, so its gray and blur never fade or stretch. */
 ::view-transition-group(*.pill) {
   font-family: var(--font);
   font-weight: var(--font-weight);
   font-size: var(--font-size-body);
-  border-radius: var(--pill-radius);
-  background: color-mix(in srgb, var(--pill-gray) var(--pill-fill), transparent);
-  -webkit-backdrop-filter: blur(16px) grayscale(1);
-  backdrop-filter: blur(16px) grayscale(1);
+  --reach-left: var(--blur-reach);
+  --corners: var(--pill-radius);
+  clip-path: inset(var(--blur-reach) var(--blur-reach) var(--blur-reach) var(--reach-left) round var(--corners));
+  -webkit-backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(6) brightness(0.18) invert(1);
+  backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(6) brightness(0.18) invert(1);
 }
 
-::view-transition-image-pair(*.pill) {
-  display: none;
+:root[data-theme="dark"]::view-transition-group(*.pill) {
+  -webkit-backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
+  backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
+}
+
+::view-transition-old(*.pill),
+::view-transition-new(*.pill) {
+  animation-duration: var(--time-gap);
+  animation-delay: var(--time-out);
+}
+
+/* The contact pill comes and goes with its words, also in the middle of a page change. */
+::view-transition-group(contact-pill) {
+  transition: opacity var(--time-in) var(--ease-arrive);
+}
+
+html:has(.contact-link.is-out)::view-transition-group(contact-pill) {
+  opacity: 0;
+  transition: opacity var(--time-out) ease-in;
 }
 
 .theme-to-dark {
@@ -1235,19 +1316,45 @@ html.is-changing.has-changed .page {
   z-index: var(--z-behind);
 }
 
+/* The pills compare what is behind them with the plain background, so it has to be there. */
+html:is(.is-changing, .is-arriving)::view-transition {
+  background: var(--bg);
+}
+
+html.is-changing .snow {
+  view-transition-name: snow;
+}
+
+::view-transition-group(snow) {
+  z-index: var(--z-behind);
+}
+
+::view-transition-old(snow) {
+  display: none;
+}
+
+::view-transition-new(snow) {
+  animation: none;
+}
+
 html.is-changing .santa-call {
   view-transition-name: santa-call;
 }
 
+::view-transition-old(name-path),
+::view-transition-new(name-path) {
+  width: auto;
+}
+
 ::view-transition-old(root),
-::view-transition-old(page-leaving),
-::view-transition-old(path-leaving) {
+::view-transition-old(name-path),
+::view-transition-old(page-leaving) {
   animation: page-out var(--time-out) ease-in both;
 }
 
 ::view-transition-new(root),
-::view-transition-new(page-entering),
-::view-transition-new(path-entering) {
+::view-transition-new(name-path),
+::view-transition-new(page-entering) {
   animation: page-in var(--time-in) var(--ease-arrive) calc(var(--time-out) + var(--time-gap)) both;
 }
 
@@ -1294,8 +1401,7 @@ html.is-waiting body {
   visibility: hidden;
 }
 
-html.is-waiting :is(.name a, .roles-text, .roles-pill, .footer),
-html.is-waiting .name::before {
+html.is-waiting :is(.name a, .roles-text, .footer) {
   visibility: visible;
 }
 
@@ -1310,7 +1416,8 @@ html.is-instant *::before {
 }
 
 html.is-arriving::view-transition-new(root),
-html.is-arriving::view-transition-new(path-entering) {
+html.is-arriving::view-transition-old(*.pill),
+html.is-arriving::view-transition-new(*.pill) {
   animation-delay: 0s;
 }
 
@@ -1332,14 +1439,14 @@ html.is-fading body {
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
-  ::view-transition-old(page-leaving),
-  ::view-transition-old(path-leaving) {
+  ::view-transition-old(name-path),
+  ::view-transition-old(page-leaving) {
     animation-name: page-out-plain;
   }
 
   ::view-transition-new(root),
-  ::view-transition-new(page-entering),
-  ::view-transition-new(path-entering) {
+  ::view-transition-new(name-path),
+  ::view-transition-new(page-entering) {
     animation-name: page-in-plain;
   }
 
