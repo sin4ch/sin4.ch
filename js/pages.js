@@ -78,6 +78,7 @@ window.pages = (() => {
 
   const describePage = (doc) => ({
     name: doc.body.dataset.page,
+    hasPhotos: doc.documentElement.hasAttribute('data-photos'),
     title: doc.title,
     nameInHeader: doc.querySelector('.name-path'),
     headTags: [...doc.querySelectorAll(HEAD_TAGS_OF_A_PAGE)],
@@ -208,6 +209,8 @@ window.pages = (() => {
     pendingAddressChange = null;
     if (url) history[replace ? 'replaceState' : 'pushState'](historyState(), '', url);
     document.title = page.title;
+    // Changes how strong the pills are, so it waits for the moment when neither page shows.
+    root.toggleAttribute('data-photos', page.hasPhotos);
     page.headTags.forEach(replaceHeadTag);
     titleAnnouncer.textContent = page.title;
   };

@@ -87,7 +87,7 @@
   --pill-radius: calc(0.5cap + var(--pill-y));
   --menu-radius: calc(0.5cap + 2 * var(--pill-y));
   --menu-offset: 0.5em;
-  --blur-reach: 48px;
+  --blur-reach: 60px;
   --join-gap: 3px;
   --join-corner: 4px;
   --stroke: 0.09em;
@@ -418,8 +418,7 @@ html.theme-changing::view-transition-new(root) {
   transition-duration: var(--time-theme);
 }
 
-.is-ios.theme-changing *::before,
-.is-ios.theme-changing :is(.nav, .filter-menu) {
+html:root.is-ios.theme-changing *::before {
   transition: -webkit-backdrop-filter var(--time-theme), backdrop-filter var(--time-theme);
 }
 
@@ -454,11 +453,12 @@ html.theme-changing::view-transition-new(root) {
   position: relative;
 }
 
-/* Every pill is one blur that is always on. It measures how far the blurred page behind differs from the plain
-   background, makes that stronger and stops at a set shade, so a pill shows over content and vanishes over nothing.
+/* Every pill and menu is one blur that is always on. It scales how far the blurred page behind differs from the plain
+   background, so a pill shows over content and vanishes over nothing. Text covers little of the page, so there the
+   difference is made stronger; photos cover all of it, so there it is made weaker.
    The box reaches past the pill, so that the blur sees what is about to pass behind, and is cut back to the pill.
-   Blurs are written out everywhere: Safari 18.2 and later can drop -webkit-backdrop-filter when its value is a variable.
-   Both themes list the same steps, so that one can fade into the other. */
+   Blurs are written out: Safari 18.2 and later can drop -webkit-backdrop-filter when its value is a variable.
+   All of them list the same steps, so that one theme can fade into the other. */
 .name::before,
 .roles-pill::before,
 .nav a::before,
@@ -468,10 +468,13 @@ html.theme-changing::view-transition-new(root) {
 .menu-toggle::before,
 .contact-toggle::before,
 .entries-year::before,
-.filter-button::before {
+.filter-button::before,
+.nav::before,
+.filter-menu::before {
   --out-y: var(--pill-y);
   --out-x: var(--pill-x);
   --reach-top: var(--blur-reach);
+  --reach-bottom: var(--blur-reach);
   --reach-left: var(--blur-reach);
   --corners: var(--pill-radius);
   content: "";
@@ -479,28 +482,53 @@ html.theme-changing::view-transition-new(root) {
   inset:
     calc(-1 * (var(--out-y) + var(--reach-top)))
     calc(-1 * (var(--out-x) + var(--blur-reach)))
-    calc(-1 * (var(--out-y) + var(--blur-reach)))
+    calc(-1 * (var(--out-y) + var(--reach-bottom)))
     calc(-1 * (var(--out-x) + var(--reach-left)));
   z-index: var(--z-behind);
-  clip-path: inset(var(--reach-top) var(--blur-reach) var(--blur-reach) var(--reach-left) round var(--corners));
-  -webkit-backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(6) brightness(0.18) invert(1);
-  backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(6) brightness(0.18) invert(1);
+  clip-path: inset(var(--reach-top) var(--blur-reach) var(--reach-bottom) var(--reach-left) round var(--corners));
+  -webkit-backdrop-filter: blur(24px) grayscale(1) invert(1) brightness(1.615) invert(1);
+  backdrop-filter: blur(24px) grayscale(1) invert(1) brightness(1.615) invert(1);
   pointer-events: none;
   transition: opacity var(--time-pill-fade) ease;
 }
 
-:root[data-theme="dark"] .name::before,
-:root[data-theme="dark"] .roles-pill::before,
-:root[data-theme="dark"] .nav a::before,
-:root[data-theme="dark"] .theme-toggle::before,
-:root[data-theme="dark"] .contact-link::before,
-:root[data-theme="dark"] .contact-item::before,
-:root[data-theme="dark"] .menu-toggle::before,
-:root[data-theme="dark"] .contact-toggle::before,
-:root[data-theme="dark"] .entries-year::before,
-:root[data-theme="dark"] .filter-button::before {
-  -webkit-backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
-  backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
+:root[data-theme="dark"] :is(.name, .roles-pill, .nav a, .theme-toggle, .contact-link, .contact-item, .menu-toggle, .contact-toggle, .entries-year, .filter-button, .nav, .filter-menu)::before {
+  -webkit-backdrop-filter: blur(24px) grayscale(1) invert(0) brightness(1.9) invert(0);
+  backdrop-filter: blur(24px) grayscale(1) invert(0) brightness(1.9) invert(0);
+}
+
+:root[data-photos] :is(.name, .roles-pill, .nav a, .theme-toggle, .contact-link, .contact-item, .menu-toggle, .contact-toggle, .entries-year, .filter-button, .nav, .filter-menu)::before {
+  -webkit-backdrop-filter: blur(24px) grayscale(1) invert(1) brightness(0.384) invert(1);
+  backdrop-filter: blur(24px) grayscale(1) invert(1) brightness(0.384) invert(1);
+}
+
+:root[data-photos][data-theme="dark"] :is(.name, .roles-pill, .nav a, .theme-toggle, .contact-link, .contact-item, .menu-toggle, .contact-toggle, .entries-year, .filter-button, .nav, .filter-menu)::before {
+  -webkit-backdrop-filter: blur(24px) grayscale(1) invert(0) brightness(0.48) invert(0);
+  backdrop-filter: blur(24px) grayscale(1) invert(0) brightness(0.48) invert(0);
+}
+
+/* Chrome blurs a shrunken copy of the page, in which thin letters flicker as they scroll, so outside Safari they are
+   softened first. Safari drops a filter that has two blurs. */
+@supports not ((-webkit-touch-callout: none) or (font: -apple-system-body)) {
+  :root {
+    --pill-blur: blur(3px) blur(23.81px) grayscale(1) invert(1) brightness(1.615) invert(1);
+  }
+
+  :root[data-theme="dark"] {
+    --pill-blur: blur(3px) blur(23.81px) grayscale(1) invert(0) brightness(1.9) invert(0);
+  }
+
+  :root[data-photos] {
+    --pill-blur: blur(3px) blur(23.81px) grayscale(1) invert(1) brightness(0.384) invert(1);
+  }
+
+  :root[data-photos][data-theme="dark"] {
+    --pill-blur: blur(3px) blur(23.81px) grayscale(1) invert(0) brightness(0.48) invert(0);
+  }
+
+  :root:root:root :is(.name, .roles-pill, .nav a, .theme-toggle, .contact-link, .contact-item, .menu-toggle, .contact-toggle, .entries-year, .filter-button, .nav, .filter-menu)::before {
+    backdrop-filter: var(--pill-blur);
+  }
 }
 
 .roles-pill {
@@ -513,6 +541,11 @@ html.theme-changing::view-transition-new(root) {
 .entries-year::before,
 .filter-button::before {
   --reach-top: var(--menu-offset);
+}
+
+/* Until a year sticks nothing passes behind it, so it stops short of the words below too. */
+.entries-year:not(.is-stuck)::before {
+  --reach-bottom: var(--pill-y);
 }
 
 .roles-pill::before,
@@ -555,6 +588,11 @@ html:is(.is-changing, .is-leaving, .is-entering) :is(.entries-year.is-stuck, .pa
 .contact-toggle::before {
   --out-y: 0px;
   --out-x: 0px;
+}
+
+/* Only the phone menu is one box; elsewhere each link is a pill. */
+.nav::before {
+  display: none;
 }
 
 .menu-toggle::after,
@@ -989,31 +1027,41 @@ html:is(.is-changing, .is-leaving, .is-entering) :is(.entries-year.is-stuck, .pa
     gap: 0;
     padding: var(--pill-y);
     border-radius: var(--menu-radius);
-    -webkit-backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(6) brightness(0.18) invert(1);
-    backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(6) brightness(0.18) invert(1);
+    z-index: var(--z-behind);
     transform-origin: 0 100%;
-    opacity: 0;
     transform: scale(0.96);
     visibility: hidden;
     transition:
-      opacity var(--time-menu-out) ease-in,
       transform var(--time-menu-out) ease-in,
       visibility 0s var(--time-menu-out);
   }
 
-  :root[data-theme="dark"] .nav {
-    -webkit-backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
-    backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
-  }
-
   [data-sheet="menu"] .nav {
-    opacity: 1;
     transform: none;
     visibility: visible;
     transition:
-      opacity var(--time-menu-in) var(--ease-arrive),
       transform var(--time-menu-in) var(--ease-arrive),
       visibility 0s;
+  }
+
+  /* The blur and the words fade one by one: a blur inside something see-through finds nothing behind it. */
+  .nav::before {
+    --out-y: 0px;
+    --out-x: 0px;
+    --corners: var(--menu-radius);
+    display: block;
+    opacity: 0;
+    transition: opacity var(--time-menu-out) ease-in;
+  }
+
+  /* Next to the open menu these stop short of its words. */
+  [data-sheet="menu"] :is(.menu-toggle, .theme-toggle, .contact-toggle)::before {
+    --reach-top: var(--menu-offset);
+  }
+
+  [data-sheet="menu"] .nav::before {
+    opacity: 1;
+    transition: opacity var(--time-menu-in) var(--ease-arrive);
   }
 
   .nav a {
@@ -1034,13 +1082,19 @@ html:is(.is-changing, .is-leaving, .is-entering) :is(.entries-year.is-stuck, .pa
   .nav-text {
     display: block;
     margin-block: var(--trim-to-capitals);
+    opacity: 0;
     filter: var(--blur-out);
-    transition: filter var(--time-menu-out) ease-in;
+    transition:
+      opacity var(--time-menu-out) ease-in,
+      filter var(--time-menu-out) ease-in;
   }
 
   [data-sheet="menu"] .nav-text {
+    opacity: 1;
     filter: none;
-    transition: filter var(--time-menu-in) var(--ease-arrive);
+    transition:
+      opacity var(--time-menu-in) var(--ease-arrive),
+      filter var(--time-menu-in) var(--ease-arrive);
   }
 
   @supports (text-box: trim-both cap alphabetic) {
@@ -1267,13 +1321,29 @@ html:is(.is-changing, .is-arriving) :is(.name, .roles-pill:only-of-type, .nav a,
   --reach-left: var(--blur-reach);
   --corners: var(--pill-radius);
   clip-path: inset(var(--blur-reach) var(--blur-reach) var(--blur-reach) var(--reach-left) round var(--corners));
-  -webkit-backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(6) brightness(0.18) invert(1);
-  backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(6) brightness(0.18) invert(1);
+  -webkit-backdrop-filter: blur(24px) grayscale(1) invert(1) brightness(1.615) invert(1);
+  backdrop-filter: blur(24px) grayscale(1) invert(1) brightness(1.615) invert(1);
 }
 
 :root[data-theme="dark"]::view-transition-group(*.pill) {
-  -webkit-backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
-  backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
+  -webkit-backdrop-filter: blur(24px) grayscale(1) invert(0) brightness(1.9) invert(0);
+  backdrop-filter: blur(24px) grayscale(1) invert(0) brightness(1.9) invert(0);
+}
+
+:root[data-photos]::view-transition-group(*.pill) {
+  -webkit-backdrop-filter: blur(24px) grayscale(1) invert(1) brightness(0.384) invert(1);
+  backdrop-filter: blur(24px) grayscale(1) invert(1) brightness(0.384) invert(1);
+}
+
+:root[data-photos][data-theme="dark"]::view-transition-group(*.pill) {
+  -webkit-backdrop-filter: blur(24px) grayscale(1) invert(0) brightness(0.48) invert(0);
+  backdrop-filter: blur(24px) grayscale(1) invert(0) brightness(0.48) invert(0);
+}
+
+@supports not ((-webkit-touch-callout: none) or (font: -apple-system-body)) {
+  :root:root:root::view-transition-group(*.pill) {
+    backdrop-filter: var(--pill-blur);
+  }
 }
 
 ::view-transition-old(*.pill),
