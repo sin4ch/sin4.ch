@@ -36,17 +36,11 @@
 
       const fadeInOnceDrawnHidden = () =>
         requestAnimationFrame(() => requestAnimationFrame(() => root.classList.replace('is-hidden', 'is-fading')));
-      const transitionIn = () => {
+      const fadeIn = () => {
         const anotherPageWasOpened = !root.classList.contains('is-waiting');
         if (anotherPageWasOpened) return;
-        if (root.classList.contains('is-ios')) {
-          root.classList.remove('is-waiting');
-          root.classList.add('is-entering', 'is-first-entry');
-          return;
-        }
-        root.classList.add('is-arriving');
-        document.startViewTransition(() => root.classList.remove('is-waiting'))
-          .finished.finally(() => root.classList.remove('is-arriving'));
+        root.classList.remove('is-waiting');
+        root.classList.add('is-entering', 'is-first-entry');
       };
 
       const arrive = () => {
@@ -55,7 +49,7 @@
         const show = () => {
           if (shown) return;
           shown = true;
-          if (canTransition) transitionIn();
+          if (canTransition) fadeIn();
           else fadeInOnceDrawnHidden();
         };
         showAfterPause = () => {

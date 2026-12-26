@@ -83,28 +83,28 @@
   --out-x: 0px;
   --corners: var(--menu-radius);
   opacity: 0;
-  transition: opacity var(--time-menu-out) ease-in;
+  transition: opacity calc(0.5 * var(--time-menu-out)) ease-out calc(0.5 * var(--time-menu-out));
 }
 
 .filter.is-open .filter-menu::before {
   opacity: 1;
-  transition: opacity var(--time-menu-in) var(--ease-arrive);
+  transition: opacity calc(0.4 * var(--time-menu-in)) ease-out;
 }
 
 .filter-option span {
   opacity: 0;
   filter: var(--blur-out);
   transition:
-    opacity var(--time-menu-out) ease-in,
-    filter var(--time-menu-out) ease-in;
+    opacity calc(0.6 * var(--time-menu-out)) ease-in,
+    filter calc(0.6 * var(--time-menu-out)) ease-in;
 }
 
 .filter.is-open .filter-option span {
   opacity: 1;
   filter: none;
   transition:
-    opacity var(--time-menu-in) var(--ease-arrive),
-    filter var(--time-menu-in) var(--ease-arrive);
+    opacity var(--time-menu-in) var(--ease-arrive) calc(0.25 * var(--time-menu-in)),
+    filter var(--time-menu-in) var(--ease-arrive) calc(0.25 * var(--time-menu-in));
 }
 
 .filter-option {
