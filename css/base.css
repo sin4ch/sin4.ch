@@ -102,6 +102,7 @@
   --group-gap: 2.5em;
   --name-gap: calc((2 * var(--pill-y-ratio) - var(--tail-ratio)) * var(--font-size-body) + var(--join-gap));
 
+  --page-top: calc(var(--edge) + env(safe-area-inset-top, 0px));
   --bar-reach: 0px;
   --lead-in: 0px;
 
@@ -276,7 +277,6 @@ a:focus-visible {
   grid-template-rows: auto minmax(0, 1fr) var(--footer-height, auto);
   row-gap: calc(var(--edge) * 3);
   padding: var(--edge);
-  --page-top: calc(var(--edge) + env(safe-area-inset-top, 0px));
   padding-top: var(--page-top);
   --page-bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px));
   padding-bottom: var(--page-bottom);
@@ -546,6 +546,16 @@ html:root.is-ios.theme-changing *::before {
 /* Until a year sticks nothing passes behind it, so it stops short of the words below too. */
 .entries-year:not(.is-stuck)::before {
   --reach-bottom: var(--pill-y);
+}
+
+/* On Android a blur that reaches past the top of the page picks up Chrome's toolbar. */
+@supports not ((-webkit-touch-callout: none) or (font: -apple-system-body)) {
+  .name::before,
+  .roles-pill::before,
+  :root::view-transition-group(name-pill),
+  :root::view-transition-group(roles-pill) {
+    --reach-top: calc(var(--page-top) - var(--pill-y-body));
+  }
 }
 
 .roles-pill::before,
@@ -899,8 +909,11 @@ html:is(.is-changing, .is-leaving, .is-entering) :is(.entries-year.is-stuck, .pa
     visibility: hidden;
   }
 
-  .page {
+  :root {
     --page-top: calc(var(--gap-photo) + var(--pill-x-body) + env(safe-area-inset-top, 0px));
+  }
+
+  .page {
     --page-bottom: calc(var(--edge) - var(--pill-y-body) + env(safe-area-inset-bottom, 0px));
   }
 
@@ -940,7 +953,8 @@ html:is(.is-changing, .is-leaving, .is-entering) :is(.entries-year.is-stuck, .pa
     margin-right: auto;
   }
 
-  .roles-pill::before {
+  .roles-pill::before,
+  html:root::view-transition-group(roles-pill) {
     --reach-top: var(--join-gap);
   }
 
@@ -1318,9 +1332,10 @@ html:is(.is-changing, .is-arriving) :is(.name, .roles-pill:only-of-type, .nav a,
   font-family: var(--font);
   font-weight: var(--font-weight);
   font-size: var(--font-size-body);
+  --reach-top: var(--blur-reach);
   --reach-left: var(--blur-reach);
   --corners: var(--pill-radius);
-  clip-path: inset(var(--blur-reach) var(--blur-reach) var(--blur-reach) var(--reach-left) round var(--corners));
+  clip-path: inset(var(--reach-top) var(--blur-reach) var(--blur-reach) var(--reach-left) round var(--corners));
   -webkit-backdrop-filter: blur(24px) grayscale(1) invert(1) brightness(1.615) invert(1);
   backdrop-filter: blur(24px) grayscale(1) invert(1) brightness(1.615) invert(1);
 }
