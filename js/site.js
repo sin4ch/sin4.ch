@@ -30,12 +30,8 @@
     button.addEventListener('click', () => {
       const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
       try { localStorage.setItem('theme', theme); } catch {}
-      if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        return apply(theme);
-      }
-      if (root.classList.contains('is-ios')) return fadeTo(theme);
-      root.classList.add('theme-changing');
-      document.startViewTransition(() => apply(theme)).finished.finally(() => root.classList.remove('theme-changing'));
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) apply(theme);
+      else fadeTo(theme);
     });
 
     const deviceIsDark = window.matchMedia('(prefers-color-scheme: dark)');

@@ -269,7 +269,7 @@ window.pages = (() => {
     enterVisit(page, visit);
   };
 
-  let latestTransition = null;
+  let latestFade = null;
 
   const FADE_STEPS = ['is-leaving', 'is-between', 'is-entering', 'is-first-entry'];
   const showFadeStep = (step) => {
@@ -277,12 +277,14 @@ window.pages = (() => {
     if (step) root.classList.add(step);
   };
 
+  // The page fades out and the next one in, live, while the pills stay as they are. This is not a view transition:
+  // during one the pills are pictures without anything behind them, so they flicker.
   const swapWithFade = (page, visit, addressChange) => {
-    const fade = { skipTransition: () => {} };
-    latestTransition = fade;
+    const fade = {};
+    latestFade = fade;
     const isStillLatestAfter = async (ms) => {
       await new Promise((resolve) => setTimeout(resolve, ms));
-      return latestTransition === fade;
+      return latestFade === fade;
     };
     const run = async () => {
       const pause = tokens.ms('--time-gap');
@@ -298,44 +300,17 @@ window.pages = (() => {
       showFadeStep('is-entering');
       if (!await isStillLatestAfter(tokens.ms('--time-in'))) return;
       showFadeStep(null);
-      latestTransition = null;
+      latestFade = null;
     };
     fade.finished = run();
     return fade;
   };
 
   const swapAtOnce = (page, visit) => {
-    latestTransition?.skipTransition();
-    latestTransition = null;
+    latestFade = null;
     showFadeStep(null);
     swapTo(page, visit);
     applyPendingAddressChange();
-  };
-
-  const swapWithAnimation = (page, visit, addressChange) => {
-    if (isIos) return swapWithFade(page, visit, addressChange);
-    root.classList.remove('has-changed');
-    root.classList.add('is-changing');
-    const transition = document.startViewTransition(() => {
-      root.classList.remove('is-waiting');
-      root.classList.add('has-changed');
-      swapTo(page, visit, addressChange);
-    });
-    latestTransition = transition;
-    const isLatest = () => latestTransition === transition;
-
-    const middleOfEmptyPause = tokens.ms('--time-out') + tokens.ms('--time-gap') / 2;
-    transition.ready
-      .then(() => new Promise((resolve) => setTimeout(resolve, middleOfEmptyPause)), () => {})
-      .then(() => { if (isLatest()) applyPendingAddressChange(); });
-
-    transition.finished.catch(() => {}).then(() => {
-      if (!isLatest()) return;
-      applyPendingAddressChange();
-      latestTransition = null;
-      root.classList.remove('is-changing', 'has-changed');
-    });
-    return transition;
   };
 
   const linkedPaths = () =>
@@ -361,10 +336,9 @@ window.pages = (() => {
     }
     if (request !== latestRequest) return;
     applyPendingAddressChange();
-    root.classList.remove('is-arriving');
     const visit = { visit: newId(), key: newId(), path, parts: takeUnusedCopy(path) };
-    const transition = swapWithAnimation(page, visit, { url: href, replace: path === current.path });
-    transition.finished.catch(() => {}).then(() => preparePage(path)).catch(() => {});
+    const fade = swapWithFade(page, visit, { url: href, replace: path === current.path });
+    fade.finished.then(() => preparePage(path)).catch(() => {});
   };
 
   const openFromHistory = async (event) => {
@@ -381,12 +355,11 @@ window.pages = (() => {
     let page;
     try { page = await preparePage(path); } catch { return location.reload(); }
     if (request !== latestRequest) return;
-    root.classList.remove('is-arriving');
     const parts = keptVisits.get(state.visit) || takeUnusedCopy(path);
     const visit = { visit: state.visit || newId(), key: state.key || newId(), path, parts };
     const browserAlreadyAnimated = event.hasUAVisualTransition;
     if (browserAlreadyAnimated) swapAtOnce(page, visit);
-    else swapWithAnimation(page, visit);
+    else swapWithFade(page, visit);
   };
 
   const setAddress = (url, { replace = false } = {}) => {
@@ -409,7 +382,7 @@ window.pages = (() => {
   };
 
   const onceArrived = (then) => {
-    if (root.matches('.is-waiting, .is-arriving, .is-entering')) setTimeout(onceArrived, 100, then);
+    if (root.matches('.is-waiting, .is-entering')) setTimeout(onceArrived, 100, then);
     else then();
   };
   const onceFirstFrameDrawn = (then) => requestAnimationFrame(then);
