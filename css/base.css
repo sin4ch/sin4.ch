@@ -147,7 +147,12 @@
    the page, so a page rests scrolled down by a lead-in taller than any iPhone's status bar. */
 :root.is-ios {
   --bar-reach: 160px;
-  --lead-in: 64px;
+}
+
+@supports (animation-timeline: scroll()) {
+  :root.is-ios {
+    --lead-in: 64px;
+  }
 }
 
 ::selection {
