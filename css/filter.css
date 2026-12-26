@@ -78,6 +78,18 @@
   backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
 }
 
+@supports (-webkit-touch-callout: none) or (font: -apple-system-body) {
+  .filter-menu {
+    -webkit-backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(0.35) invert(1);
+    backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(0.35) invert(1);
+  }
+
+  :root[data-theme="dark"] .filter-menu {
+    -webkit-backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(0.4) invert(0);
+    backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(0.4) invert(0);
+  }
+}
+
 .filter.is-open .filter-menu {
   opacity: 1;
   transform: none;

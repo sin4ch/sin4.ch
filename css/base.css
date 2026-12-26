@@ -503,6 +503,38 @@ html.theme-changing::view-transition-new(root) {
   backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
 }
 
+/* Apple's browsers do not stop a filter's brightness at white between two steps, so there the strengthened blur makes
+   bright photos glare. Theirs only dims. */
+@supports (-webkit-touch-callout: none) or (font: -apple-system-body) {
+  .name::before,
+  .roles-pill::before,
+  .nav a::before,
+  .theme-toggle::before,
+  .contact-link::before,
+  .contact-item::before,
+  .menu-toggle::before,
+  .contact-toggle::before,
+  .entries-year::before,
+  .filter-button::before {
+    -webkit-backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(0.35) invert(1);
+    backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(0.35) invert(1);
+  }
+
+  :root[data-theme="dark"] .name::before,
+  :root[data-theme="dark"] .roles-pill::before,
+  :root[data-theme="dark"] .nav a::before,
+  :root[data-theme="dark"] .theme-toggle::before,
+  :root[data-theme="dark"] .contact-link::before,
+  :root[data-theme="dark"] .contact-item::before,
+  :root[data-theme="dark"] .menu-toggle::before,
+  :root[data-theme="dark"] .contact-toggle::before,
+  :root[data-theme="dark"] .entries-year::before,
+  :root[data-theme="dark"] .filter-button::before {
+    -webkit-backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(0.4) invert(0);
+    backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(0.4) invert(0);
+  }
+}
+
 .roles-pill {
   position: absolute;
   z-index: var(--z-behind);
@@ -1006,6 +1038,18 @@ html:is(.is-changing, .is-leaving, .is-entering) :is(.entries-year.is-stuck, .pa
     backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
   }
 
+  @supports (-webkit-touch-callout: none) or (font: -apple-system-body) {
+    .nav {
+      -webkit-backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(0.35) invert(1);
+      backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(0.35) invert(1);
+    }
+
+    :root[data-theme="dark"] .nav {
+      -webkit-backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(0.4) invert(0);
+      backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(0.4) invert(0);
+    }
+  }
+
   [data-sheet="menu"] .nav {
     opacity: 1;
     transform: none;
@@ -1274,6 +1318,18 @@ html:is(.is-changing, .is-arriving) :is(.name, .roles-pill:only-of-type, .nav a,
 :root[data-theme="dark"]::view-transition-group(*.pill) {
   -webkit-backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
   backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(6) brightness(0.3) invert(0);
+}
+
+@supports (-webkit-touch-callout: none) or (font: -apple-system-body) {
+  ::view-transition-group(*.pill) {
+    -webkit-backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(0.35) invert(1);
+    backdrop-filter: blur(16px) grayscale(1) invert(1) brightness(0.35) invert(1);
+  }
+
+  :root[data-theme="dark"]::view-transition-group(*.pill) {
+    -webkit-backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(0.4) invert(0);
+    backdrop-filter: blur(16px) grayscale(1) invert(0) brightness(0.4) invert(0);
+  }
 }
 
 ::view-transition-old(*.pill),
