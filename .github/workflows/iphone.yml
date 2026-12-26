@@ -1,0 +1,17 @@
+name: iPhone Safari check
+on:
+  push:
+    branches: [claude/gifted-mayer-xay2re]
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 20 }
+      - run: bash .sim/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone, path: out, retention-days: 3 }
