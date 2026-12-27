@@ -205,6 +205,7 @@
       if (shrinkingPhoto) shrinkingPhoto.style.visibility = '';
       shrinkingPhoto = null;
       largePhoto.hidden = true;
+      page.classList.remove('is-photo-out');
       largePhoto.removeAttribute('src');
       largePhoto.style.backgroundImage = '';
     };
@@ -217,6 +218,7 @@
       largePhoto.src = gridCopy || link.href;
       largePhoto.style.backgroundImage = gridCopy ? `url("${gridCopy}")` : '';
       largePhoto.hidden = false;
+      page.classList.add('is-photo-out');
       loadFullPhoto(link).then((image) => {
         if (image && openLink === link) largePhoto.src = image.src;
       });
