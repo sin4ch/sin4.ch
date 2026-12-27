@@ -109,6 +109,22 @@ html:has(.page.is-viewing) {
   background-repeat: no-repeat;
 }
 
+/* From the moment a photo leaves the grid until it is back, the pills are above it, so it moves beneath them. They fade
+   with the shade. Their words and blurs fade apart: a blur inside something see-through has no page to blur. */
+.page.is-photo-out > :is(.header, .footer) {
+  z-index: calc(var(--z-photo) + 1);
+}
+
+.page.is-photo-out :is(.header, .footer) :is(.name, .roles, .nav a, .theme-toggle, .menu-toggle, .contact-link, .contact-toggle, .contact-item) > :not(.roles-pill),
+.page.is-photo-out :is(.header, .footer) :is(.name, .roles-pill, .nav a, .theme-toggle, .menu-toggle, .contact-link, .contact-toggle, .contact-item)::before {
+  transition: opacity var(--time-shade) ease;
+}
+
+.page.is-viewing :is(.header, .footer) :is(.name, .roles, .nav a, .theme-toggle, .menu-toggle, .contact-link, .contact-toggle, .contact-item) > :not(.roles-pill),
+.page.is-viewing :is(.header, .footer) :is(.name, .roles-pill, .nav a, .theme-toggle, .menu-toggle, .contact-link, .contact-toggle, .contact-item)::before {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gallery img {
     filter: none;
