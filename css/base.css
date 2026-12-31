@@ -64,7 +64,6 @@
   --text: #000000;
   --text-rgb: 0, 0, 0;
   --muted-alpha: 0.4;
-  --muted-alpha-on-pill: 0.7;
   --text-muted: rgba(var(--text-rgb), var(--muted-alpha));
   --line-color: rgba(var(--text-rgb), 0.2);
   --snow-alpha: 0.35;
@@ -95,7 +94,7 @@
   --pill-radius: calc(0.5cap + var(--pill-y));
   --menu-radius: calc(0.5cap + 2 * var(--pill-y));
   --menu-offset: 0.5em;
-  --blur-reach: 60px;
+  --blur-reach: 10px;
   --join-gap: 3px;
   --join-corner: 4px;
   --stroke: 0.09em;
@@ -106,6 +105,7 @@
   --gap-photo: 8px;
   --notch: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --side: calc(var(--edge) + var(--notch));
+  --pill-to-edge: calc(var(--side) - var(--pill-x-body));
   --entry-gap: 1em;
   --group-gap: 2.5em;
   --name-gap: calc((2 * var(--pill-y-ratio) - var(--tail-ratio)) * var(--font-size-body) + var(--join-gap));
@@ -489,16 +489,17 @@ html.theme-changing .theme-toggle span {
   --reach-top: var(--blur-reach);
   --reach-bottom: var(--blur-reach);
   --reach-left: var(--blur-reach);
+  --reach-right: var(--blur-reach);
   --corners: var(--pill-radius);
   content: "";
   position: absolute;
   inset:
     calc(-1 * (var(--out-y) + var(--reach-top)))
-    calc(-1 * (var(--out-x) + var(--blur-reach)))
+    calc(-1 * (var(--out-x) + var(--reach-right)))
     calc(-1 * (var(--out-y) + var(--reach-bottom)))
     calc(-1 * (var(--out-x) + var(--reach-left)));
   z-index: var(--z-behind);
-  clip-path: inset(var(--reach-top) var(--blur-reach) var(--reach-bottom) var(--reach-left) round var(--corners));
+  clip-path: inset(var(--reach-top) var(--reach-right) var(--reach-bottom) var(--reach-left) round var(--corners));
   -webkit-backdrop-filter: blur(24px) grayscale(1) invert(1) brightness(1.615) invert(1);
   backdrop-filter: blur(24px) grayscale(1) invert(1) brightness(1.615) invert(1);
   pointer-events: none;
@@ -548,10 +549,24 @@ html.theme-changing .theme-toggle span {
   pointer-events: none;
 }
 
-/* These stop short of the words above, which would tint them. */
+/* A blur that reaches past the sides of the page picks up what Chrome shows there, such as vertical tabs. */
+.name::before,
+.roles-pill::before,
 .entries-year::before,
-.filter-button::before {
-  --reach-top: var(--menu-offset);
+.nav::before,
+.nav a::before,
+.menu-toggle::before,
+.theme-toggle::before {
+  --reach-left: min(var(--blur-reach), var(--pill-to-edge));
+}
+
+.roles-pill::before,
+.filter-button::before,
+.filter-menu::before,
+.contact-link::before,
+.contact-item::before,
+.contact-toggle::before {
+  --reach-right: min(var(--blur-reach), var(--pill-to-edge));
 }
 
 /* Until a year sticks nothing passes behind it, so it stops short of the words below too. */
@@ -563,7 +578,7 @@ html.theme-changing .theme-toggle span {
 @supports not ((-webkit-touch-callout: none) or (font: -apple-system-body)) {
   .name::before,
   .roles-pill::before {
-    --reach-top: calc(var(--page-top) - var(--pill-y-body));
+    --reach-top: min(var(--blur-reach), calc(var(--page-top) - var(--pill-y-body)));
   }
 }
 
@@ -577,11 +592,6 @@ html.theme-changing .theme-toggle span {
    gone these hide what is behind them instead. */
 html:is(.is-leaving, .is-entering) :is(.entries-year.is-stuck, .page:has(.entries-year.is-stuck) .filter-button)::before {
   background: var(--bg);
-}
-
-.header,
-.footer {
-  --text-muted: rgba(var(--text-rgb), var(--muted-alpha-on-pill));
 }
 
 .menu-toggle,
@@ -908,6 +918,7 @@ html:is(.is-leaving, .is-entering) :is(.entries-year.is-stuck, .page:has(.entrie
 @media (max-width: 767px) {
   :root {
     --side: calc(var(--gap-photo) + var(--notch));
+    --pill-to-edge: var(--side);
   }
 
   .santa-call {

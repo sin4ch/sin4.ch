@@ -113,7 +113,7 @@
   padding: var(--pill-y);
   border-radius: var(--pill-radius);
   text-align: left;
-  color: rgba(var(--text-rgb), var(--muted-alpha-on-pill));
+  color: var(--text-muted);
   transition: color var(--time-hover) ease, background-color var(--time-hover) ease;
 }
 
